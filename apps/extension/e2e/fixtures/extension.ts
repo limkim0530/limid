@@ -77,6 +77,41 @@ export async function waitForKernelReady(page: Page, extensionId: string): Promi
     await waitForFrameKernelReady(page, page.mainFrame(), extensionId)
 }
 
+async function inOptionsPage<R>(context: BrowserContext, extensionId: string, run: (page: Page) => Promise<R>): Promise<R> {
+    const url = `chrome-extension://${extensionId}/options.html`
+    const existing = context.pages().find(page => page.url() === url || page.url().startsWith(`${url}#`))
+    if (existing) return run(existing)
+    const page = await context.newPage()
+    try {
+        await page.goto(url)
+        return await run(page)
+    } finally {
+        await page.close()
+    }
+}
+
+/**
+ * Headless full Chromium throttles inactive tabs' compositor frames to 1 Hz unless a video consumer
+ * is attached (which Playwright tracing normally provides via screencast). Keep non-native tests
+ * unthrottled without recording screenshots or DOM snapshots.
+ */
+function keepBackgroundPagesUnthrottled(context: BrowserContext): () => void {
+    const seen = new WeakSet<Page>()
+    const attach = (page: Page): void => {
+        if (seen.has(page) || page.isClosed()) return
+        seen.add(page)
+        void context.newCDPSession(page).then(async (cdp) => {
+            cdp.on('Page.screencastFrame', ({ sessionId }) => {
+                void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => undefined)
+            })
+            await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 1, maxWidth: 1, maxHeight: 1, everyNthFrame: 100000 })
+        }).catch(() => undefined)
+    }
+    for (const page of context.pages()) attach(page)
+    context.on('page', attach)
+    return () => { context.off('page', attach) }
+}
+
 export const test = base.extend<ExtensionFixtures>({
     consented: [true, { option: true }],
     backForwardCache: [false, { option: true }],
@@ -100,12 +135,14 @@ export const test = base.extend<ExtensionFixtures>({
             ...(backForwardCache ? { ignoreDefaultArgs: ['--disable-back-forward-cache'] } : {}),
             args: [`--disable-extensions-except=${EXTENSION_DIR}`, `--load-extension=${EXTENSION_DIR}`, `--lang=${locale ?? 'en-US'}`, ...(nativeSidePanel ? ['--enable-unsafe-extension-debugging'] : [])],
         })
+        const detachUnthrottle = !nativePageActivity && !backForwardCache ? keepBackgroundPagesUnthrottled(context) : undefined
         try {
             // Fresh-profile installation opens Options. Wait for its navigation before opening a fixture page.
             if (context.serviceWorkers().length === 0) await context.waitForEvent('serviceworker')
             await (consented ? agreeOnInstall(context) : installedOptions(context))
             await use(context)
         } finally {
+            detachUnthrottle?.()
             if (nativePageActivity) await closeNativeQuickContext(context)
             else await context.close()
             rmSync(cleanupTarget, { recursive: true, force: true, ...(nativePageActivity ? { maxRetries: 10, retryDelay: 100 } : {}) })
@@ -130,67 +167,64 @@ export const test = base.extend<ExtensionFixtures>({
     },
     configureProvider: async ({ context, extensionId, server }, use) => {
         await use(async ({ apiKey, protocol = 'openai-chat', model = DEFAULT_MODELS[protocol], reasoning, dialect = 'custom', basePath = '', excludedSites, theme, language, fontSize, density, inputControls, autoOpen, quickCard, ocr }) => {
-            const page = await context.newPage()
-            await page.goto(`chrome-extension://${extensionId}/options.html`)
-            // Stored shape only (schemaVersion 2). The base URL follows each protocol's SDK convention; the dialect
-            // appends the version path itself (the two OpenAI protocols take `{base}/v1`). The current feature groups
-            // are always explicit; negative inputs are separate.
-            const baseUrl = protocol === 'openai-chat' || protocol === 'openai-responses' ? `${server.baseUrl}${basePath}/v1` : `${server.baseUrl}${basePath}`
-            await page.evaluate(
-                async ({ apiKey, model, baseUrl, protocol, dialect, reasoning, excludedSites, theme, language, fontSize, density, inputControls, autoOpen, quickCard, ocr }) => {
-                    const builtin = (kind: string): unknown => ({ outputRenderingFormat: 'inherit' as const, id: kind, kind, name: kind === 'big-bang' ? 'Big Bang' : kind === 'make-sentences' ? 'Make Sentences' : kind.charAt(0).toUpperCase() + kind.slice(1), overrides: [] })
-                    await chrome.storage.local.set({
-                        // The e2e Options build downloads the catalog from here instead of models.dev.
-                        e2eCatalogUrl: `${baseUrl.replace(/\/v1$/, '')}/models-dev/api.json`,
-                        settings: {
-                            schemaVersion: 3,
-                            revision: 0,
-                            defaultProviderId: 'e2e',
-                            providers: [
-                                {
-                                    id: 'e2e',
-                                    name: 'E2E provider',
-                                    protocol,
-                                    dialect,
-                                    baseUrl,
-                                    apiKey,
-                                    defaultModelId: model,
-                                    models: [{ id: model, generationPreferences: { reasoning: reasoning ?? { mode: 'provider-default' } } }],
-                                },
-                            ],
-                            actions: ['translate', 'polish', 'summarize', 'analyze', 'big-bang', 'make-sentences'].map(builtin),
-                            translation: { autoTargets: { first: 'zh-Hans', second: 'en' }, sourceLanguage: 'auto', targetLanguage: 'zh-Hans' },
-                            history: { enabled: true, maxItems: 1000 },
-                            speech: { rate: 1, voices: [] },
-                            rendering: { markdown: true, wordHover: false, lookupAutomatically: false, readLookupAloud: false },
-                            vocabulary: { dictionaryMode: true, autoCollect: false, highlight: false },
-                            sites: { excluded: excludedSites ?? [], included: [], mode: 'exclude', paused: false, overrides: [] },
-                            appearance: { theme: theme ?? 'system', language: language ?? 'auto', fontSize: fontSize ?? 'default', density: density ?? 'comfortable', accentColor: null },
-                            selection: { inputControls: inputControls ?? true, autoOpen: autoOpen ?? false },
-                            quickCard: { layout: quickCard?.layout ?? 'standard', startPinned: quickCard?.startPinned ?? false, placement: quickCard?.placement ?? 'selection' },
-                            ocr: { ...ocr, language: ocr?.language ?? 'zh-Hans+en' },
-                        },
-                    })
-                },
-                { apiKey, model, baseUrl, protocol, dialect, reasoning, excludedSites, theme, language, fontSize, density, inputControls, autoOpen, quickCard, ocr }
-            )
-            await page.close()
+            await inOptionsPage(context, extensionId, async (page) => {
+                // Stored shape only (schemaVersion 2). The base URL follows each protocol's SDK convention; the dialect
+                // appends the version path itself (the two OpenAI protocols take `{base}/v1`). The current feature groups
+                // are always explicit; negative inputs are separate.
+                const baseUrl = protocol === 'openai-chat' || protocol === 'openai-responses' ? `${server.baseUrl}${basePath}/v1` : `${server.baseUrl}${basePath}`
+                await page.evaluate(
+                    async ({ apiKey, model, baseUrl, protocol, dialect, reasoning, excludedSites, theme, language, fontSize, density, inputControls, autoOpen, quickCard, ocr }) => {
+                        const builtin = (kind: string): unknown => ({ outputRenderingFormat: 'inherit' as const, id: kind, kind, name: kind === 'big-bang' ? 'Big Bang' : kind === 'make-sentences' ? 'Make Sentences' : kind.charAt(0).toUpperCase() + kind.slice(1), overrides: [] })
+                        await chrome.storage.local.set({
+                            // The e2e Options build downloads the catalog from here instead of models.dev.
+                            e2eCatalogUrl: `${baseUrl.replace(/\/v1$/, '')}/models-dev/api.json`,
+                            settings: {
+                                schemaVersion: 3,
+                                revision: 0,
+                                defaultProviderId: 'e2e',
+                                providers: [
+                                    {
+                                        id: 'e2e',
+                                        name: 'E2E provider',
+                                        protocol,
+                                        dialect,
+                                        baseUrl,
+                                        apiKey,
+                                        defaultModelId: model,
+                                        models: [{ id: model, generationPreferences: { reasoning: reasoning ?? { mode: 'provider-default' } } }],
+                                    },
+                                ],
+                                actions: ['translate', 'polish', 'summarize', 'analyze', 'big-bang', 'make-sentences'].map(builtin),
+                                translation: { autoTargets: { first: 'zh-Hans', second: 'en' }, sourceLanguage: 'auto', targetLanguage: 'zh-Hans' },
+                                history: { enabled: true, maxItems: 1000 },
+                                speech: { rate: 1, voices: [] },
+                                rendering: { markdown: true, wordHover: false, lookupAutomatically: false, readLookupAloud: false },
+                                vocabulary: { dictionaryMode: true, autoCollect: false, highlight: false },
+                                sites: { excluded: excludedSites ?? [], included: [], mode: 'exclude', paused: false, overrides: [] },
+                                appearance: { theme: theme ?? 'system', language: language ?? 'auto', fontSize: fontSize ?? 'default', density: density ?? 'comfortable', accentColor: null },
+                                selection: { inputControls: inputControls ?? true, autoOpen: autoOpen ?? false },
+                                quickCard: { layout: quickCard?.layout ?? 'standard', startPinned: quickCard?.startPinned ?? false, placement: quickCard?.placement ?? 'selection' },
+                                ocr: { ...ocr, language: ocr?.language ?? 'zh-Hans+en' },
+                            },
+                        })
+                    },
+                    { apiKey, model, baseUrl, protocol, dialect, reasoning, excludedSites, theme, language, fontSize, density, inputControls, autoOpen, quickCard, ocr }
+                )
+            })
         })
     },
     clearSettings: async ({ context, extensionId }, use) => {
         await use(async () => {
-            const page = await context.newPage()
-            await page.goto(`chrome-extension://${extensionId}/options.html`)
-            await page.evaluate(async () => { await chrome.storage.local.remove(Object.keys(await chrome.storage.local.get(null)).filter((key) => key !== 'consent')) })
-            await page.close()
+            await inOptionsPage(context, extensionId, async (page) => {
+                await page.evaluate(async () => { await chrome.storage.local.remove(Object.keys(await chrome.storage.local.get(null)).filter((key) => key !== 'consent')) })
+            })
         })
     },
     corruptSettings: async ({ context, extensionId }, use) => {
         await use(async () => {
-            const page = await context.newPage()
-            await page.goto(`chrome-extension://${extensionId}/options.html`)
-            await page.evaluate(() => chrome.storage.local.set({ settings: { schemaVersion: 1 } }))
-            await page.close()
+            await inOptionsPage(context, extensionId, async (page) => {
+                await page.evaluate(() => chrome.storage.local.set({ settings: { schemaVersion: 1 } }))
+            })
         })
     },
     openFixturePage: async ({ context, server, extensionId }, use) => {
@@ -311,6 +345,7 @@ export async function keepPanelInTab(context: BrowserContext): Promise<void> {
 
 /** Select the full text content of an element with the mouse. */
 export async function selectElementText(page: Page, selector: string): Promise<void> {
+    await page.bringToFront()
     const box = await page.locator(selector).boundingBox()
     if (!box) {
         throw new Error(`No bounding box for ${selector}`)
@@ -327,6 +362,7 @@ export async function selectElementText(page: Page, selector: string): Promise<v
  * collapsed first, so the press starts a new selection instead of dragging the old text.
  */
 export async function dragSelectInControl(page: Page, selector: string, fromX: number, toX: number): Promise<{ x: number; y: number }> {
+    await page.bringToFront()
     const control = page.locator(selector)
     const box = await control.boundingBox()
     if (!box) {

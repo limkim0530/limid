@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { splitSpeechText } from '@limid/core/speech'
-import { card, expect, resizeViewport, test, trigger } from '../fixtures/extension'
+import { card, expect, resizeViewport, test, trigger, waitForKernelReady } from '../fixtures/extension'
 import { CHANGELOG_SOURCE, CHANGELOG_TEXT } from '../fixtures/changelog-output'
 import { recordContentSpeech, recordPageSpeech, pageSpeech, finishPageSpeech } from '../fixtures/inline-speech'
 import { expectReadingToolsGap } from '../fixtures/quick-original'
@@ -139,7 +139,7 @@ for (const surface of ['quick', 'panel'] as const) test(`${surface} renders chan
     let ui: ResultSurface
     if (surface === 'panel') ui = await resultSurface(surface, context, extensionId, server, async () => [], { source: CHANGELOG_SOURCE })
     else {
-        const page = await context.newPage(); await page.setViewportSize({ width: 1024, height: 900 }); await page.goto(server.pageUrl('quick-contextual'))
+        const page = await context.newPage(); await page.setViewportSize({ width: 1024, height: 900 }); await page.goto(server.pageUrl('quick-contextual')); await waitForKernelReady(page, extensionId); await page.bringToFront()
         const field = page.locator('#field'); await field.fill(CHANGELOG_SOURCE); await field.press('Control+Home'); await field.press('Control+Shift+End')
         await trigger(page).click(); const root = card(page); await expect(root).toHaveAttribute('data-status', 'completed')
         await expect(root.locator('.result-selection')).toHaveCount(1)

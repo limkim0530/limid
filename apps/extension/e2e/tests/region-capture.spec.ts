@@ -92,7 +92,7 @@ for (const variant of [
         await expect(host(page)).toHaveCount(0)
     } else await leaveWithEscape(page)
     await expect(page.locator('#before')).toBeFocused()
-    expect(page.frames().some(candidate => candidate.url().includes('/region-capture.html'))).toBe(false)
+    await expect.poll(() => page.frames().some(candidate => candidate.url().includes('/region-capture.html'))).toBe(false)
 })
 
 test('the card translates its text into a picked language and starts the next area with the default again', async ({ configureProvider, extensionId, serviceWorker, openFixturePage, server }) => {
