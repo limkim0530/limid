@@ -14,3 +14,6 @@ Thumbs.db
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 .claude/settings.local.json
+CLAUDE.local.md
+AGENTS.override.md
+.agents/rules/local.md
