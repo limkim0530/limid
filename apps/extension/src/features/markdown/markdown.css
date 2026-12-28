@@ -1,0 +1,68 @@
+/* Scoped result styles shared by the Side Panel and Quick UI (Shadow DOM).
+   Hosts supply --md-* background tokens; syntax colours follow the explicit theme or the system. */
+.ai-markdown {
+    --syntax-keyword: #8250df;
+    --syntax-string: #0550ae;
+    --syntax-number: #953800;
+    --syntax-comment: #57606a;
+    --syntax-title: #116329;
+    white-space: normal; overflow-wrap: anywhere; line-height: 1.6; min-width: 0;
+}
+:is([data-theme='dark'] .ai-markdown, :host([data-theme='dark']) .ai-markdown) {
+    --syntax-keyword: #d2a8ff;
+    --syntax-string: #a5d6ff;
+    --syntax-number: #ffa657;
+    --syntax-comment: #a4aebc;
+    --syntax-title: #7ee787;
+}
+@media (prefers-color-scheme: dark) {
+    :is(:root:not([data-theme='light']) .ai-markdown, :host(:not([data-theme='light'])) .ai-markdown) {
+        --syntax-keyword: #d2a8ff;
+        --syntax-string: #a5d6ff;
+        --syntax-number: #ffa657;
+        --syntax-comment: #a4aebc;
+        --syntax-title: #7ee787;
+    }
+}
+.ai-markdown p { margin: 0 0 calc(10px * var(--ui-spacing-scale, 1)); }
+.ai-markdown .ai-markdown__heading { margin: calc(14px * var(--ui-spacing-scale, 1)) 0 calc(6px * var(--ui-spacing-scale, 1)); font-weight: 650; line-height: 1.35; }
+/* After the heading rule, which has the same specificity: a result that opens with a heading starts at the top too. */
+.ai-markdown > :first-child { margin-top: 0; }
+.ai-markdown > :last-child { margin-bottom: 0; }
+.ai-markdown .ai-markdown__heading[data-depth='1'] { font-size: 1.15em; }
+.ai-markdown .ai-markdown__heading[data-depth='2'] { font-size: 1.1em; }
+.ai-markdown .ai-markdown__heading[data-depth='3'] { font-size: 1.05em; }
+.ai-markdown .ai-markdown__heading[data-depth='4'],
+.ai-markdown .ai-markdown__heading[data-depth='5'],
+.ai-markdown .ai-markdown__heading[data-depth='6'] { font-size: 1em; }
+.ai-markdown ul, .ai-markdown ol { margin: 0 0 calc(10px * var(--ui-spacing-scale, 1)); padding-left: calc(22px * var(--ui-spacing-scale, 1)); }
+.ai-markdown li { margin: calc(2px * var(--ui-spacing-scale, 1)) 0; }
+.ai-markdown li > p { margin-bottom: calc(4px * var(--ui-spacing-scale, 1)); }
+.ai-markdown li.ai-markdown__task { list-style: none; margin-left: calc(-18px * var(--ui-spacing-scale, 1)); }
+.ai-markdown li.ai-markdown__task input { margin: 0 calc(6px * var(--ui-spacing-scale, 1)) 0 0; vertical-align: -1px; }
+.ai-markdown code { font-family: var(--ui-font-mono); font-size: 0.92em; padding: calc(1px * var(--ui-spacing-scale, 1)) calc(5px * var(--ui-spacing-scale, 1)); border-radius: var(--ui-radius-xs); background: var(--md-code-bg, rgba(127, 127, 127, 0.16)); }
+.ai-markdown pre { margin: 0 0 calc(10px * var(--ui-spacing-scale, 1)); padding: calc(10px * var(--ui-spacing-scale, 1)) calc(12px * var(--ui-spacing-scale, 1)); border-radius: var(--ui-radius-md); overflow-x: auto; background: var(--md-pre-bg, rgba(127, 127, 127, 0.12)); border: 1px solid var(--md-pre-border, rgba(127, 127, 127, 0.25)); }
+.ai-markdown pre code { display: block; padding: 0; background: none; white-space: pre; font-size: 0.9em; line-height: 1.5; }
+.ai-markdown blockquote { margin: 0 0 calc(10px * var(--ui-spacing-scale, 1)); padding: calc(2px * var(--ui-spacing-scale, 1)) 0 calc(2px * var(--ui-spacing-scale, 1)) calc(12px * var(--ui-spacing-scale, 1)); border-left: 3px solid rgba(127, 127, 127, 0.5); opacity: 0.9; }
+.ai-markdown blockquote > :last-child { margin-bottom: 0; }
+.ai-markdown table { border-collapse: collapse; margin: 0 0 calc(10px * var(--ui-spacing-scale, 1)); max-width: 100%; display: block; overflow-x: auto; font-size: 0.95em; }
+.ai-markdown th, .ai-markdown td { border: 1px solid rgba(127, 127, 127, 0.4); padding: calc(4px * var(--ui-spacing-scale, 1)) calc(8px * var(--ui-spacing-scale, 1)); vertical-align: top; }
+.ai-markdown th { font-weight: 650; background: var(--md-th-bg, rgba(127, 127, 127, 0.12)); }
+.ai-markdown hr { border: 0; border-top: 1px solid rgba(127, 127, 127, 0.4); margin: calc(12px * var(--ui-spacing-scale, 1)) 0; }
+.ai-markdown a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.ai-markdown strong { font-weight: 650; }
+.ai-markdown .ai-math { white-space: pre-wrap; }
+.ai-markdown .ai-math--display { display: block; max-width: 100%; overflow-x: auto; margin: calc(10px * var(--ui-spacing-scale, 1)) 0; padding: calc(4px * var(--ui-spacing-scale, 1)) 0; text-align: center; }
+.ai-markdown .ai-math[data-enhanced] { white-space: normal; }
+.ai-markdown math { font-size: 1.08em; color: inherit; }
+.ai-markdown .hljs-keyword, .ai-markdown .hljs-selector-tag, .ai-markdown .hljs-doctag { color: var(--syntax-keyword); }
+.ai-markdown .hljs-string, .ai-markdown .hljs-regexp, .ai-markdown .hljs-attr { color: var(--syntax-string); }
+.ai-markdown .hljs-number, .ai-markdown .hljs-literal, .ai-markdown .hljs-built_in, .ai-markdown .hljs-type { color: var(--syntax-number); }
+.ai-markdown .hljs-comment, .ai-markdown .hljs-meta { color: var(--syntax-comment); }
+.ai-markdown .hljs-title, .ai-markdown .hljs-name, .ai-markdown .hljs-selector-class { color: var(--syntax-title); }
+@media (forced-colors: active) {
+    .ai-markdown pre, .ai-markdown th, .ai-markdown td, .ai-markdown code { border: 1px solid CanvasText; background: Canvas; }
+    .ai-markdown blockquote { border-left-color: CanvasText; }
+    .ai-markdown a { color: LinkText; }
+    .ai-markdown pre code span { color: CanvasText; }
+}

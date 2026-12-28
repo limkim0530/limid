@@ -1,0 +1,83 @@
+[data-ai-word-active] { cursor: pointer; }
+[data-ai-word-text]::highlight(ai-word-range) {
+    color: var(--ai-accent, var(--accent, #2563eb));
+    text-decoration: underline;
+    background-color: color-mix(in srgb, var(--ai-accent, var(--accent, #2563eb)) 10%, transparent);
+}
+
+.ai-word-popup {
+    all: initial;
+    --word-accent: var(--ai-accent, var(--accent, #2563eb));
+    --word-bg: var(--ai-bg, var(--surface, #fff));
+    --word-line: var(--ai-border, var(--line, #dce1ea));
+    --word-muted: var(--ai-muted, var(--muted, #525f75));
+    --word-pad: calc(14px * var(--ui-spacing-scale, 1));
+    box-sizing: border-box;
+    position: fixed;
+    z-index: 2147483002;
+    width: 300px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+    color: var(--ai-fg, var(--text, #111827));
+    background: var(--ui-glass-float, var(--word-bg));
+    backdrop-filter: var(--ui-glass-blur-float, none);
+    border: 1px solid var(--ai-glass-border, var(--word-line));
+    border-radius: var(--ui-radius-lg);
+    padding: 12px var(--word-pad) 0;
+    box-shadow: var(--ui-shadow-float);
+    font: var(--ui-text-md)/1.45 var(--ui-font-sans);
+    color-scheme: var(--ai-scheme, normal);
+}
+.ai-word-popup * { box-sizing: border-box; }
+.ai-word-popup [hidden], .ai-word-popup ol:empty { display: none !important; }
+.ai-word-head { display: flex; align-items: flex-start; gap: var(--ui-space-2); justify-content: space-between; }
+.ai-word-term { display: flex; flex-wrap: wrap; min-width: 0; align-items: baseline; column-gap: var(--ui-space-2); }
+.ai-word-popup h3 { font: 700 1.22em/1.4 var(--ui-font-sans); margin: 0; color: inherit; }
+.ai-word-popup p { margin: 6px 0; }
+.ai-word-popup ol { margin: 10px 0; padding-left: 1.3em; }
+.ai-word-popup li + li { margin-top: 6px; }
+.ai-word-popup li::marker { color: var(--word-muted); }
+.ai-word-popup .ai-word-muted { color: var(--word-muted); font-size: .88em; }
+.ai-word-actions { display: flex; gap: var(--ui-space-0-5); flex-shrink: 0; }
+.ai-word-footer { margin: 12px calc(-1 * var(--word-pad)) 0; padding: 6px calc(var(--word-pad) - 5px); border-top: 1px solid var(--ai-glass-divider, var(--word-line)); }
+.ai-word-popup button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-1);
+    min-height: 28px;
+    max-width: 100%;
+    font: inherit;
+    font-size: .9em;
+    font-weight: var(--ui-weight-medium);
+    color: var(--word-accent);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-sm);
+    padding: 3px 4px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: background-color var(--ui-motion-fast), color var(--ui-motion-fast);
+}
+.ai-word-popup .ai-word-actions button { width: 28px; height: 28px; padding: 0; color: var(--word-muted); }
+.ai-word-popup svg { flex: none; width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.ai-word-popup [data-icon='close'] { margin-left: 2px; }
+.ai-word-popup [data-icon='save'][aria-pressed='true'] svg { fill: currentColor; }
+.ai-word-popup button:disabled { opacity: .5; cursor: default; }
+.ai-word-popup [data-icon='save'][aria-pressed='true'] { opacity: 1; }
+.ai-word-popup button:hover:not(:disabled) { border-color: transparent; background: var(--ai-btn-hover, color-mix(in srgb, currentColor 8%, transparent)); }
+.ai-word-footer button:not(:disabled) { color: var(--ai-accent-hover, var(--accent-hover, var(--word-accent))); }
+.ai-word-popup button:active:not(:disabled) { background: var(--ai-btn-active, color-mix(in srgb, currentColor 14%, transparent)); }
+.ai-word-popup button[aria-pressed='true'] { background: color-mix(in srgb, var(--word-accent) 12%, var(--word-bg)); color: var(--word-accent); }
+.ai-word-popup button[aria-pressed='true']:hover:not(:disabled) { background: color-mix(in srgb, var(--word-accent) 18%, var(--word-bg)); }
+.ai-word-popup :focus-visible { outline: 2px solid var(--ai-focus, var(--focus, #2563eb)); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .ai-word-popup button { transition: none; } }
+@media (forced-colors: active) {
+    [data-ai-word-text]::highlight(ai-word-range) { color: HighlightText; background-color: Highlight; }
+    .ai-word-popup { color: CanvasText; background: Canvas; border-color: CanvasText; backdrop-filter: none; }
+    .ai-word-footer { border-top-color: CanvasText; }
+    .ai-word-popup button, .ai-word-footer button:not(:disabled) { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+}

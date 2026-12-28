@@ -1,0 +1,50 @@
+name: Problem / 问题反馈
+description: Something does not work as expected / 有功能不正常
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Chinese. **Never post an API key**, and remove private text from screenshots.
+
+        中英文都可以。**不要贴 API 密钥**，截图里请遮住私人内容。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / 出现了什么，原本应该怎样？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / 操作步骤
+      description: Include the address of the page if it is public. / 如果是公开网页，请附上网址。
+      placeholder: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic information / 诊断信息
+      description: Settings > About > Diagnostic information, copied before you close the browser. It contains no text, addresses or keys. / 设置 > 关于 > 诊断信息，关闭浏览器前复制。不含文字、网址和密钥。
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version of Limid / Limid 版本
+      description: Settings > About / 设置 > 关于
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system / 浏览器和系统
+      placeholder: Chrome 143, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider and model, if it matters / 提供方和模型（如果相关）

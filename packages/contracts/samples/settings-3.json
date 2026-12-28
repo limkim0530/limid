@@ -1,0 +1,416 @@
+[
+    {
+        "schemaVersion": 3,
+        "revision": 42,
+        "defaultProviderId": "chat",
+        "providers": [
+            {
+                "id": "chat",
+                "name": "OpenAI",
+                "protocol": "openai-chat",
+                "dialect": "standard",
+                "baseUrl": "https://api.openai.com/v1",
+                "apiKey": "sk-sample-chat",
+                "defaultModelId": "gpt-sample",
+                "models": [
+                    {
+                        "id": "gpt-sample",
+                        "generationPreferences": {
+                            "reasoning": {
+                                "mode": "effort",
+                                "value": "low"
+                            },
+                            "temperature": 0.3,
+                            "maxOutputTokens": 4096
+                        },
+                        "idleTimeoutSeconds": 120,
+                        "capabilities": {
+                            "reasoning": {
+                                "kind": "effort",
+                                "values": [
+                                    "low",
+                                    "high"
+                                ],
+                                "defaultValue": "low",
+                                "canDisable": true
+                            },
+                            "temperature": {
+                                "supported": true,
+                                "min": 0,
+                                "max": 2,
+                                "defaultValue": 1
+                            },
+                            "maxOutputTokens": {
+                                "min": 1,
+                                "max": 32000
+                            },
+                            "constraints": [
+                                {
+                                    "when": "reasoning-enabled",
+                                    "disable": "temperature"
+                                }
+                            ],
+                            "parameterStyle": "openai.reasoning-effort"
+                        }
+                    },
+                    {
+                        "id": "toggle-sample",
+                        "generationPreferences": {
+                            "reasoning": {
+                                "mode": "enabled"
+                            }
+                        },
+                        "idleTimeoutSeconds": 300,
+                        "capabilities": {
+                            "reasoning": {
+                                "kind": "toggle",
+                                "canDisable": true
+                            },
+                            "temperature": {
+                                "supported": false
+                            },
+                            "parameterStyle": "compat.thinking-type"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "responses",
+                "name": "Azure",
+                "protocol": "openai-responses",
+                "dialect": "azure",
+                "baseUrl": "https://sample.openai.azure.com/openai/v1",
+                "apiKey": "sk-sample-azure",
+                "defaultModelId": "deployment",
+                "models": [
+                    {
+                        "id": "deployment",
+                        "generationPreferences": {
+                            "reasoning": {
+                                "mode": "disabled"
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "anthropic",
+                "name": "Gateway",
+                "protocol": "anthropic-messages",
+                "dialect": "custom-bearer",
+                "baseUrl": "http://192.168.1.20:8080",
+                "apiKey": "",
+                "defaultModelId": "claude-sample",
+                "models": [
+                    {
+                        "id": "claude-sample",
+                        "generationPreferences": {
+                            "reasoning": {
+                                "mode": "budget",
+                                "tokens": 2048
+                            }
+                        },
+                        "capabilities": {
+                            "reasoning": {
+                                "kind": "budget",
+                                "minTokens": 1024,
+                                "maxTokens": 32000,
+                                "defaultTokens": 2048,
+                                "canDisable": true
+                            },
+                            "temperature": {
+                                "supported": true,
+                                "min": 0,
+                                "max": 1
+                            },
+                            "parameterStyle": "anthropic.thinking-budget"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "gemini",
+                "name": "Gemini",
+                "protocol": "gemini-generate-content",
+                "dialect": "custom",
+                "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+                "apiKey": "sample",
+                "defaultModelId": "gemini-sample",
+                "models": [
+                    {
+                        "id": "gemini-sample",
+                        "generationPreferences": {
+                            "reasoning": {
+                                "mode": "provider-default"
+                            }
+                        },
+                        "capabilities": {
+                            "reasoning": {
+                                "kind": "unsupported"
+                            },
+                            "temperature": {
+                                "supported": false
+                            },
+                            "parameterStyle": "none"
+                        }
+                    }
+                ]
+            }
+        ],
+        "actions": [
+            {
+                "id": "translate",
+                "name": "Translate",
+                "kind": "translate",
+                "outputRenderingFormat": "inherit",
+                "overrides": [
+                    {
+                        "providerId": "gemini",
+                        "modelId": "gemini-sample",
+                        "generationPreferences": {
+                            "reasoning": {
+                                "mode": "provider-default"
+                            },
+                            "temperature": 0
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "polish",
+                "name": "Polish",
+                "kind": "polish",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "summarize",
+                "name": "Summarize",
+                "kind": "summarize",
+                "outputRenderingFormat": "markdown",
+                "overrides": []
+            },
+            {
+                "id": "analyze",
+                "name": "Analyze",
+                "kind": "analyze",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "big-bang",
+                "name": "Big Bang",
+                "kind": "big-bang",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "make-sentences",
+                "name": "Make Sentences",
+                "kind": "make-sentences",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "custom-1",
+                "name": "邮件语气",
+                "kind": "custom",
+                "outputRenderingFormat": "text",
+                "systemTemplate": "Reply in {{target}}.",
+                "userTemplate": "Rewrite as an e-mail ({{source}}): {{text}}",
+                "overrides": []
+            }
+        ],
+        "translation": {
+            "sourceLanguage": "en",
+            "targetLanguage": "auto",
+            "autoTargets": {
+                "first": "zh-Hans",
+                "second": "en"
+            }
+        },
+        "history": {
+            "enabled": true,
+            "maxItems": 2000
+        },
+        "speech": {
+            "rate": 1.25,
+            "voices": [
+                {
+                    "language": "en",
+                    "voiceURI": "Sample Voice"
+                }
+            ]
+        },
+        "rendering": {
+            "markdown": true,
+            "wordHover": true,
+            "lookupAutomatically": true,
+            "readLookupAloud": true
+        },
+        "vocabulary": {
+            "dictionaryMode": true,
+            "autoCollect": true,
+            "highlight": true
+        },
+        "sites": {
+            "excluded": [
+                "bank.example"
+            ],
+            "included": [
+                "news.example",
+                "docs.example/guide/*"
+            ],
+            "mode": "include",
+            "paused": true,
+            "overrides": [
+                {
+                    "pattern": "news.example",
+                    "sourceLanguage": "fr",
+                    "targetLanguage": "zh-Hans",
+                    "actionId": "polish",
+                    "inputControls": false,
+                    "autoOpen": true,
+                    "theme": "dark",
+                    "model": {
+                        "providerId": "anthropic",
+                        "modelId": "claude-sample"
+                    }
+                },
+                {
+                    "pattern": "docs.example/guide/*",
+                    "sourceLanguage": "auto",
+                    "targetLanguage": "auto"
+                }
+            ]
+        },
+        "appearance": {
+            "theme": "dark",
+            "language": "zh-CN",
+            "fontSize": "large",
+            "density": "compact",
+            "accentColor": "#aa3355",
+            "backgroundTint": "#33aa55"
+        },
+        "selection": {
+            "inputControls": false,
+            "autoOpen": true
+        },
+        "quickCard": {
+            "layout": "compact",
+            "startPinned": true,
+            "placement": "remembered"
+        },
+        "ocr": {
+            "language": "en",
+            "model": {
+                "providerId": "gemini",
+                "modelId": "gemini-sample"
+            },
+            "useModel": true
+        },
+        "backupReminder": false
+    },
+    {
+        "schemaVersion": 3,
+        "revision": 0,
+        "providers": [],
+        "actions": [
+            {
+                "id": "translate",
+                "name": "Translate",
+                "kind": "translate",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "polish",
+                "name": "Polish",
+                "kind": "polish",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "summarize",
+                "name": "Summarize",
+                "kind": "summarize",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "analyze",
+                "name": "Analyze",
+                "kind": "analyze",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "big-bang",
+                "name": "Big Bang",
+                "kind": "big-bang",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "make-sentences",
+                "name": "Make Sentences",
+                "kind": "make-sentences",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            }
+        ],
+        "translation": {
+            "sourceLanguage": "auto",
+            "targetLanguage": "auto",
+            "autoTargets": {
+                "first": "zh-Hans",
+                "second": "en"
+            }
+        },
+        "history": {
+            "enabled": true,
+            "maxItems": 1000
+        },
+        "speech": {
+            "rate": 1,
+            "voices": []
+        },
+        "rendering": {
+            "markdown": true,
+            "wordHover": false,
+            "lookupAutomatically": false,
+            "readLookupAloud": false
+        },
+        "vocabulary": {
+            "dictionaryMode": true,
+            "autoCollect": false,
+            "highlight": false
+        },
+        "sites": {
+            "excluded": [],
+            "included": [],
+            "mode": "exclude",
+            "paused": false,
+            "overrides": []
+        },
+        "appearance": {
+            "theme": "system",
+            "language": "auto",
+            "fontSize": "default",
+            "density": "comfortable",
+            "accentColor": null
+        },
+        "selection": {
+            "inputControls": true,
+            "autoOpen": false
+        },
+        "quickCard": {
+            "layout": "standard",
+            "startPinned": false,
+            "placement": "selection"
+        },
+        "ocr": {
+            "language": "zh-Hans+en"
+        }
+    }
+]

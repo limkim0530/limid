@@ -1,0 +1,44 @@
+/* Page-only styles: portals stay in the adopting surface or its nearest Panel popover. */
+.ui-controls button.page-select-trigger {
+    width: 100%; min-width: 0; max-width: 100%; justify-content: space-between;
+    padding: 5px 9px; border-color: var(--control-line); border-radius: var(--ui-radius-md); color: var(--text); font-weight: var(--ui-weight-regular); text-align: left;
+}
+.ui-controls button.page-select-trigger:hover:not(:disabled) { border-color: var(--control-line-hover); }
+.ui-controls button.page-select-trigger:disabled { background: var(--inset); color: var(--muted); }
+.page-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-select-arrow { display: inline-flex; flex: 0 0 16px; color: var(--muted); }
+.page-select-content {
+    z-index: 30; box-sizing: border-box; width: max(var(--radix-select-trigger-width), 160px);
+    max-width: var(--radix-select-content-available-width); max-height: var(--radix-select-content-available-height);
+    padding: 4px; border: 1px solid var(--control-line); border-radius: var(--ui-radius-md);
+    background: var(--ui-glass-popover); backdrop-filter: var(--ui-glass-blur-card); color: var(--text); box-shadow: var(--ui-shadow-popover);
+    font: inherit; font-size: var(--ui-text-base);
+}
+.page-select-viewport { min-width: 0; }
+.page-select-item {
+    position: relative; display: flex; align-items: center; min-height: calc(32px * var(--ui-font-scale));
+    padding: 5px 8px 5px 28px; border-radius: var(--ui-radius-sm); cursor: pointer; user-select: none;
+    white-space: normal; overflow-wrap: anywhere; line-height: 1.45;
+}
+.page-select-item[data-state='checked'] { color: var(--accent); background: var(--accent-soft); }
+.page-select-item:is(:hover, [data-highlighted]):not([data-disabled], [data-state='checked']) { color: var(--text); background: var(--accent-soft); }
+.page-select-item[data-highlighted]:not([data-disabled]) { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* The list clips its items, so the keyboard ring stays inside them. */
+.ui-controls[data-input-modality='keyboard'] .page-select-content .page-select-item:focus-visible { outline-offset: -2px; }
+.page-select-item[data-disabled] { color: var(--muted); background: transparent; opacity: .55; cursor: default; }
+.page-select-check { position: absolute; left: 8px; display: inline-flex; width: 16px; }
+.page-select-group-label { padding: 8px 8px 6px; color: var(--muted); font-size: var(--ui-text-xs); font-weight: var(--ui-weight-semibold); text-transform: uppercase; }
+.page-select-scroll { display: flex; justify-content: center; min-height: 20px; }
+@media (forced-colors: active) {
+    .ui-controls button.page-select-trigger, .ui-controls button.page-select-trigger:hover:not(:disabled), .page-select-content { border-color: ButtonText; }
+    .page-select-content { background: Canvas; backdrop-filter: none; box-shadow: none; }
+    .page-select-item[data-state='checked'] { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+    .page-select-item:is(:hover, [data-highlighted]):not([data-disabled]) { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+    .page-select-item[data-highlighted]:not([data-disabled]), .ui-controls[data-input-modality='keyboard'] .page-select-content .page-select-item:focus-visible { outline-color: HighlightText; }
+    .page-select-item[data-disabled] { color: GrayText; opacity: 1; }
+}
+
+.file-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); min-width: 0; }
+.ui-controls button.file-picker-button { max-width: 100%; white-space: normal; }
+.file-picker-name { display: inline-flex; align-items: center; gap: var(--ui-space-1-5); flex: 1 1 120px; min-width: 0; color: var(--muted); }
+.file-picker-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

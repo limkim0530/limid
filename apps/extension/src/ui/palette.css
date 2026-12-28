@@ -1,0 +1,46 @@
+/* The only definition of the core palette. Extension pages read it on :root, page-injected
+   cards on their shadow :host; both carry the same data-theme, data-accent, data-font-size and data-density attributes.
+   surface.css maps these values to the page tokens. Three layers: light, explicit dark, and the system preference. The
+   dark block is written twice on purpose; `light-dark()` needs Chrome 123 and the baseline is 116. */
+:host, :root {
+    --ai-scheme: light;
+    --ai-bg: #ffffff;
+    --ai-fg: #111827;
+    --ai-border: #dce1ea;
+    --ai-muted: #525f75;
+    --ai-inset: #f1f4f9;
+    --ai-accent: #2563eb;
+    --ai-accent-hover: #1d4ed8;
+    --ai-on-accent: #ffffff;
+    --ai-focus: var(--ai-accent);
+}
+:host([data-theme='dark']), :root[data-theme='dark'] {
+    --ai-scheme: dark;
+    --ai-bg: #161a24;
+    --ai-fg: #f2f5fa;
+    --ai-border: #2e3545;
+    --ai-muted: #a5b0c2;
+    --ai-inset: #1f2533;
+    --ai-accent: #7aaeff;
+    --ai-accent-hover: #95bfff;
+    --ai-on-accent: #0c1930;
+}
+@media (prefers-color-scheme: dark) {
+    :host(:not([data-theme='light'])), :root:not([data-theme='light']) {
+        --ai-scheme: dark;
+        --ai-bg: #161a24;
+        --ai-fg: #f2f5fa;
+        --ai-border: #2e3545;
+        --ai-muted: #a5b0c2;
+        --ai-inset: #1f2533;
+        --ai-accent: #7aaeff;
+        --ai-accent-hover: #95bfff;
+        --ai-on-accent: #0c1930;
+    }
+}
+:host([data-accent='custom']), :root[data-accent='custom'] { --ai-accent: var(--ui-accent-light-accent); --ai-accent-hover: var(--ui-accent-light-hover); --ai-on-accent: var(--ui-accent-light-onAccent); --ai-focus: var(--ui-accent-light-focus); }
+:host([data-accent='custom'][data-theme='dark']), :root[data-accent='custom'][data-theme='dark'] { --ai-accent: var(--ui-accent-dark-accent); --ai-accent-hover: var(--ui-accent-dark-hover); --ai-on-accent: var(--ui-accent-dark-onAccent); --ai-focus: var(--ui-accent-dark-focus); }
+@media (prefers-color-scheme: dark) { :host([data-accent='custom']:not([data-theme='light'])), :root[data-accent='custom']:not([data-theme='light']) { --ai-accent: var(--ui-accent-dark-accent); --ai-accent-hover: var(--ui-accent-dark-hover); --ai-on-accent: var(--ui-accent-dark-onAccent); --ai-focus: var(--ui-accent-dark-focus); } }
+@media (forced-colors: active) {
+    :host, :host([data-font-size][data-density]), :root, :root[data-font-size][data-density] { --ai-bg: Canvas; --ai-fg: CanvasText; --ai-border: CanvasText; --ai-muted: CanvasText; --ai-inset: Canvas; --ai-accent: Highlight; --ai-accent-hover: Highlight; --ai-on-accent: HighlightText; --ai-focus: Highlight; }
+}

@@ -1,0 +1,14 @@
+[
+    {
+        "schemaVersion": 1,
+        "id": "word-1",
+        "dedupeKey": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "createdAt": 1798300000000,
+        "updatedAt": 1798300060000,
+        "term": "serendipity",
+        "description": "意外发现的运气",
+        "sourceLanguage": "en",
+        "targetLanguage": "zh-Hans",
+        "reviewCount": 3
+    }
+]

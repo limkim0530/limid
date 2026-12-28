@@ -1,0 +1,60 @@
+/* The overlay needs room beside the last action, or beside the adjacent scrollbar. */
+.ai-card { --grip: 14px; position: relative; height: calc(var(--ai-card-height) + var(--result-extra, 0px) + var(--source-extra, 0px)); }
+.ai-card__body { flex: auto; }
+.ai-card__tools { max-height: max(calc(var(--hit) + 16px), min(34vh, var(--ai-card-height, 100vh) * .34)); overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+.ai-card__tools:not([data-scroll]) .ai-card__primary-actions > :is(button, p):last-of-type { margin-right: 10px; max-width: calc(100% - 10px); }
+.ai-card__tools[data-scroll], .ai-card__body:has(+ [hidden], + .ai-card__tools > :only-child:empty) { margin-right: var(--grip); }
+.ai-card__sizing { display: contents; }
+.ai-btn.ai-card__size {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--grip);
+    min-height: var(--grip);
+    padding: 0;
+    background: none !important;
+    cursor: nwse-resize;
+    touch-action: none;
+    user-select: none;
+}
+
+/* Two fine strokes at the curved edge, independent of the transparent hit area. */
+.ai-card__size::before {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 11px;
+    height: 11px;
+    opacity: .42;
+    background: linear-gradient(135deg, transparent 43%, currentColor 47% 50%, transparent 55% 64%, currentColor 68% 71%, transparent 76%);
+    transition: opacity var(--ui-motion-fast);
+    forced-color-adjust: none;
+}
+.ai-card__size:is(:hover, :focus-visible)::before { opacity: .88; }
+.ai-card :is(.ai-card__size, .ai-card__original-tools button):focus-visible { outline-offset: -2px; }
+.ai-size-panel { flex: none; inset: auto; margin: 0; min-height: 0; padding: 8px; overflow: auto; overscroll-behavior: contain; background: var(--ui-glass-popover); backdrop-filter: var(--ui-glass-blur-float); color: var(--ai-fg); border: 1px solid var(--ai-glass-border); border-radius: var(--ui-radius-md); cursor: auto; }
+.ai-size-panel[data-floating] { position: fixed; z-index: 4; box-shadow: var(--ui-shadow-popover); }
+.ai-size-panel output { display: block; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.ai-size-panel__steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-1); }
+.ai-size-panel .ai-btn { scroll-margin-block: 4px; white-space: normal; text-align: center; line-height: 1.4; border: 1px solid var(--ai-glass-border); }
+.ai-size-panel__reset { width: 100%; margin-top: 6px; }
+.ai-size-feedback { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+:host([data-sized]) .ai-card__reading { flex: 1 1 0; max-height: none; }
+/* Selected text puts its row right under a short result; the spare height stays below the row. */
+:host([data-sized]) .ai-card__reading:has(+ .result-selection-slot > button, + .result-selection-slot .selection-bar:not([hidden])) { flex: 0 1 auto; }
+:host([data-sized]) .result-selection-slot { margin-bottom: auto; }
+:host([data-sizing]) .ai-card { user-select: none; }
+/* At the manual minimum spend the remaining height on one line of each text. */
+:host([data-short]) .ai-card { --hit: calc(28px * var(--ui-font-scale)); --reading-tools-gap: 3px; }
+:host([data-short]) .ai-card__header { padding-block: 2px; }
+:host([data-short]) .ai-card__tools { padding-bottom: 2px; }
+:host([data-short]) .ai-card__body { --pad: 1px; }
+:host([data-short]) .ai-card__controls,
+:host([data-short]) .ai-card__body > .ai-card__lookup-source { margin-block: 2px; padding-block: 0; }
+:host([data-short]) .ai-card__body:not([data-page-preview]) .ai-card__controls:has(.ai-card__lookup) {
+    min-height: calc(2px + 14px * 1.65 * var(--ui-font-scale) + var(--reading-tools-gap) + 28px * var(--ui-font-scale));
+}
+:host([data-short]) .ai-card__reading { padding-block: 1px 0; min-height: calc(25px * var(--ui-font-scale) + 1px); }
+@media (prefers-reduced-motion: reduce) { .ai-card__size::before { transition: none; } }
+@media (forced-colors: active) { .ai-size-panel { border-color: CanvasText; } .ai-card__size::before { opacity: 1; } }

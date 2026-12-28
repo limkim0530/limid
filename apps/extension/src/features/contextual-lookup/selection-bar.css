@@ -1,0 +1,59 @@
+/* Shared by the side panel and the optional shadow-root controls. */
+.selection-bar {
+    --selection-accent: var(--ai-accent, var(--accent));
+    display: grid;
+    grid-template-columns: minmax(0, max-content) auto auto;
+    justify-content: start;
+    align-items: center;
+    gap: 0 var(--ui-space-1);
+    padding-block: calc(6px * var(--ui-spacing-scale, 1));
+    container-type: inline-size;
+    color: var(--ai-muted, var(--muted));
+}
+.selection-preview {
+    border-left: 2px solid var(--selection-accent);
+    padding-left: 7px;
+    line-height: 1.65;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    user-select: none;
+}
+.selection-bar button {
+    min-height: calc(28px * var(--ui-font-scale, 1));
+    padding: 2px 6px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ai-accent-hover, var(--accent-hover));
+    font-weight: var(--ui-weight-medium);
+    white-space: nowrap;
+    line-height: 1.35;
+    transition: background-color var(--ui-motion-fast), color var(--ui-motion-fast);
+}
+.selection-bar button:hover:enabled { background: color-mix(in srgb, var(--selection-accent) 10%, transparent); }
+.selection-bar button:active:enabled { background: color-mix(in srgb, var(--selection-accent) 16%, transparent); }
+.selection-bar .selection-cancel {
+    position: relative;
+    width: var(--hit, calc(28px * var(--ui-font-scale, 1)));
+    min-width: calc(28px * var(--ui-font-scale, 1));
+    color: inherit;
+    padding: 0;
+    border-radius: var(--ui-radius-sm);
+}
+.selection-bar .selection-cancel:hover:enabled { background: color-mix(in srgb, currentColor 10%, transparent); color: var(--ai-fg, var(--text)); }
+.selection-bar .selection-cancel:active:enabled { background: color-mix(in srgb, currentColor 16%, transparent); color: var(--ai-fg, var(--text)); }
+.selection-cancel::before { content: '×'; font: 1.35em/1 system-ui; }
+.selection-cancel::after { content: ''; position: absolute; left: -2px; height: 1em; border-left: 1px solid var(--ai-border, var(--line)); }
+.selection-bar p { margin: 0; grid-column: 1 / -1; font-size: .92em; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .selection-bar button { transition: none; } }
+.result-selection-slot { flex: none; margin-inline: 16px; }
+@container (max-width: 13em) {
+    .selection-preview { display: none; }
+    .selection-bar button { grid-column: 2; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+    .selection-bar .selection-cancel { grid-column: 3; }
+}
+@media (forced-colors: active) {
+    .selection-bar button:enabled { color: ButtonText; }
+    .selection-bar button:hover:enabled { outline: 1px solid Highlight; }
+}

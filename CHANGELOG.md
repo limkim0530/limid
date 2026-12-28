@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to Limid are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-28
+
+First public version.
+
+### Added
+
+- Select text on any web page to translate it in a card, or work with longer text in the side panel.
+- Built-in actions to translate, polish, summarize, analyze and break down text and to make example sentences, plus your own actions with custom prompts.
+- Replace the selected text in an input field with the result.
+- Dictionary entries for single words, and lookups of words inside a sentence, with pronunciation and reading aloud.
+- Recognize text in a picture or a part of the page, on this device (English and Simplified Chinese) or with a model.
+- Your own AI provider and API key: OpenAI, Azure OpenAI, Anthropic, Google Gemini, Grok, OpenRouter, DeepSeek, Alibaba Cloud Model Studio, GLM, Kimi, MiniMax and other services with a compatible API, including models on your own computer.
+- History, and a vocabulary with review, marking of saved words on web pages, texts written from your words, and export to CSV and Anki.
+- Backup to a file, and sync between devices through your own WebDAV server.
+- Settings per site: exclude it, or choose another action or model.
+- Light and dark theme with your own colors, and an interface in English and Simplified Chinese.

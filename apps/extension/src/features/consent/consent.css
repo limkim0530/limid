@@ -1,0 +1,20 @@
+/* First-use page of the settings page and the side panel; its cards follow the Privacy settings. */
+.consent-page { height: 100dvh; overflow-y: auto; overflow-wrap: anywhere; background: var(--ui-ambient-bg); font: var(--ui-text-base)/1.55 var(--ui-font-sans); }
+.consent-content { max-width: 640px; margin-inline: auto; padding: calc(40px * var(--ui-spacing-scale)) 20px; display: grid; gap: var(--ui-space-lg); }
+.consent-content :is(p, ol, h1, h2) { margin: 0; }
+.consent-content header { display: grid; gap: var(--ui-space-1-5); }
+.consent-name { display: flex; align-items: center; gap: var(--ui-space-2); color: var(--muted); font-size: var(--ui-text-sm); font-weight: var(--ui-weight-semibold); }
+.consent-icon { width: calc(16px * var(--ui-font-scale)); height: calc(16px * var(--ui-font-scale)); flex: 0 0 auto; display: block; }
+.consent-content h1 { font-size: var(--ui-text-2xl); font-weight: var(--ui-weight-semibold); line-height: 1.35; }
+/* Focused only to be read out; it is not a control. */
+.ui-controls .consent-content h1:focus { outline: 0; }
+.consent-content h2 { font-size: var(--ui-text-md); font-weight: var(--ui-weight-semibold); line-height: 1.4; }
+.consent-content section { display: grid; gap: var(--ui-space-1-5); padding: var(--ui-space-lg) var(--ui-space-4); }
+.consent-content section + section { border-top: 1px solid var(--ui-glass-divider); }
+.consent-content section :is(p, ol) { color: var(--muted); }
+.consent-content ol { display: grid; gap: var(--ui-space-1); padding-inline-start: 20px; }
+.consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); }
+@media (max-width: 480px) {
+    .consent-content { padding: calc(20px * var(--ui-spacing-scale)) 14px; }
+    .consent-content section { padding-inline: 14px; }
+}

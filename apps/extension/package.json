@@ -1,0 +1,45 @@
+{
+  "name": "@limid/extension",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Limid Chrome extension (WXT, Manifest V3).",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.background.json && tsc -p e2e/tsconfig.json",
+    "build:e2e": "wxt build --mode e2e"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "catalog:",
+    "@limid/contracts": "workspace:*",
+    "@limid/core": "workspace:*",
+    "@limid/model-capabilities": "workspace:*",
+    "@limid/provider-clients": "workspace:*",
+    "@radix-ui/react-select": "catalog:",
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "highlight.js": "~11.11.2",
+    "katex": "0.19.1",
+    "lowlight": "3.3.0",
+    "marked": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tesseract.js-core": "7.0.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/chrome": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@wxt-dev/module-react": "catalog:",
+    "fake-indexeddb": "catalog:",
+    "jsdom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wxt": "catalog:"
+  }
+}

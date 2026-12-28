@@ -1,0 +1,28 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "WebWorker"],
+    "target": "ES2022",
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "useUnknownInCatchVariables": true,
+    "types": ["chrome"]
+  },
+  "include": [
+    "entrypoints/background.ts",
+    "entrypoints/translation-runtime.ts",
+    "entrypoints/sync-runtime.ts",
+    "entrypoints/backup-runtime.ts",
+    "src/platform/chrome/chrome-language-detector.ts",
+    "src/platform/chrome/packaged-catalog.ts",
+    "src/background/**/*.ts",
+    "src/i18n/**/*.ts",
+    "src/platform/chrome/storage/**/*.ts",
+    "src/platform/chrome/region-overlay.ts",
+    "src/platform/chrome/frames/**/*.ts",
+    "src/platform/crypto/**/*.ts",
+    "src/platform/webdav/**/*.ts",
+    ".wxt/wxt.d.ts"
+  ],
+  "exclude": ["node_modules", ".output", "src/**/*.test.ts"]
+}

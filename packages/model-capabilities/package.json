@@ -1,0 +1,24 @@
+{
+  "name": "@limid/model-capabilities",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Model capability profiles, catalog merging, unknown-model policy and generation preference validation. Data and pure functions only.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./remote": "./src/remote/models-dev.ts",
+    "./catalog.json": "./src/generated/catalog.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@limid/contracts": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

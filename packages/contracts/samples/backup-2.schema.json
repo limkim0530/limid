@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "limid-backup"
+    },
+    "formatVersion": {
+      "type": "number",
+      "const": 2
+    },
+    "exportedAt": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "appVersion": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "includesApiKeys": {
+      "type": "boolean"
+    },
+    "encryptedKeys": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "PBKDF2-SHA256/AES-256-GCM"
+        },
+        "iterations": {
+          "type": "integer",
+          "minimum": 100000,
+          "maximum": 5000000
+        },
+        "salt": {
+          "type": "string",
+          "maxLength": 88,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        },
+        "iv": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        },
+        "data": {
+          "type": "string",
+          "maxLength": 3000000,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        }
+      },
+      "required": [
+        "algorithm",
+        "iterations",
+        "salt",
+        "iv",
+        "data"
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "exportedAt",
+    "appVersion",
+    "includesApiKeys"
+  ]
+}

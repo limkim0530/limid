@@ -1,0 +1,30 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  '@axe-core/playwright': 4.14.1
+  # 1.66.1 tests with Chromium 161, which keeps a request open after a service worker cancels it before the response starts.
+  '@playwright/test': 1.66.0
+  '@eslint/js': ^10.0.1
+  '@floating-ui/dom': ^1.8.1
+  '@radix-ui/react-select': 2.4.1
+  '@types/chrome': ^0.3.10
+  '@types/node': ^24.19.5
+  '@types/react': ~19.2.18
+  '@types/react-dom': ~19.2.7
+  '@wxt-dev/module-react': ^1.2.2
+  eslint: ^10.17.0
+  fake-indexeddb: ^6.2.9
+  globals: ^17.15.1
+  jsdom: ^31.3.0
+  marked: ^18.4.4
+  # React 19.3 makes the card and the area selection larger than their limits in check-bundle.mjs.
+  react: ~19.2.9
+  react-dom: ~19.2.9
+  # typescript-eslint does not support TypeScript 7 yet.
+  typescript: ~6.0.3
+  typescript-eslint: ^8.77.0
+  vitest: ^5.1.2
+  wxt: ^0.21.5
+  zod: ^4.6.7

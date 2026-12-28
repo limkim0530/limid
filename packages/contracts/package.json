@@ -1,0 +1,36 @@
+{
+  "name": "@limid/contracts",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Runtime-transferable schemas: port messages, settings, errors, capability catalog data.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./backup": "./src/backup.ts",
+    "./backup-keys": "./src/backup-keys.ts",
+    "./backup-limits": "./src/backup-limits.ts",
+    "./backup-reminder": "./src/backup-reminder.ts",
+    "./backup-snapshot": "./src/backup-snapshot.ts",
+    "./backup-snapshot-limits": "./src/backup-snapshot-limits.ts",
+    "./sync": "./src/sync.ts",
+    "./consent": "./src/consent.ts",
+    "./diagnostics": "./src/diagnostics.ts",
+    "./stored-formats": "./src/stored-formats.ts",
+    "./provider-models": "./src/provider-models.ts",
+    "./recognition": "./src/recognition.ts",
+    "./vocabulary-generation-limits": "./src/vocabulary-generation-limits.ts",
+    "./language-code": "./src/language-code.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "sideEffects": false
+}

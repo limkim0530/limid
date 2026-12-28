@@ -1,0 +1,44 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # New versions wait, so that a bad or hijacked release is noticed first. Security updates do not wait.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    ignore:
+      # React 19.3 is too large for the limits in scripts/check-bundle.mjs. Patch and security updates still arrive.
+      - dependency-name: react
+        update-types: [version-update:semver-minor]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-minor]
+      - dependency-name: '@types/react'
+        update-types: [version-update:semver-minor]
+      - dependency-name: '@types/react-dom'
+        update-types: [version-update:semver-minor]
+      # Has to be the version that lowlight uses, or the package contains it twice.
+      - dependency-name: highlight.js
+        update-types: [version-update:semver-minor]
+      # Playwright 1.66.1 ships Chromium 161, which keeps a request open when a service worker aborts it before response headers arrive.
+      - dependency-name: '@playwright/test'
+        update-types: [version-update:semver-patch, version-update:semver-minor, version-update:semver-major]
+      # Node.js 22 is still supported; avoid types from newer Node.js majors until the minimum rises.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # typescript-eslint does not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

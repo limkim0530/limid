@@ -1,0 +1,47 @@
+@import './selection-bar.css';
+
+/* Only the optional DOM uses these rules. The Kernel and Quick fallback retain their own styles. */
+.ai-card__lookup-identity {
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: var(--reading-tools-gap) var(--ui-space-2-5);
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--ai-glass-divider);
+}
+.ai-card__lookup-identity > .ai-card__actions { gap: var(--ui-space-0-5); margin-left: -6px; }
+.ai-card__lookup-identity > .ai-card__actions .ai-btn--icon { --hit: calc(28px * var(--ui-font-scale)); align-self: flex-start; }
+.ai-card__lookup-identity > .ai-card__actions button:focus-visible { outline-offset: -2px; }
+.ai-card__page-context:not(:has(.ai-card__page-preview:not([hidden]))) { flex: none; margin-top: 6px; }
+/* Let the two scrollports negotiate space in the same column while preserving the inset source card. */
+.ai-card__body:not([data-page-preview]) .ai-card__controls:has(.ai-card__lookup) {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: calc(var(--pad) + min(var(--pad), 6px) + 2px + 14px * 1.65 * var(--ui-font-scale) + var(--reading-tools-gap) + 28px * var(--ui-font-scale));
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+[data-input-modality='keyboard'] .ai-card :is(.ai-card__lookup textarea, .ai-card__lookup-identity):focus-visible { outline-offset: -2px; }
+.ai-card__controls > div:has(.ai-card__lookup), .ai-card__lookup, .ai-card__lookup-source:has(textarea) { display: contents; }
+.lookup-candidate-slot { flex: none; }
+@supports not (field-sizing: content) { .ai-card__lookup textarea { height: 3lh; } }
+[data-page-preview] .ai-card__controls {
+    flex: auto;
+    overflow: auto;
+    margin: 0;
+    padding: var(--pad) 16px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+[data-page-preview] :is(.ai-card__lookup-source, .ai-card__lookup-automatic, .ai-card__original-tools),
+.ai-card:has([data-page-preview]) :is(.ai-card__navigation, .ai-card__layout) { display: none; }
+.ai-card__page-preview .ai-card__lookup-term { display: none; }
+.ai-card__page-text { margin-block: 12px; white-space: pre-wrap; line-height: 1.65; font-size: 1.09em; }
+.ai-card__page-text mark { background: var(--ai-accent); color: var(--ai-on-accent); }
+.ai-card__page-preview .ai-card__actions { justify-content: flex-end; }

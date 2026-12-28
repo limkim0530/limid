@@ -1,0 +1,29 @@
+{
+  "name": "@limid/provider-clients",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Protocol adapters, provider dialects and request compilers. Injected fetch, no Chrome or UI.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared": "./src/shared/index.ts",
+    "./openai-chat": "./src/openai-chat/index.ts",
+    "./openai-responses": "./src/openai-responses/index.ts",
+    "./anthropic-messages": "./src/anthropic-messages/index.ts",
+    "./gemini": "./src/gemini/index.ts",
+    "./models": "./src/models/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@limid/contracts": "workspace:*",
+    "@limid/core": "workspace:*",
+    "@limid/model-capabilities": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

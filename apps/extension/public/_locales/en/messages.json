@@ -1,0 +1,8 @@
+{
+    "extensionName": { "message": "Limid - AI Selection Translator", "description": "Extension name shown in Chrome." },
+    "extensionDescription": { "message": "Select text on any page and translate it with your own AI provider.", "description": "Extension description shown in Chrome and the store." },
+    "actionTitle": { "message": "Open or close Limid", "description": "Tooltip of the toolbar button." },
+    "commandOpenPanel": { "message": "Open or close the Limid side panel", "description": "Keyboard shortcut description." },
+    "commandTranslateSelection": { "message": "Translate the selected text on this page", "description": "Keyboard shortcut description." },
+    "commandCaptureRegion": { "message": "Select a page area to recognize text", "description": "Keyboard shortcut description." }
+}

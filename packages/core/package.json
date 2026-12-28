@@ -1,0 +1,35 @@
+{
+  "name": "@limid/core",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Pure translation domain: prompt builders, use cases, error model. No DOM, Chrome, React, WXT or Dexie.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./speech": "./src/speech/index.ts",
+    "./vocabulary": "./src/vocabulary/index.ts",
+    "./sites": "./src/sites/index.ts",
+    "./history": "./src/history/index.ts",
+    "./vocabulary-match": "./src/vocabulary-match/index.ts",
+    "./vocabulary-generation": "./src/vocabulary-generation/index.ts",
+    "./word-lookup": "./src/word-lookup/index.ts",
+    "./recognition": "./src/recognition/index.ts",
+    "./sync": "./src/sync/index.ts",
+    "./language": "./src/language/index.ts",
+    "./language-script": "./src/language/language-script.ts",
+    "./language-names": "./src/language/language-names.ts",
+    "./word-preview-prompt": "./src/dictionary/build-word-preview-prompt.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@limid/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "sideEffects": false
+}

@@ -1,0 +1,96 @@
+# Every push and pull request runs all checks and the whole E2E suite.
+name: CI
+
+on:
+  # Tags run this through release.yml.
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: '12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # typecheck (incl. the E2E project), lint, unit tests, boundaries, production build, bundle budgets.
+      - run: pnpm verify
+
+  e2e-browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: '12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # Headless Chromium against the local fixture server; no real provider is contacted.
+      - run: pnpm test:e2e --project=browser --workers=2 --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces-browser-${{ matrix.shard }}
+          path: apps/extension/test-results
+          retention-days: 7
+
+  e2e-native:
+    needs: e2e-browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: '12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # GitHub has already required every browser shard to pass.
+      - run: pnpm test:e2e --project=native-activity --no-deps
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces-native
+          path: apps/extension/test-results
+          retention-days: 7
+
+  e2e:
+    needs: [e2e-browser, e2e-native]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require browser and native E2E to pass
+        env:
+          BROWSER_RESULT: ${{ needs.e2e-browser.result }}
+          NATIVE_RESULT: ${{ needs.e2e-native.result }}
+        run: |
+          printf 'Browser E2E %s\nNative E2E %s\n' "$BROWSER_RESULT" "$NATIVE_RESULT"
+          test "$BROWSER_RESULT/$NATIVE_RESULT" = success/success

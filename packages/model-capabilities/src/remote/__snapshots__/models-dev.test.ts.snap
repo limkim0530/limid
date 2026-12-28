@@ -1,0 +1,1808 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mapModelsDevCatalog > the whole frozen sample maps to a stable catalog 1`] = `
+[
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 32768,
+      "min": 1,
+    },
+    "modelPattern": "gpt-4.1-mini",
+    "parameterStyle": "none",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "kind": "unsupported",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 16384,
+      "min": 1,
+    },
+    "modelPattern": "gpt-4o",
+    "parameterStyle": "none",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "kind": "unsupported",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5-mini",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.1",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.2",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 16384,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.2-chat-latest",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "medium",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.6",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 100000,
+      "min": 1,
+    },
+    "modelPattern": "o3",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 100000,
+      "min": 1,
+    },
+    "modelPattern": "o4-mini",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 384000,
+      "min": 1,
+    },
+    "modelPattern": "deepseek-flash",
+    "parameterStyle": "deepseek.thinking-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "high",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 384000,
+      "min": 1,
+    },
+    "modelPattern": "deepseek-v4-flash",
+    "parameterStyle": "deepseek.thinking-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "high",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 384000,
+      "min": 1,
+    },
+    "modelPattern": "deepseek-v4-pro",
+    "parameterStyle": "deepseek.thinking-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "high",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 262144,
+      "min": 1,
+    },
+    "modelPattern": "kimi-k2.6",
+    "parameterStyle": "compat.thinking-type",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 262144,
+      "min": 1,
+    },
+    "modelPattern": "kimi-k2.7-code",
+    "parameterStyle": "none",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 131072,
+      "min": 1,
+    },
+    "modelPattern": "kimi-k3",
+    "parameterStyle": "compat.thinking-type",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 98304,
+      "min": 1,
+    },
+    "modelPattern": "glm-4.5-flash",
+    "parameterStyle": "compat.thinking-type",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 131072,
+      "min": 1,
+    },
+    "modelPattern": "glm-5.1",
+    "parameterStyle": "compat.thinking-type",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 131072,
+      "min": 1,
+    },
+    "modelPattern": "glm-5.2",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "high",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 131072,
+      "min": 1,
+    },
+    "modelPattern": "glm-5.3",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "high",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 131072,
+      "min": 1,
+    },
+    "modelPattern": "glm-5v-turbo",
+    "parameterStyle": "compat.thinking-type",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 8192,
+      "min": 1,
+    },
+    "modelPattern": "glm-effort-none-test",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 131072,
+      "min": 1,
+    },
+    "modelPattern": "glm-4.7",
+    "parameterStyle": "compat.thinking-type",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 131072,
+      "min": 1,
+    },
+    "modelPattern": "glm-5.3-flash",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "high",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 8192,
+      "min": 1,
+    },
+    "modelPattern": "qwen-budget-only-test",
+    "parameterStyle": "qwen.enable-thinking",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "budget",
+      "maxTokens": 20000,
+      "minTokens": 1024,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 32768,
+      "min": 1,
+    },
+    "modelPattern": "qwen-plus",
+    "parameterStyle": "qwen.enable-thinking",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "budget",
+      "maxTokens": 81920,
+      "minTokens": 1024,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 8192,
+      "min": 1,
+    },
+    "modelPattern": "qwen-toggle-only-test",
+    "parameterStyle": "qwen.enable-thinking",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 16384,
+      "min": 1,
+    },
+    "modelPattern": "qwen3-235b-a22b",
+    "parameterStyle": "qwen.enable-thinking",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "budget",
+      "maxTokens": 38912,
+      "minTokens": 1024,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 65536,
+      "min": 1,
+    },
+    "modelPattern": "qwen3-max",
+    "parameterStyle": "none",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "kind": "unsupported",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 131072,
+      "min": 1,
+    },
+    "modelPattern": "qwen3.8-max",
+    "parameterStyle": "qwen.enable-thinking",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "budget",
+      "maxTokens": 262144,
+      "minTokens": 0,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 8192,
+      "min": 1,
+    },
+    "modelPattern": "qwq-plus",
+    "parameterStyle": "none",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 65536,
+      "min": 1,
+    },
+    "modelPattern": "qwen3.6-plus",
+    "parameterStyle": "qwen.enable-thinking",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "budget",
+      "maxTokens": 38912,
+      "minTokens": 1024,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 30000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.20-0309-non-reasoning",
+    "parameterStyle": "none",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "kind": "unsupported",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 30000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.20-0309-reasoning",
+    "parameterStyle": "none",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 30000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.3",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "low",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 500000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.5",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 500000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.7",
+    "parameterStyle": "openai.reasoning-effort",
+    "protocol": "openai-chat",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 32768,
+      "min": 1,
+    },
+    "modelPattern": "gpt-4.1-mini",
+    "parameterStyle": "none",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "kind": "unsupported",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 16384,
+      "min": 1,
+    },
+    "modelPattern": "gpt-4o",
+    "parameterStyle": "none",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "kind": "unsupported",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5-mini",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.1",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.2",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 16384,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.2-chat-latest",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "medium",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.3-codex",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.4-pro",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "gpt-5.6",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 100000,
+      "min": 1,
+    },
+    "modelPattern": "o3",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 100000,
+      "min": 1,
+    },
+    "modelPattern": "o3-pro",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 100000,
+      "min": 1,
+    },
+    "modelPattern": "o4-mini",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "medium",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 30000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.20-0309-non-reasoning",
+    "parameterStyle": "none",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "kind": "unsupported",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 30000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.20-0309-reasoning",
+    "parameterStyle": "none",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 30000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.3",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "low",
+      "kind": "effort",
+      "values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 500000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.5",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 500000,
+      "min": 1,
+    },
+    "modelPattern": "grok-4.7",
+    "parameterStyle": "openai-responses.reasoning-effort",
+    "protocol": "openai-responses",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "claude-fable-5-1",
+    "parameterStyle": "anthropic.adaptive-effort",
+    "protocol": "anthropic-messages",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 64000,
+      "min": 1,
+    },
+    "modelPattern": "claude-haiku-4-5-20251001",
+    "parameterStyle": "anthropic.thinking-budget",
+    "protocol": "anthropic-messages",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "budget",
+      "maxTokens": 32000,
+      "minTokens": 1024,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 1,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 64000,
+      "min": 1,
+    },
+    "modelPattern": "claude-opus-4-5-20251101",
+    "parameterStyle": "anthropic.adaptive-effort",
+    "protocol": "anthropic-messages",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 1,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "claude-opus-5",
+    "parameterStyle": "anthropic.adaptive-effort",
+    "protocol": "anthropic-messages",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "constraints": [
+      {
+        "disable": "temperature",
+        "when": "reasoning-enabled",
+      },
+    ],
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "claude-sonnet-4-6",
+    "parameterStyle": "anthropic.adaptive-effort",
+    "protocol": "anthropic-messages",
+    "reasoning": {
+      "canDisable": false,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 1,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 128000,
+      "min": 1,
+    },
+    "modelPattern": "claude-sonnet-5",
+    "parameterStyle": "anthropic.adaptive-effort",
+    "protocol": "anthropic-messages",
+    "reasoning": {
+      "canDisable": true,
+      "defaultValue": "high",
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 8192,
+      "min": 1,
+    },
+    "modelPattern": "claude-toggle-only-test",
+    "parameterStyle": "none",
+    "protocol": "anthropic-messages",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 1,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 65536,
+      "min": 1,
+    },
+    "modelPattern": "gemini-2.5-flash",
+    "parameterStyle": "gemini.thinking-budget",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "budget",
+      "maxTokens": 24576,
+      "minTokens": 0,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 65536,
+      "min": 1,
+    },
+    "modelPattern": "gemini-2.5-flash-lite",
+    "parameterStyle": "gemini.thinking-budget",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "budget",
+      "maxTokens": 24576,
+      "minTokens": 512,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 65536,
+      "min": 1,
+    },
+    "modelPattern": "gemini-2.5-pro",
+    "parameterStyle": "gemini.thinking-budget",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "budget",
+      "maxTokens": 32768,
+      "minTokens": 128,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 65536,
+      "min": 1,
+    },
+    "modelPattern": "gemini-3-flash-preview",
+    "parameterStyle": "gemini.thinking-level",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "effort",
+      "values": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 65536,
+      "min": 1,
+    },
+    "modelPattern": "gemini-3.8-flash",
+    "parameterStyle": "gemini.thinking-level",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 8192,
+      "min": 1,
+    },
+    "modelPattern": "gemini-budget-nomin-test",
+    "parameterStyle": "gemini.thinking-budget",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": true,
+      "kind": "budget",
+      "maxTokens": 16384,
+      "minTokens": 0,
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 65536,
+      "min": 1,
+    },
+    "modelPattern": "gemini-flash-latest",
+    "parameterStyle": "gemini.thinking-level",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "effort",
+      "values": [
+        "low",
+        "medium",
+        "high",
+      ],
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "supported": false,
+    },
+  },
+  {
+    "imageInput": false,
+    "maxOutputTokens": {
+      "max": 8192,
+      "min": 1,
+    },
+    "modelPattern": "gemini-toggle-only-test",
+    "parameterStyle": "none",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+  {
+    "imageInput": true,
+    "maxOutputTokens": {
+      "max": 32768,
+      "min": 1,
+    },
+    "modelPattern": "gemma-4-31b-it",
+    "parameterStyle": "none",
+    "protocol": "gemini-generate-content",
+    "reasoning": {
+      "canDisable": false,
+      "kind": "toggle",
+    },
+    "schemaVersion": 1,
+    "temperature": {
+      "defaultValue": 1,
+      "max": 2,
+      "min": 0,
+      "supported": true,
+    },
+  },
+]
+`;

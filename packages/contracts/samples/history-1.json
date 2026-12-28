@@ -1,0 +1,50 @@
+[
+    {
+        "schemaVersion": 1,
+        "id": "history-1",
+        "dedupeKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": 1798300000000,
+        "updatedAt": 1798300060000,
+        "text": "The bank raised its rates.",
+        "result": "银行上调了利率。",
+        "outputRenderingFormat": "inherit",
+        "resultTruncated": false,
+        "favorite": true,
+        "sourceLanguage": "en",
+        "targetLanguage": "zh-Hans",
+        "providerId": "chat",
+        "providerName": "OpenAI",
+        "modelId": "gpt-sample",
+        "actionId": "translate",
+        "contextualLookup": {
+            "start": 4,
+            "end": 8
+        },
+        "actionName": "Translate",
+        "usage": {
+            "inputTokens": 120,
+            "outputTokens": 40
+        },
+        "surface": "quick"
+    },
+    {
+        "schemaVersion": 1,
+        "id": "history-2",
+        "dedupeKey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "createdAt": 1798300000000,
+        "updatedAt": 1798300060000,
+        "text": "bank",
+        "result": "**bank** 银行",
+        "outputRenderingFormat": "markdown",
+        "favorite": false,
+        "sourceLanguage": "auto",
+        "targetLanguage": "zh-Hans",
+        "providerId": "chat",
+        "providerName": "OpenAI",
+        "modelId": "gpt-sample",
+        "actionId": "translate",
+        "wordLookup": "details",
+        "actionName": "Translate",
+        "surface": "workbench"
+    }
+]

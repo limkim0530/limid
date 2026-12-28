@@ -1,0 +1,297 @@
+@import './palette.css';
+@import './tokens.css';
+
+/* The floating card: title bar, sections and buttons shared by the selection card (shadow :host) and the area
+   recognition overlay (:root). Surfaces add only their own position and parts. */
+:host, :root {
+    --ui-icon-size: 16px;
+    --ai-glass-border: rgba(0, 0, 0, .12);
+    --ai-glass-divider: rgba(0, 0, 0, .08);
+    --ai-glass-subtle: rgba(0, 0, 0, .035);
+    --ai-button-border: #8b96a5;
+    --ai-hover: #f3f4f6;
+    --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 6%, transparent);
+    --ai-btn-active: color-mix(in srgb, var(--ai-fg) 11%, transparent);
+    --ai-link-hover: color-mix(in srgb, var(--ai-accent) 9%, transparent);
+    --ai-link-active: color-mix(in srgb, var(--ai-accent) 15%, transparent);
+    --ai-danger-soft: color-mix(in srgb, var(--ai-error-fg) 10%, transparent);
+    --ai-danger-active: color-mix(in srgb, var(--ai-error-fg) 16%, transparent);
+    --ai-error-bg: #fef2f2;
+    --ai-error-fg: #991b1b;
+    --ai-tag-bg: #e0e7ff;
+    --ai-tag-fg: #3730a3;
+    --md-code-bg: initial;
+    --md-pre-bg: initial;
+    --md-pre-border: initial;
+    --md-th-bg: initial;
+}
+:host([data-font-size='large']), :root[data-font-size='large'] { --ui-icon-size: 20px; }
+:host([data-theme='dark']), :root[data-theme='dark'] {
+    --ai-glass-border: rgba(255, 255, 255, .15);
+    --ai-glass-divider: rgba(255, 255, 255, .09);
+    --ai-glass-subtle: rgba(255, 255, 255, .045);
+    --ai-button-border: #6d788a;
+    --ai-hover: #374151;
+    --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 8%, transparent);
+    --ai-btn-active: color-mix(in srgb, var(--ai-fg) 14%, transparent);
+    --ai-link-hover: color-mix(in srgb, var(--ai-accent) 13%, transparent);
+    --ai-link-active: color-mix(in srgb, var(--ai-accent) 21%, transparent);
+    --ai-danger-soft: color-mix(in srgb, var(--ai-error-fg) 14%, transparent);
+    --ai-danger-active: color-mix(in srgb, var(--ai-error-fg) 22%, transparent);
+    --ai-error-bg: #3f1d1d;
+    --ai-error-fg: #fecaca;
+    --ai-tag-bg: #312e81;
+    --ai-tag-fg: #c7d2fe;
+    --md-code-bg: rgba(255, 255, 255, .12);
+    --md-pre-bg: rgba(255, 255, 255, .07);
+    --md-pre-border: rgba(255, 255, 255, .16);
+    --md-th-bg: rgba(255, 255, 255, .08);
+}
+@media (prefers-color-scheme: dark) {
+    :host(:not([data-theme='light'])), :root:not([data-theme='light']) {
+        --ai-glass-border: rgba(255, 255, 255, .15);
+        --ai-glass-divider: rgba(255, 255, 255, .09);
+        --ai-glass-subtle: rgba(255, 255, 255, .045);
+        --ai-button-border: #6d788a;
+        --ai-hover: #374151;
+        --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 8%, transparent);
+        --ai-btn-active: color-mix(in srgb, var(--ai-fg) 14%, transparent);
+        --ai-link-hover: color-mix(in srgb, var(--ai-accent) 13%, transparent);
+        --ai-link-active: color-mix(in srgb, var(--ai-accent) 21%, transparent);
+        --ai-danger-soft: color-mix(in srgb, var(--ai-error-fg) 14%, transparent);
+        --ai-danger-active: color-mix(in srgb, var(--ai-error-fg) 22%, transparent);
+        --ai-error-bg: #3f1d1d;
+        --ai-error-fg: #fecaca;
+        --ai-tag-bg: #312e81;
+        --ai-tag-fg: #c7d2fe;
+        --md-code-bg: rgba(255, 255, 255, .12);
+        --md-pre-bg: rgba(255, 255, 255, .07);
+        --md-pre-border: rgba(255, 255, 255, .16);
+        --md-th-bg: rgba(255, 255, 255, .08);
+    }
+}
+
+.ai-card {
+    all: initial;
+    --ai-card-border-width: 1px;
+    color-scheme: var(--ai-scheme);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: var(--ai-card-border-width) solid var(--ai-glass-border);
+    border-radius: var(--ui-radius-xl);
+    /* Also under the border: a border that lies on the page instead shows a white page as a ring around a dark card. */
+    background: var(--ui-glass-float);
+    backdrop-filter: var(--ui-glass-blur-float);
+    color: var(--ai-fg);
+    box-shadow: var(--ui-shadow-float);
+    font: 400 var(--ui-text-base)/1.5 var(--ui-font-sans);
+    max-height: calc(100vh - 16px);
+    container-type: inline-size;
+    --hit: calc(32px * var(--ui-font-scale));
+    --reading-tools-gap: 4px;
+}
+.ai-card, .ai-card *, .ai-card *::before, .ai-card *::after { box-sizing: border-box; }
+.ai-card [hidden] { display: none !important; }
+.ai-card :focus, .ai-card :focus-visible { outline: none; }
+[data-input-modality='keyboard'] .ai-card :focus-visible { outline: 2px solid var(--ai-focus); outline-offset: 2px; scroll-margin: 4px; }
+.ai-card__header, .ai-card__header-actions, .ai-card__actions {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+.ai-card__header {
+    --hit: calc(28px * var(--ui-font-scale));
+    position: relative;
+    flex: none;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--ai-glass-divider);
+    color: var(--ai-muted);
+    user-select: none;
+}
+.ai-card__header-actions { flex: none; gap: var(--ui-space-0-5); }
+/* "Source → Target": where both do not fit, the source moves to a clipped second row as a whole, so the button always stays. */
+.ai-card__languages { display: grid; flex: 1 1 0; min-width: 5.4em; margin-inline: 4px; }
+.ai-card__languages > * { grid-area: 1 / 1; min-width: 0; }
+.ai-card__direction { display: flex; flex-wrap: wrap-reverse; align-content: flex-end; height: var(--hit); overflow: clip; padding-left: 4px; }
+/* The button brings its own space after the arrow. */
+.ai-card__from { margin-right: -2px; padding-left: 0; font-size: .92em; line-height: var(--hit); white-space: pre; }
+.ai-card__target-menu { min-width: 0; max-width: 100%; }
+.ai-card__header .ai-card__target { gap: var(--ui-space-1); padding: 0 6px; font-size: .92em; font-weight: var(--ui-weight-regular); }
+.ai-card__target > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-card__target .ui-icon { width: 1em; }
+[data-input-modality='keyboard'] .ai-card .ai-card__target:focus-visible { outline-offset: -2px; }
+/* The list hangs from the title bar and can extend beyond a short card. The surface sets its top and picks the roomier side. */
+.ai-card__menu {
+    --room: calc(100vh - var(--limid-y, 0px) - 100% - 8px);
+    position: absolute;
+    z-index: 2;
+    top: calc(100% - 4px);
+    left: 8px;
+    width: 18em;
+    max-width: calc(100% - 16px);
+    min-width: min(146px, 90%);
+    max-height: var(--room);
+    overflow: auto;
+    overscroll-behavior: contain;
+    cursor: auto;
+    padding: 4px;
+    background: var(--ui-glass-popover);
+    backdrop-filter: var(--ui-glass-blur-float);
+    border: 1px solid var(--ai-glass-border);
+    box-shadow: var(--ui-shadow-popover);
+    border-radius: var(--ui-radius-md);
+}
+.ai-card__menu:lang(zh) { width: 13em; }
+.ai-card__menu[data-long] { max-height: min(320px, var(--room)); }
+:host([data-menu-above]) .ai-card__menu, .ai-card[data-menu-above] .ai-card__menu { --room: calc(var(--limid-y, 0px) - 8px); top: auto; bottom: calc(100% - 4px); }
+.ai-card__menu .ai-btn { width: 100%; justify-content: space-between; gap: var(--ui-space-4); border-radius: var(--ui-radius-sm); }
+.ai-card__menu hr { margin: 4px; border: 0; border-top: 1px solid var(--ai-glass-divider); }
+.ai-card .ui-icon { pointer-events: none; flex: none; width: var(--ui-icon-size); height: var(--ui-icon-size); }
+
+.ai-card__body {
+    --dictionary-muted: var(--ai-muted);
+    --pad: calc(12px * var(--ui-spacing-scale));
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+}
+.ai-card__body p:not(:where(.ai-markdown *)), .ai-card__tools p { margin: 0; }
+.ai-card__controls, .ai-card__body > .ai-card__lookup-source {
+    flex: none;
+    margin: calc(10px * var(--ui-spacing-scale)) 12px calc(8px * var(--ui-spacing-scale));
+    padding: var(--pad) 12px min(var(--pad), 6px);
+    border: 1px solid var(--ai-glass-divider);
+    border-radius: var(--ui-radius-md);
+    background: var(--ai-glass-subtle);
+}
+/* The placeholder takes the room of the source that replaces it, and leaves the moment that one is in place. */
+.ai-card__controls:has(.ai-card__fallback) { padding-bottom: min(var(--pad), 6px); }
+.ai-card__controls > :not(:empty) + .ai-card__fallback { display: none; }
+.ai-card__source-text, .ai-card__lookup textarea, .ai-card__fallback p, .ai-card__body > .ai-card__lookup-source p {
+    display: block;
+    field-sizing: content;
+    width: calc(100% + 24px);
+    max-height: min(32vh, 218px);
+    min-height: 1lh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--ai-muted);
+    margin-inline: -12px;
+    padding: 0 12px;
+    border: 0;
+    resize: none;
+    background: transparent;
+    font: inherit;
+    font-size: var(--ui-text-md);
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.ai-card__original-tools { flex: none; margin: var(--reading-tools-gap) 0 0 -6px; }
+
+.ai-card__reading {
+    --reading-top: var(--pad);
+    flex: 0 100 auto;
+    min-height: calc(var(--reading-top) + 14px * 1.57 * var(--ui-font-scale));
+    max-height: min(48vh, 360px);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: var(--reading-top) 16px 0;
+}
+/* The inset source card already keeps its own distance, which stays while the text scrolls; this only completes it. */
+:is(.ai-card__controls, .ai-card__lookup-source) ~ .ai-card__reading { --reading-top: min(var(--pad), calc(4px * var(--ui-spacing-scale))); }
+[data-input-modality=keyboard] .ai-card .ai-card__reading:focus-visible { outline-offset: -2px; }
+.ai-card__result { font-size: var(--ui-text-md); line-height: 1.57; }
+.ai-card__text, .ai-card__text .plain { display: block; }
+.ai-card__text .plain { white-space: pre-wrap; }
+.ai-card__waiting { font-size: .9em; }
+.ai-card__feedback { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ui-space-2); }
+.ai-card__result:not(:empty) + .ai-card__feedback:not(:empty) { margin-top: var(--pad); }
+.ai-card__muted { color: var(--ai-muted); }
+.ai-card__body > .ai-card__site-model { flex: none; margin: min(var(--pad), 8px) 16px 0; overflow: hidden; font-size: .92em; text-overflow: ellipsis; white-space: nowrap; }
+/* Shared by the selection and recognition cards; what to do about it sits in the bottom row. */
+.ai-card__error { display: flex; flex-direction: column; gap: var(--ui-space-0-5); width: 100%; padding: calc(10px * var(--ui-spacing-scale)) 12px; border: 1px solid color-mix(in srgb, var(--ai-error-fg) 22%, var(--ai-border)); border-radius: var(--ui-radius-md); background: var(--ai-error-bg); }
+.ai-card__error-title { color: var(--ai-error-fg); font-weight: var(--ui-weight-semibold); }
+
+.ai-card__tools { flex: none; padding: var(--reading-tools-gap) 10px calc(10px * var(--ui-spacing-scale)) 10px; }
+.ai-card__actions { gap: var(--ui-space-1); flex-wrap: wrap; }
+.ai-card__original-tools, .ai-card__primary-actions { gap: var(--ui-space-0-5); }
+.ai-card__original-tools > .ai-btn--icon { --hit: calc(28px * var(--ui-font-scale)); align-self: flex-start; }
+.ai-card__primary-actions > .ai-btn--icon { --hit: calc(28px * var(--ui-font-scale)); }
+.ai-card__primary-actions > .ai-btn--icon + .ai-card__recovery { margin-inline-start: var(--ui-space-1); }
+.ai-card__spacer { flex: 1; }
+.ai-card__tools:has(.ai-card__recovery) { padding: 10px 16px 14px 10px; }
+.ai-card__recovery { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-space-2); }
+.ai-btn.ai-card__stop { color: var(--ai-error-fg); }
+.ai-btn.ai-card__stop:not(:disabled):hover { background: var(--ai-danger-soft); color: var(--ai-error-fg); }
+.ai-btn.ai-card__stop:not(:disabled):active { background: var(--ai-danger-active); color: var(--ai-error-fg); }
+.ai-card__primary-actions p { flex-basis: 100%; }
+.ai-btn {
+    all: initial;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-1);
+    min-height: var(--hit);
+    max-width: 100%;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-md);
+    color: var(--ai-muted);
+    font: inherit;
+    font-weight: var(--ui-weight-medium);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color var(--ui-motion-fast), border-color var(--ui-motion-fast), color var(--ui-motion-fast);
+}
+.ai-btn:not(:disabled):hover { background: var(--ai-btn-hover); color: var(--ai-fg); }
+.ai-btn:not(:disabled):active { background: var(--ai-btn-active); color: var(--ai-fg); }
+.ai-btn:disabled { opacity: .5; cursor: default; }
+.ai-btn--primary { background: var(--ai-accent); border-color: transparent; color: var(--ai-on-accent); padding: 4px 12px; font-weight: 550; }
+.ai-btn--primary:not(:disabled):hover { background: var(--ai-accent-hover); color: var(--ai-on-accent); }
+.ai-btn--primary:not(:disabled):active { background: color-mix(in srgb, var(--ai-accent-hover) 88%, var(--ai-fg)); color: var(--ai-on-accent); }
+.ai-btn--icon { flex: none; width: var(--hit); padding: 0; border-radius: var(--ui-radius-sm); }
+.ai-card__soft { min-width: 5.3em; background: color-mix(in srgb, var(--ai-accent) 10%, var(--ai-bg)); border-color: color-mix(in srgb, var(--ai-accent) 28%, var(--ai-border)); color: var(--ai-accent-hover); font-weight: 550; }
+.ai-card__soft:not(:disabled):hover { background: color-mix(in srgb, var(--ai-accent) 16%, var(--ai-bg)); border-color: var(--ai-accent); color: var(--ai-accent-hover); }
+.ai-card__soft:not(:disabled):active { background: color-mix(in srgb, var(--ai-accent) 22%, var(--ai-bg)); border-color: var(--ai-accent); color: var(--ai-accent-hover); }
+@media (prefers-reduced-motion: reduce) { .ai-btn { transition: none; } }
+@media (max-height: 480px) {
+    .ai-card__body { --pad: 7px; }
+}
+@container (max-width: 340px) {
+    .ai-card__header { padding-inline: 8px; }
+    .ai-card__header .ai-btn--icon { width: min(var(--hit), 32px); }
+    .ai-card__header .ai-card__picker { padding-inline: 6px; }
+    .ai-card__languages { margin-inline: 0; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    :host, :host([data-theme='dark']), :host(:not([data-theme='light'])),
+    :root, :root[data-theme='dark'], :root:not([data-theme='light']) {
+        --ai-glass-border: var(--ai-border);
+        --ai-glass-divider: var(--ai-border);
+        --ai-glass-subtle: var(--ai-inset);
+    }
+}
+@media (prefers-contrast: more) { .ai-card { --ai-card-border-width: 2px; } }
+@media (forced-colors: active) {
+    :host, :host([data-theme='dark']), :host(:not([data-theme='light'])), :host([data-font-size][data-density]),
+    :root, :root[data-theme='dark'], :root:not([data-theme='light']), :root[data-font-size][data-density] {
+        --ai-button-border: ButtonText;
+        --ai-hover: Canvas;
+        --ai-glass-border: CanvasText;
+        --ai-glass-divider: CanvasText;
+        --ai-glass-subtle: Canvas;
+    }
+    .ai-btn { transition: none; }
+    .ai-card__error { background: Canvas; color: CanvasText; border-color: CanvasText; }
+    .ai-btn--primary { background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none; }
+    .ai-btn--primary .ui-icon { forced-color-adjust: none; }
+    .ai-btn.ai-card__stop { color: CanvasText; }
+    .ai-card__soft { background: Canvas; color: CanvasText; border-color: ButtonText; }
+    .ai-btn:disabled { color: GrayText; opacity: 1; }
+    .ai-btn--primary:disabled { color: GrayText; background: Canvas; border-color: GrayText; }
+}

@@ -1,0 +1,79 @@
+[
+    {
+        "version": 1,
+        "url": "https://cloud.example/dav/",
+        "username": "me",
+        "password": "sample",
+        "blocks": {
+            "settings": true,
+            "vocabulary": true,
+            "history": false
+        },
+        "syncedAt": 1798300000000,
+        "results": {
+            "settings": {
+                "status": "done",
+                "added": 0,
+                "updated": 1,
+                "removed": 0,
+                "uploaded": 1,
+                "overflow": 0,
+                "missingKeys": [
+                    "OpenAI"
+                ],
+                "keys": "available"
+            },
+            "vocabulary": {
+                "status": "done",
+                "added": 2,
+                "updated": 0,
+                "removed": 1,
+                "uploaded": 3,
+                "overflow": 4
+            }
+        },
+        "keys": true
+    },
+    {
+        "version": 1,
+        "url": "http://192.168.1.20/dav/",
+        "username": "",
+        "password": "",
+        "blocks": {
+            "settings": true,
+            "vocabulary": true,
+            "history": true
+        },
+        "results": {
+            "settings": {
+                "status": "conflict",
+                "parts": [
+                    "providers",
+                    "appearance"
+                ],
+                "first": true
+            },
+            "history": {
+                "status": "failed",
+                "error": {
+                    "code": "NETWORK_FAILED",
+                    "message": "The server could not be reached.",
+                    "retryable": true,
+                    "status": 503,
+                    "reason": "sync-server",
+                    "retryAfter": 30
+                }
+            }
+        },
+        "error": {
+            "code": "NETWORK_FAILED",
+            "message": "The server could not be reached.",
+            "retryable": true,
+            "status": 503,
+            "reason": "sync-server",
+            "retryAfter": 30
+        },
+        "failures": 2,
+        "failingSince": 1798300000000
+    }
+]

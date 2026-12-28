@@ -1,0 +1,143 @@
+/* Trigger host: fixed-position, sized to the button, above a pinned Quick card. */
+:host {
+    --ui-font-scale: 1;
+    --ui-spacing-scale: 1;
+    --ui-trigger-size: 28px;
+    --ui-icon-size: 16px;
+    position: fixed !important;
+    top: var(--limid-y, 0px) !important;
+    left: var(--limid-x, 0px) !important;
+    z-index: 2147483002 !important;
+    display: block !important;
+    width: var(--ui-trigger-size) !important;
+    height: var(--ui-trigger-size) !important;
+    font-size: calc(12px * var(--ui-font-scale)) !important;
+    pointer-events: none !important;
+}
+:host([data-font-size='large']) { --ui-font-scale: 1.25; --ui-trigger-size: 32px; --ui-icon-size: 20px; }
+:host([data-density='compact']) { --ui-spacing-scale: .75; }
+
+/* Design tokens: light by default, `data-theme="dark"` on the host, and the system
+   preference unless `data-theme="light"` opts out. The dark block is written twice on purpose (no `light-dark()`
+   before Chrome 123). */
+:host {
+    --ai-bg: rgba(255, 255, 255, .88);
+    --ai-bg-solid: #ffffff;
+    --ai-fg: #111827;
+    --ai-border: rgba(15, 23, 42, .12);
+    --ai-border-hover: rgba(15, 23, 42, .18);
+    --ai-accent: #2563eb;
+    --ai-trigger-blur: blur(16px) saturate(180%);
+    --ai-trigger-shadow: 0 4px 14px rgba(15, 23, 42, .16), 0 1px 3px rgba(15, 23, 42, .08), inset 0 1px 0 rgba(255, 255, 255, .90);
+    --ai-trigger-shadow-hover: 0 6px 18px rgba(15, 23, 42, .22), 0 2px 5px rgba(15, 23, 42, .10), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+:host([data-theme='dark']) {
+    --ai-bg: rgba(20, 25, 36, .88);
+    --ai-bg-solid: #161a24;
+    --ai-fg: #f2f5fa;
+    --ai-border: rgba(255, 255, 255, .16);
+    --ai-border-hover: rgba(255, 255, 255, .26);
+    --ai-trigger-shadow: 0 6px 18px rgba(0, 0, 0, .44), 0 1px 4px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .16);
+    --ai-trigger-shadow-hover: 0 8px 22px rgba(0, 0, 0, .54), 0 2px 6px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+
+@media (prefers-color-scheme: dark) {
+    :host(:not([data-theme='light'])) {
+        --ai-bg: rgba(20, 25, 36, .88);
+        --ai-bg-solid: #161a24;
+        --ai-fg: #f2f5fa;
+        --ai-border: rgba(255, 255, 255, .16);
+        --ai-border-hover: rgba(255, 255, 255, .26);
+        --ai-trigger-shadow: 0 6px 18px rgba(0, 0, 0, .44), 0 1px 4px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .16);
+        --ai-trigger-shadow-hover: 0 8px 22px rgba(0, 0, 0, .54), 0 2px 6px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .22);
+    }
+}
+
+.ai-trigger {
+    all: initial;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ui-trigger-size);
+    height: var(--ui-trigger-size);
+    border-radius: 999px;
+    border: 1px solid var(--ai-border);
+    background: var(--ai-bg);
+    backdrop-filter: var(--ai-trigger-blur);
+    color: var(--ai-fg);
+    box-shadow: var(--ai-trigger-shadow);
+    cursor: pointer;
+    pointer-events: auto;
+    font: 600 calc(12px * var(--ui-font-scale, 1))/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.ai-trigger:hover {
+    transform: scale(1.06);
+    border-color: var(--ai-border-hover);
+    box-shadow: var(--ai-trigger-shadow-hover);
+}
+
+.ai-trigger:active {
+    transform: scale(.96);
+}
+
+.ai-trigger:focus-visible {
+    transform: scale(1.06);
+    box-shadow: var(--ai-trigger-shadow-hover);
+    outline: 2px solid var(--ai-accent);
+    outline-offset: 1px;
+}
+
+.ai-trigger svg {
+    width: var(--ui-icon-size);
+    height: var(--ui-icon-size);
+    display: block;
+}
+
+.ai-trigger__v { fill: url(#lv); }
+.ai-trigger__h { fill: url(#lh); }
+.ai-trigger__j { fill: #1e40af; fill-opacity: .44; }
+.ai-trigger__d { fill: url(#ld); }
+
+:host([data-accent='custom']) { --ai-fg: var(--ui-accent-light-accent); --ai-accent: var(--ui-accent-light-focus); }
+:host([data-accent='custom'][data-theme='dark']) { --ai-fg: var(--ui-accent-dark-accent); --ai-accent: var(--ui-accent-dark-focus); }
+@media (prefers-color-scheme: dark) { :host([data-accent='custom']:not([data-theme='light'])) { --ai-fg: var(--ui-accent-dark-accent); --ai-accent: var(--ui-accent-dark-focus); } }
+:host([data-accent='custom']) .ai-trigger__v { fill: currentColor; }
+:host([data-accent='custom']) .ai-trigger__h { fill: currentColor; fill-opacity: .62; }
+:host([data-accent='custom']) .ai-trigger__j { fill: currentColor; fill-opacity: .28; }
+:host([data-accent='custom']) .ai-trigger__d { fill: currentColor; fill-opacity: .88; }
+@media (prefers-reduced-transparency: reduce) {
+    :host, :host([data-theme='dark']), :host(:not([data-theme='light'])) {
+        --ai-bg: var(--ai-bg-solid);
+        --ai-border: #dce1ea;
+        --ai-trigger-blur: none;
+    }
+    :host([data-theme='dark']) { --ai-border: #2e3545; }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+    :host(:not([data-theme='light'])) { --ai-border: #2e3545; }
+}
+@media (prefers-contrast: more) { .ai-trigger { border-width: 2px; } }
+@media (forced-colors: active) {
+    :host, :host([data-theme='dark']), :host(:not([data-theme='light'])), :host([data-accent='custom']), :host([data-accent='custom'][data-theme='dark']), :host([data-accent='custom']:not([data-theme='light'])) {
+        --ai-bg: Canvas;
+        --ai-fg: ButtonText;
+        --ai-border: ButtonText;
+        --ai-border-hover: ButtonText;
+        --ai-accent: Highlight;
+        --ai-trigger-blur: none;
+        --ai-trigger-shadow: none;
+        --ai-trigger-shadow-hover: none;
+    }
+    .ai-trigger__v, .ai-trigger__h, .ai-trigger__d { fill: ButtonText; fill-opacity: 1; }
+    .ai-trigger__j { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-trigger {
+        transition: none;
+    }
+}

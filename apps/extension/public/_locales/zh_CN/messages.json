@@ -1,0 +1,8 @@
+{
+    "extensionName": { "message": "Limid - AI 划词翻译", "description": "Extension name shown in Chrome." },
+    "extensionDescription": { "message": "在任意网页上划选文本，用你自己的 AI 提供方翻译。", "description": "Extension description shown in Chrome and the store." },
+    "actionTitle": { "message": "打开或关闭 Limid", "description": "Tooltip of the toolbar button." },
+    "commandOpenPanel": { "message": "打开或关闭 Limid 侧边栏", "description": "Keyboard shortcut description." },
+    "commandTranslateSelection": { "message": "翻译此页面上选中的文本", "description": "Keyboard shortcut description." },
+    "commandCaptureRegion": { "message": "框选网页区域识别文字", "description": "Keyboard shortcut description." }
+}

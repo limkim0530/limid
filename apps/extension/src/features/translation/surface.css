@@ -1,0 +1,187 @@
+@import '../../ui/palette.css';
+@import '../../ui/tokens.css';
+
+/* Page design tokens: colours come only from these variables. Core roles map the shared palette; page-only canvas,
+   soft-accent, frosted glass and ambient wash tokens follow the same three layers (light, explicit dark, system dark). */
+:root {
+    color-scheme: light;
+    --bg: #edf1f8;
+    --surface: var(--ai-bg);
+    --text: var(--ai-fg);
+    --muted: var(--ai-muted);
+    --line: var(--ai-border);
+    --inset: var(--ai-inset);
+    --accent: var(--ai-accent);
+    --accent-hover: var(--ai-accent-hover);
+    --on-accent: var(--ai-on-accent);
+    --focus: var(--ai-focus);
+    --accent-soft: #ecf2fe;
+    --accent-line: #bfd4fc;
+    --danger: #ad303b;
+    --eyebrow: var(--accent);
+    --md-code-bg: rgba(127, 127, 127, 0.16);
+    --md-pre-bg: rgba(127, 127, 127, 0.12);
+    --md-pre-border: rgba(127, 127, 127, 0.25);
+    --md-th-bg: rgba(127, 127, 127, 0.12);
+    --ui-glass-surface: rgba(255, 255, 255, .74);
+    --ui-glass-sidebar: rgba(255, 255, 255, .56);
+    --ui-glass-topbar: rgba(255, 255, 255, .68);
+    --ui-glass-border: rgba(15, 23, 42, .08);
+    --ui-glass-divider: rgba(15, 23, 42, .068);
+    --ui-glass-subtle: rgba(15, 23, 42, .048);
+    --ui-glass-blur-card: blur(16px) saturate(150%);
+    --tint: #93c5fd;
+    --tint-soft: #a5c4fc;
+    --canvas-top: #eef2f9;
+    --canvas-bottom: #e7edf6;
+    --mist-top: #eaf0fa;
+    --mist-middle: #f0f5fc;
+    --mist-low: #f8fafe;
+    --ui-ambient-bg: radial-gradient(640px 380px at 14% 6%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 68%), radial-gradient(560px 400px at 88% 18%, color-mix(in srgb, var(--tint) 28%, transparent), transparent 70%), radial-gradient(560px 400px at 22% 72%, color-mix(in srgb, var(--tint-soft) 20%, transparent), transparent 72%), radial-gradient(600px 400px at 64% 96%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%), linear-gradient(180deg, var(--canvas-top) 0%, var(--canvas-bottom) 100%);
+    --ui-glass-seamless: radial-gradient(ellipse 95% 72% at 14% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%), radial-gradient(ellipse 80% 68% at 90% 16%, color-mix(in srgb, var(--tint) 24%, transparent), transparent 74%), linear-gradient(180deg, var(--mist-top) 0%, var(--mist-middle) 50%, var(--mist-low) 85%, var(--surface) 100%);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-text-md);
+    line-height: 1.5;
+}
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #10131a;
+    --accent-soft: #21314f;
+    --accent-line: #4d6fa6;
+    --danger: #ff9fa5;
+    --eyebrow: #9fd5c0;
+    --md-code-bg: rgba(255, 255, 255, 0.12);
+    --md-pre-bg: rgba(255, 255, 255, 0.07);
+    --md-pre-border: rgba(255, 255, 255, 0.16);
+    --md-th-bg: rgba(255, 255, 255, 0.08);
+    --ui-glass-surface: rgba(24, 30, 44, .68);
+    --ui-glass-sidebar: rgba(18, 23, 35, .58);
+    --ui-glass-topbar: rgba(20, 25, 37, .70);
+    --ui-glass-border: rgba(255, 255, 255, .11);
+    --ui-glass-divider: rgba(255, 255, 255, .075);
+    --ui-glass-subtle: rgba(255, 255, 255, .055);
+    --tint: #38bdf8;
+    --canvas-top: #111622;
+    --canvas-bottom: #0b0f17;
+    --mist-top: #101521;
+    --mist-middle: #131823;
+    --ui-ambient-bg: radial-gradient(620px 360px at 14% 6%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%), radial-gradient(520px 380px at 88% 16%, color-mix(in srgb, var(--tint) 12%, transparent), transparent 70%), radial-gradient(560px 380px at 56% 96%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%), linear-gradient(180deg, var(--canvas-top) 0%, var(--canvas-bottom) 100%);
+    --ui-glass-seamless: radial-gradient(ellipse 95% 72% at 14% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%), radial-gradient(ellipse 80% 68% at 90% 16%, color-mix(in srgb, var(--tint) 11%, transparent), transparent 74%), linear-gradient(180deg, var(--mist-top) 0%, var(--mist-middle) 50%, var(--surface) 100%);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        color-scheme: dark;
+        --bg: #10131a;
+        --accent-soft: #21314f;
+        --accent-line: #4d6fa6;
+        --danger: #ff9fa5;
+        --eyebrow: #9fd5c0;
+        --md-code-bg: rgba(255, 255, 255, 0.12);
+        --md-pre-bg: rgba(255, 255, 255, 0.07);
+        --md-pre-border: rgba(255, 255, 255, 0.16);
+        --md-th-bg: rgba(255, 255, 255, 0.08);
+        --ui-glass-surface: rgba(24, 30, 44, .68);
+        --ui-glass-sidebar: rgba(18, 23, 35, .58);
+        --ui-glass-topbar: rgba(20, 25, 37, .70);
+        --ui-glass-border: rgba(255, 255, 255, .11);
+        --ui-glass-divider: rgba(255, 255, 255, .075);
+        --ui-glass-subtle: rgba(255, 255, 255, .055);
+        --tint: #38bdf8;
+        --canvas-top: #111622;
+        --canvas-bottom: #0b0f17;
+        --mist-top: #101521;
+        --mist-middle: #131823;
+        --ui-ambient-bg: radial-gradient(620px 360px at 14% 6%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%), radial-gradient(520px 380px at 88% 16%, color-mix(in srgb, var(--tint) 12%, transparent), transparent 70%), radial-gradient(560px 380px at 56% 96%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%), linear-gradient(180deg, var(--canvas-top) 0%, var(--canvas-bottom) 100%);
+        --ui-glass-seamless: radial-gradient(ellipse 95% 72% at 14% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%), radial-gradient(ellipse 80% 68% at 90% 16%, color-mix(in srgb, var(--tint) 11%, transparent), transparent 74%), linear-gradient(180deg, var(--mist-top) 0%, var(--mist-middle) 50%, var(--surface) 100%);
+    }
+}
+:root[data-accent='custom'] { --accent-soft: var(--ui-accent-light-soft); --accent-line: var(--ui-accent-light-line); --eyebrow: var(--accent); }
+:root[data-accent='custom'][data-theme='dark'] { --accent-soft: var(--ui-accent-dark-soft); --accent-line: var(--ui-accent-dark-line); }
+@media (prefers-color-scheme: dark) { :root[data-accent='custom']:not([data-theme='light']) { --accent-soft: var(--ui-accent-dark-soft); --accent-line: var(--ui-accent-dark-line); } }
+/* A custom accent or tint recolors the whole page background through these variables only, so the
+   reduced transparency and forced color rules below still replace the finished backgrounds. */
+:root[data-tint] { --tint: var(--ui-tint-light); --tint-soft: var(--ui-tint-light); --canvas-top: color-mix(in srgb, var(--tint) 5%, #f1f3f6); --canvas-bottom: color-mix(in srgb, var(--tint) 7%, #ebedf2); --mist-top: color-mix(in srgb, var(--tint) 7%, #eff1f5); --mist-middle: color-mix(in srgb, var(--tint) 4%, #f5f6f9); --mist-low: color-mix(in srgb, var(--tint) 2%, #fbfbfd); }
+:root[data-tint][data-theme='dark'] { --tint: var(--ui-tint-dark); --canvas-top: #13161f; --canvas-bottom: #0c0f16; --mist-top: #12151e; --mist-middle: #141822; }
+@media (prefers-color-scheme: dark) { :root[data-tint]:not([data-theme='light']) { --tint: var(--ui-tint-dark); --canvas-top: #13161f; --canvas-bottom: #0c0f16; --mist-top: #12151e; --mist-middle: #141822; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: var(--ui-radius-md); padding: calc(8px * var(--ui-spacing-scale, 1)) calc(12px * var(--ui-spacing-scale, 1)); font-weight: var(--ui-weight-medium); transition: background-color var(--ui-motion-fast), border-color var(--ui-motion-fast), color var(--ui-motion-fast); }
+button:hover:not(:disabled) { background: var(--inset); border-color: var(--accent-line); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+:root[data-accent='custom'] button.primary:hover:not(:disabled) { filter: none; background: var(--accent-hover); }
+:root[data-accent='custom'] button.primary { transition: none; }
+:root[data-accent='custom'] :is(button[aria-pressed='true'], .radio:has(input:checked)) { color: var(--accent); }
+:root[data-accent='custom'] :is(input[type='checkbox'], input[type='radio']) { accent-color: var(--accent); }
+button, input:not([type='checkbox']):not([type='radio']), textarea, select, .checkbox, .radio, summary { min-height: 28px; }
+button.danger { color: var(--danger); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input, textarea, select { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: var(--ui-radius-md); padding: calc(10px * var(--ui-spacing-scale, 1)) calc(12px * var(--ui-spacing-scale, 1)); min-width: 0; }
+textarea { resize: vertical; line-height: 1.65; }
+/* The browser's own grey is too dark on the dark surface. */
+::placeholder { color: var(--muted); }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+h2 { font-size: var(--ui-text-xl); letter-spacing: -.3px; }
+h3 { font-size: var(--ui-text-md); margin: 0; }
+p { margin: 0 0 calc(12px * var(--ui-spacing-scale, 1)); }
+.eyebrow { color: var(--eyebrow); font-size: var(--ui-text-xs); font-weight: 750; letter-spacing: 2px; }
+.subtitle { color: var(--muted); margin: 0; }
+.hint { color: var(--muted); font-size: var(--ui-text-sm); line-height: 1.65; margin: 0; }
+.stack { display: flex; flex-direction: column; gap: var(--ui-space-lg); }
+.field { display: flex; flex-direction: column; gap: var(--ui-space-1-5); font-weight: 550; font-size: var(--ui-text-base); }
+.field input, .field textarea, .field select { font-weight: var(--ui-weight-regular); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-lg); }
+.row, .section-heading { display: flex; align-items: center; gap: var(--ui-space-2-5); flex-wrap: wrap; }
+.row select { width: auto; flex: 1; }
+.section-heading { justify-content: space-between; }
+.section-heading h2 { margin: 0 0 calc(4px * var(--ui-spacing-scale, 1)); }
+.input-action { display: flex; gap: var(--ui-space-sm); }
+.input-action button { white-space: nowrap; }
+.inset { background: var(--inset); border: 1px solid var(--line); border-radius: var(--ui-radius-lg); padding: calc(18px * var(--ui-spacing-scale, 1)); }
+.borderless { border: 0; padding: 0; margin: 0; min-width: 0; }
+.alert, .notice { border-radius: var(--ui-radius-md); padding: calc(12px * var(--ui-spacing-scale, 1)) calc(14px * var(--ui-spacing-scale, 1)); margin: calc(12px * var(--ui-spacing-scale, 1)) 0; font-size: var(--ui-text-base); line-height: 1.6; overflow-wrap: anywhere; }
+.alert { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--line)); }
+.notice { background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.notice button { margin-top: calc(8px * var(--ui-spacing-scale, 1)); }
+.history-save-warning { margin: calc(12px * var(--ui-spacing-scale, 1)) 0 0; border: 1px solid var(--accent-line); border-radius: var(--ui-radius-md); padding: calc(10px * var(--ui-spacing-scale, 1)) calc(12px * var(--ui-spacing-scale, 1)); background: var(--accent-soft); font-size: var(--ui-text-base); line-height: 1.65; overflow-wrap: anywhere; }
+.badge { border-radius: var(--ui-radius-pill); padding: calc(4px * var(--ui-spacing-scale, 1)) calc(10px * var(--ui-spacing-scale, 1)); background: var(--inset); font-size: var(--ui-text-xs); color: var(--muted); }
+.badge-ok { color: var(--accent); background: var(--accent-soft); }
+.success { color: var(--eyebrow); }
+.empty-inline { padding: calc(16px * var(--ui-spacing-scale, 1)) 0; color: var(--muted); font-size: var(--ui-text-base); }
+.empty-state { padding: calc(45px * var(--ui-spacing-scale, 1)) calc(10px * var(--ui-spacing-scale, 1)); text-align: center; color: var(--muted); }
+.empty-state h2 { color: var(--text); }
+.align-start { align-self: flex-start; }
+.preferences { display: flex; flex-direction: column; gap: var(--ui-space-md); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-transparency: reduce) {
+    :root, :root[data-theme='dark'], :root:not([data-theme='light']) {
+        --ui-glass-surface: var(--surface);
+        --ui-glass-sidebar: var(--bg);
+        --ui-glass-topbar: var(--surface);
+        --ui-glass-border: var(--line);
+        --ui-glass-divider: var(--line);
+        --ui-glass-subtle: var(--inset);
+        --ui-glass-blur-card: none;
+        --ui-ambient-bg: var(--bg);
+        --ui-glass-seamless: var(--surface);
+    }
+}
+@media (forced-colors: active) { button, input, textarea, select, .alert, .notice { border: 1px solid ButtonText; } }
+.tabs { display: flex; gap: var(--ui-space-1-5); border-bottom: 1px solid var(--line); margin: calc(28px * var(--ui-spacing-scale, 1)) 0; padding-bottom: calc(10px * var(--ui-spacing-scale, 1)); }
+.tabs button { border-color: transparent; background: transparent; }
+.tabs button[aria-current='page'] { color: var(--accent); background: var(--accent-soft); }
+.checkbox { display: flex; align-items: center; gap: var(--ui-space-sm); font-weight: 550; font-size: var(--ui-text-base); }
+.checkbox input { width: auto; }
+.voice-row select { flex: 1; min-width: 140px; }
+.tabs { flex-wrap: wrap; }
+@media (prefers-contrast: more) { button, input:not([type='checkbox']):not([type='radio']), textarea, select, .inset, .alert, .notice { border-width: 2px; } }
+/* System colors win over both custom theme groups, including an explicit dark theme. */
+@media (forced-colors: active) {
+    :root, :root[data-theme='dark'], :root:not([data-theme='light']), :root[data-accent='custom'], :root[data-accent='custom'][data-theme='dark'], :root[data-accent='custom']:not([data-theme='light']) { --bg: Canvas; --surface: Canvas; --text: CanvasText; --muted: CanvasText; --line: CanvasText; --inset: Canvas; --accent: Highlight; --accent-hover: Highlight; --on-accent: HighlightText; --accent-soft: Canvas; --accent-line: Highlight; --focus: Highlight; --eyebrow: CanvasText; --ui-glass-surface: Canvas; --ui-glass-sidebar: Canvas; --ui-glass-topbar: Canvas; --ui-glass-border: CanvasText; --ui-glass-divider: CanvasText; --ui-glass-subtle: Canvas; --ui-glass-blur-card: none; --ui-ambient-bg: Canvas; --ui-glass-seamless: Canvas; }
+    button { border-color: ButtonText; }
+    button.primary { border-color: Highlight; }
+    .alert { color: CanvasText; background: Canvas; }
+    :root[data-accent='custom'] button.primary:hover:not(:disabled) { filter: none; }
+}

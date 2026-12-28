@@ -1,0 +1,85 @@
+import { choosePageSelect } from '../fixtures/page-controls'
+import type { Settings } from '@limid/contracts'
+import { chooseQuickAction, card, expect, keepPanelInTab, test, retryTranslation, openTaskOptions, openResultOptions } from '../fixtures/extension'
+import { chooseQuickControlSource, chooseQuickSource } from '../fixtures/navigation'
+import { configureWordHover, hoverWord, openWordPanel, quickWordResult, translateWordParent, wordData, wordPoint, wordPopup } from '../fixtures/word-hover'
+import { wordRequest } from '../fixtures/word-hover-server'
+import { expectOriginalSpeaker } from '../fixtures/quick-original'
+
+test.describe('explicit full dictionary intent', () => {
+    test('Panel actual unrun edits keep one previous result for lookup, Back restores both and reopen preserves the idle draft', async ({ configureProvider, context, extensionId, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en' }); const options = await configureWordHover(context, extensionId), page = await openWordPanel(context, extensionId)
+        await translateWordParent(page); const result = page.locator('.translation-result'), parent = await result.textContent(), input = page.getByRole('textbox', { name: 'Original' })
+        await input.fill('An unrun draft'); const draft = 'An unrun draft with different text.\nKeep this draft on close.'; await input.fill(draft)
+        await expect(result).toHaveText(parent!); await expect(page.getByRole('status').filter({ hasText: 'Showing the previous result' })).toBeVisible(); expect(server.requests).toHaveLength(1)
+        await expect.poll(async () => Object.values((await wordData(options)).session).some(value => typeof value === 'object' && value !== null && 'draft' in value && (value.draft as { text?: string; result?: string; status?: string }).text === draft && (value.draft as { result?: string }).result === '' && (value.draft as { status?: string }).status === 'idle')).toBe(true)
+        await hoverWord(page, result); await expect(wordPopup(page)).toContainText('attentive and thoughtful'); await wordPopup(page).getByRole('button', { name: 'Open full definition', exact: true }).click()
+        await expect(input).toHaveValue('careful'); await expect(result.locator('.dictionary-term')).toHaveText('careful'); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed')
+        await page.getByRole('button', { name: 'Back', exact: true }).click(); await expect(input).toHaveValue(draft); await expect(result).toHaveText(parent!)
+        await page.getByRole('button', { name: 'Forward', exact: true }).click(); await expect(result.locator('.dictionary-term')).toHaveText('careful')
+        await page.getByRole('button', { name: 'Back', exact: true }).click(); expect(server.requests).toHaveLength(3)
+        await page.close(); const reopened = await openWordPanel(context, extensionId)
+        await expect(reopened.getByRole('textbox', { name: 'Original' })).toHaveValue(draft); await expect(reopened.locator('main')).toHaveAttribute('data-status', 'idle'); await expect(reopened.locator('.translation-result')).toHaveCount(0)
+        expect(server.requests).toHaveLength(3); expect((await wordData(options)).history).toHaveLength(2)
+    })
+    for (const protocol of ['openai-chat', 'openai-responses', 'anthropic-messages', 'gemini-generate-content'] as const) test(`${protocol} canonical preview and full entry keep the normal compiler and distinct history`, async ({ configureProvider, context, extensionId, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', protocol, language: 'en' })
+        const options = await configureWordHover(context, extensionId), page = await openWordPanel(context, extensionId)
+        await translateWordParent(page); const result = page.locator('.translation-result')
+        await hoverWord(page, result); await expect(wordPopup(page)).toContainText('attentive and thoughtful')
+        await wordPopup(page).getByRole('button', { name: 'Save word', exact: true }).click()
+        await expect(wordPopup(page).getByRole('button', { name: 'Remove word', exact: true })).toHaveAttribute('aria-pressed', 'true')
+        const collected = await wordData(options); expect(collected.vocabulary).toHaveLength(1); expect(collected.vocabulary[0]).toMatchObject({ term: 'careful', reviewCount: 0 }); expect(collected.history).toHaveLength(1)
+        await wordPopup(page).getByRole('button', { name: 'Open full definition', exact: true }).click()
+        await expect(page.getByRole('textbox', { name: 'Original' })).toHaveValue('careful'); await expect(result.locator('.dictionary-term')).toHaveText('careful')
+        await expect(page.locator('main')).toHaveAttribute('data-status', 'completed')
+        expect(server.requests.map(wordRequest)).toEqual([{ mode: 'ordinary' }, { mode: 'preview', term: 'careful' }, { mode: 'details', term: 'careful' }])
+        const data = await wordData(options); expect(data.history).toHaveLength(2); expect(data.history.find(row => row.wordLookup)).toMatchObject({ wordLookup: 'details', text: 'careful', actionId: 'translate', targetLanguage: 'fr' }); expect(data.vocabulary[0]).toMatchObject({ term: 'careful', reviewCount: 1, description: collected.vocabulary[0]!.description })
+        await page.getByRole('button', { name: 'Back', exact: true }).click(); await page.getByRole('button', { name: 'Forward', exact: true }).click(); expect(server.requests).toHaveLength(3); expect((await wordData(options)).vocabulary[0]?.reviewCount).toBe(1)
+    })
+    test('Quick control source hides writing for word details but keeps the card writer, keeps exact word defaults and transfers/restores details without translation', async ({ configureProvider, context, extensionId, openFixturePage, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en', quickCard: { startPinned: true } })
+        const options = await configureWordHover(context, extensionId), page = await openFixturePage('card')
+        await chooseQuickControlSource(page, '#ta', 0, 9); await expect(card(page)).toHaveAttribute('data-status', 'completed')
+        const result = quickWordResult(page), point = await wordPoint(result, 'careful')
+        await page.mouse.click(point.x, point.y); await expect(card(page).locator('.dictionary-term')).toHaveText('careful'); await expect(card(page)).toHaveAttribute('data-status', 'completed')
+        await expect(card(page).getByRole('button', { name: 'Write at cursor', exact: true })).toHaveCount(0)
+        expect(server.requests.map(wordRequest)).toEqual([{ mode: 'ordinary' }, { mode: 'details', term: 'careful' }])
+        const data = await wordData(options), row = data.history.find(row => row.wordLookup)!
+        await card(page).getByRole('button', { name: 'Back', exact: true }).click(); await expect(card(page).getByRole('button', { name: 'Write at cursor', exact: true })).toBeEnabled()
+        await card(page).getByRole('button', { name: 'Forward', exact: true }).click(); await expect(card(page).locator('.dictionary-term')).toHaveText('careful')
+        await expect(card(page).locator('.ai-card__source')).toHaveCount(0)
+        const term = card(page).locator('.ai-card__lookup-source > .ai-card__lookup-term')
+        await expect(term).toHaveText('careful')
+        await expectOriginalSpeaker(card(page), term)
+        await keepPanelInTab(context)
+        await card(page).getByRole('button', { name: 'Open in side panel', exact: true }).click(); await expect(card(page)).toHaveCount(0)
+        const panel = await openWordPanel(context, extensionId); await expect(panel.getByRole('textbox', { name: 'Original' })).toHaveValue('careful'); await expect(panel.locator('.translation-result .dictionary-term')).toHaveText('careful')
+        expect(server.requests).toHaveLength(2)
+        await panel.close(); const reopened = await openWordPanel(context, extensionId); await expect(reopened.getByRole('textbox', { name: 'Original' })).toHaveValue('careful'); await expect(reopened.locator('.translation-result .dictionary-term')).toHaveText('careful')
+        expect(server.requests).toHaveLength(2); expect((await wordData(options)).history.find(item => item.id === row.id)).toEqual(row)
+        await retryTranslation(reopened); await expect.poll(() => server.requests.length).toBe(3); await expect(reopened.locator('main')).toHaveAttribute('data-status', 'completed'); expect(wordRequest(server.requests.at(-1)!)).toEqual({ mode: 'details', term: 'careful' })
+    })
+    test('Panel actual text and other Action edits clear details while explicit language/model choices retain it', async ({ configureProvider, context, extensionId, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en' }); await configureWordHover(context, extensionId)
+        const page = await openWordPanel(context, extensionId); await translateWordParent(page)
+        const result = page.locator('.translation-result'), point = await wordPoint(result, 'careful'); await page.mouse.click(point.x, point.y)
+        await expect(result.locator('.dictionary-term')).toHaveText('careful'); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed')
+        await choosePageSelect(page.getByRole('combobox', { name: 'To', exact: true }), 'ja'); await page.getByRole('button', { name: 'Translate', exact: true }).click(); await expect.poll(() => server.requests.length).toBe(3); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed'); expect(wordRequest(server.requests.at(-1)!)).toEqual({ mode: 'details', term: 'careful' })
+        await page.getByRole('textbox', { name: 'Original' }).fill('careful readers'); await page.getByRole('button', { name: 'Translate', exact: true }).click(); await expect.poll(() => server.requests.length).toBe(4); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed'); expect(wordRequest(server.requests.at(-1)!)).toEqual({ mode: 'ordinary' })
+        await page.getByRole('button', { name: 'Back', exact: true }).click(); await openTaskOptions(page); await choosePageSelect(page.getByRole('combobox', { name: 'Action', exact: true }), 'polish'); await page.locator('.run-bar > button.primary').click(); await expect.poll(() => server.requests.length).toBe(5); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed'); expect(wordRequest(server.requests.at(-1)!)).toEqual({ mode: 'ordinary' })
+    })
+    test('deleted explicit provider does not silently reconcile or rerun a restored details task', async ({ configureProvider, context, extensionId, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en' }); const options = await configureWordHover(context, extensionId), page = await openWordPanel(context, extensionId)
+        await translateWordParent(page); const point = await wordPoint(page.locator('.translation-result'), 'careful'); await page.mouse.click(point.x, point.y); await expect(page.locator('.translation-result .dictionary-term')).toHaveText('careful'); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed')
+        await options.evaluate(async () => { const { settings }: { settings: Settings } = await chrome.storage.local.get('settings'); settings.providers[0]!.id = 'other-provider'; settings.defaultProviderId = 'other-provider'; settings.revision += 1; await chrome.storage.local.set({ settings }) })
+        await openResultOptions(page); await expect(page.getByRole('button', { name: 'Translate again', exact: true })).toBeDisabled(); await expect(page.getByRole('textbox', { name: 'Original' })).toHaveValue('careful'); await expect(page.locator('.translation-result .dictionary-term')).toHaveText('careful'); expect(server.requests).toHaveLength(2)
+        await openTaskOptions(page); await choosePageSelect(page.getByRole('combobox', { name: 'Provider', exact: true }), 'other-provider'); await page.getByRole('button', { name: 'Translate', exact: true }).click(); await expect.poll(() => server.requests.length).toBe(3); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed'); expect(wordRequest(server.requests.at(-1)!)).toEqual({ mode: 'details', term: 'careful' })
+    })
+    test('Quick choosing another Action leaves a normal word input with no sticky dictionary intent', async ({ configureProvider, context, extensionId, openFixturePage, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en', quickCard: { startPinned: true } }); await configureWordHover(context, extensionId)
+        const page = await openFixturePage('card'); await chooseQuickSource(page, '#para'); await expect(card(page)).toHaveAttribute('data-status', 'completed')
+        const point = await wordPoint(quickWordResult(page), 'careful'); await page.mouse.click(point.x, point.y); await expect(card(page).locator('.dictionary-term')).toHaveText('careful'); await expect(card(page)).toHaveAttribute('data-status', 'completed')
+        await chooseQuickAction(card(page), 'polish'); await expect.poll(() => server.requests.length).toBe(3); await expect(card(page)).toHaveAttribute('data-status', 'completed'); expect(wordRequest(server.requests.at(-1)!)).toEqual({ mode: 'ordinary' })
+    })
+})
