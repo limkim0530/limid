@@ -23,10 +23,9 @@ async function recognize(png: Blob, language: RecognitionLanguage) {
     const languages = language === 'en' ? ['eng'] : ['chi_sim', 'eng']
     await Promise.all(languages.map(async language => {
         const file = language + '.traineddata'
-        const response = await fetch('/ocr/' + file + '.gz', { cache: 'no-store' })
-        if (!response.ok || !response.body) throw Error()
-        const data = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-        engine.FS.writeFile(file, new Uint8Array(data))
+        const response = await fetch('/ocr/' + file, { cache: 'no-store' })
+        if (!response.ok) throw Error()
+        engine.FS.writeFile(file, new Uint8Array(await response.arrayBuffer()))
     }))
     engine.FS.writeFile('/input', new Uint8Array(await png.arrayBuffer()))
     const api = new engine.TessBaseAPI()

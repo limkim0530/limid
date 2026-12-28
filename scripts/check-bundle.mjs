@@ -7,7 +7,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { gzipSync } from 'node:zlib'
+import { gunzipSync, gzipSync } from 'node:zlib'
 import { LICENSE_FILE, NOTICES_FILE, bundledModules, ownLicense, thirdPartyNotices } from './third-party-notices.mjs'
 
 const outDir = join(process.cwd(), 'apps/extension/.output/chrome-mv3')
@@ -425,26 +425,29 @@ for (const budget of budgets) {
     })
 }
 
-// Exactly one bundled engine and the two pinned language files are optional resources.
+// Exactly one bundled engine and the two pinned language files (unpacked from .gz for Edge Add-ons) are optional resources.
 const engine = 'ocr/tesseract-core-lstm.wasm.js'
 const assets = new Map([
-    [engine, 'tesseract.js-core/tesseract-core-lstm.wasm.js'],
-    ...['eng', 'chi_sim'].map(lang => /** @type {[string,string]} */ ([
-        'ocr/' + lang + '.traineddata.gz', '@tesseract.js-data/' + lang + '/4.0.0_best_int/' + lang + '.traineddata.gz',
+    [engine, { dependency: 'tesseract.js-core/tesseract-core-lstm.wasm.js', gunzip: false }],
+    ...['eng', 'chi_sim'].map(lang => /** @type {[string, { dependency: string, gunzip: boolean }]} */ ([
+        'ocr/' + lang + '.traineddata',
+        { dependency: '@tesseract.js-data/' + lang + '/4.0.0_best_int/' + lang + '.traineddata.gz', gunzip: true },
     ])),
 ])
 let resources = 0
-for (const [file, dependency] of assets) {
+for (const [file, { dependency, gunzip }] of assets) {
     const content = readFileSync(join(outDir, file))
-    if (!content.equals(readFileSync(join(outDir, '../../node_modules', dependency)))) throw Error('Unexpected OCR content: ' + file)
+    const source = readFileSync(join(outDir, '../../node_modules', dependency))
+    if (!content.equals(gunzip ? gunzipSync(source) : source)) throw Error('Unexpected OCR content: ' + file)
     resources += content.length
 }
 const files = walk(outDir).map(path => relative(outDir, path).replace(/\\/g, '/'))
 for (const file of files) {
+    if (/\.(?:gz|zip|tar|tgz|rar|7z|bz2|xz)$/i.test(file)) throw Error('Nested compressed asset is rejected by Edge store: ' + file)
     if (!assets.has(file) && (/tesseract|\.traineddata|\.wasm/i.test(file)
         || file.startsWith('ocr/'))) throw Error('Unexpected OCR asset: ' + file)
 }
-if (resources > 9 * 1024 ** 2 || !graph.has('ocr-worker.js') || !graph.has('chunks/ImageReader.js')) throw Error('Check OCR resources, reader or worker')
+if (resources > 12 * 1024 ** 2 || !graph.has('ocr-worker.js') || !graph.has('chunks/ImageReader.js')) throw Error('Check OCR resources, reader or worker')
 const privateFiles = ['ocr-worker.js', ...assets.keys()]
 const visited = new Set()
 /** @param {string} file */

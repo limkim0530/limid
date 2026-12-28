@@ -72,6 +72,7 @@ test('the package has to equal the checked build', () => {
     assert.deepEqual(packageProblems(new Map([['manifest.json', manifest]]), built, '1.0.0'), ['chunks/a.js is missing from the package.'])
     assert.deepEqual(packageProblems(new Map([...built, ['chunks/a.js', Buffer.from('other')]]), built, '1.0.0'), ['chunks/a.js differs from the build.'])
     assert.deepEqual(packageProblems(new Map([...built, ['build-meta/content.json', script]]), built, '1.0.0'), ['build-meta/content.json does not belong into the package.'])
+    assert.deepEqual(packageProblems(new Map([...built, ['ocr/eng.traineddata.gz', script]]), new Map([...built, ['ocr/eng.traineddata.gz', script]]), '1.0.0'), ['ocr/eng.traineddata.gz is a nested compressed file and is rejected by Edge Add-ons.'])
     assert.deepEqual(packageProblems(new Map(built), built, '1.0.1'), ['The package has version 1.0.0, expected 1.0.1.'])
 })
 

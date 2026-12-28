@@ -1,5 +1,8 @@
-import { defineConfig } from 'wxt'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { gunzipSync } from 'node:zlib'
+import { defineConfig } from 'wxt'
 import { writeLicenses } from '../../scripts/third-party-notices.mjs'
 
 const resolveAsset = createRequire(import.meta.url).resolve
@@ -9,14 +12,23 @@ export default defineConfig({
     modules: ['@wxt-dev/module-react'],
     imports: false,
     hooks: {
-        'build:publicAssets'(_, files) {
+        'build:publicAssets'(wxt, files) {
+            const ocrDir = join(wxt.config.wxtDir, 'ocr')
+            mkdirSync(ocrDir, { recursive: true })
             for (const [relativeDest, path] of Object.entries({
                 'ocr/tesseract-core-lstm.wasm.js': 'tesseract.js-core/tesseract-core-lstm.wasm.js',
-                'ocr/eng.traineddata.gz': '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
-                'ocr/chi_sim.traineddata.gz': '@tesseract.js-data/chi_sim/4.0.0_best_int/chi_sim.traineddata.gz',
                 // Data of its own, read when needed, so that it never weighs on a script.
                 'model-catalog.json': '@limid/model-capabilities/catalog.json',
             })) files.push({ relativeDest, absoluteSrc: resolveAsset(path) })
+            // Microsoft Edge Add-ons rejects nested compressed files (.gz) inside the extension zip.
+            for (const [lang, pkg] of [
+                ['eng', '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'],
+                ['chi_sim', '@tesseract.js-data/chi_sim/4.0.0_best_int/chi_sim.traineddata.gz'],
+            ] as const) {
+                const dest = join(ocrDir, `${lang}.traineddata`)
+                writeFileSync(dest, gunzipSync(readFileSync(resolveAsset(pkg))))
+                files.push({ relativeDest: `ocr/${lang}.traineddata`, absoluteSrc: dest })
+            }
         },
         'build:done'(wxt, output) {
             if (wxt.config.command !== 'build') return

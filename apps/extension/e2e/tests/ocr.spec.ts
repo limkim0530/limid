@@ -242,7 +242,7 @@ test('offline crop, correction, draft navigation and explicit translation', asyn
     const edit = dialog.locator('textarea')
     await expect(edit).toHaveValue(/中\s*文\s*翻\s*译\s*Hello World 123/)
     expect(await edit.inputValue()).not.toContain('OUTSIDE')
-    expect(requests.filter(url => url.endsWith('.traineddata.gz'))).toHaveLength(2)
+    expect(requests.filter(url => url.endsWith('.traineddata'))).toHaveLength(2)
     expect(requests.every(url => url.startsWith('chrome-extension://'))).toBe(true)
     await edit.press('Control+Enter')
     await edit.press('Control+[')

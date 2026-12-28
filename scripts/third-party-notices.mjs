@@ -132,7 +132,7 @@ function copiedNotices() {
             names: [
                 `${engine} (ocr/tesseract-core-lstm.wasm.js, unchanged), https://github.com/naptha/tesseract.js-core`,
                 'Tesseract OCR, compiled into tesseract.js-core, https://github.com/tesseract-ocr/tesseract',
-                `Tesseract language data 4.0.0_best_int (ocr/*.traineddata.gz, unchanged), https://github.com/tesseract-ocr/tessdata_best, from ${data.join(' and ')}`,
+                `Tesseract language data 4.0.0_best_int (ocr/*.traineddata, unpacked from .traineddata.gz), https://github.com/tesseract-ocr/tessdata_best, from ${data.join(' and ')}`,
             ],
             license: 'Apache-2.0',
             text: read(join(installed('tesseract.js-core'), 'LICENSE')),

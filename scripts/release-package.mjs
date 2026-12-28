@@ -43,7 +43,10 @@ export function packageProblems(packed, built, version) {
         if (!copy) problems.push(`${file} is missing from the package.`)
         else if (!copy.equals(content)) problems.push(`${file} differs from the build.`)
     }
-    for (const file of packed.keys()) if (!built.has(file)) problems.push(`${file} does not belong into the package.`)
+    for (const file of packed.keys()) {
+        if (!built.has(file)) problems.push(`${file} does not belong into the package.`)
+        if (/\.(?:gz|zip|tar|tgz|rar|7z|bz2|xz)$/i.test(file)) problems.push(`${file} is a nested compressed file and is rejected by Edge Add-ons.`)
+    }
     const manifest = packed.get('manifest.json')
     const packedVersion = manifest && JSON.parse(manifest.toString('utf8')).version
     if (packedVersion !== version) problems.push(`The package has version ${packedVersion}, expected ${version}.`)
