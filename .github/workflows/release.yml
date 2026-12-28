@@ -11,11 +11,114 @@ permissions:
   contents: read
 
 jobs:
+  wait-ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: read
+    outputs:
+      passed: ${{ steps.check.outputs.passed }}
+    steps:
+      - id: check
+        name: Reuse or wait for full CI on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+
+          jobs_passed() {
+            local run_id="$1"
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" --jq '
+              ([.jobs[] | select(.name == "verify" and .conclusion == "success")] | length) > 0 and
+              ([.jobs[] | select(.name == "e2e" and .conclusion == "success")] | length) > 0
+            ')" = "true" ]
+          }
+
+          find_completed_full_ci() {
+            local ids
+            ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&per_page=20" --jq '
+              [.workflow_runs[] | select(.status == "completed" and .conclusion == "success" and (.event == "workflow_dispatch" or (.event == "push" and .head_branch == "main"))) | .id] | .[]
+            ')"
+            for id in $ids; do
+              if jobs_passed "$id"; then
+                echo "$id"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          find_active_full_ci() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&per_page=20" --jq '
+              [.workflow_runs[] | select(.status != "completed" and (.event == "workflow_dispatch" or (.event == "push" and .head_branch == "main"))) | .id] | first // empty
+            '
+          }
+
+          # Brief retry handles pushing main and the release tag together when Release starts moments before CI.
+          attempts=1
+          if [ "$EVENT_NAME" = "push" ]; then
+            attempts=3
+          fi
+
+          active_id=""
+          for attempt in $(seq 1 "$attempts"); do
+            if done_id="$(find_completed_full_ci)"; then
+              echo "Reusing completed full CI run $done_id (verify + e2e passed)."
+              echo "passed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            active_id="$(find_active_full_ci)"
+            if [ -n "$active_id" ]; then
+              break
+            fi
+            if [ "$attempt" -lt "$attempts" ]; then
+              sleep 5
+            fi
+          done
+
+          if [ -z "$active_id" ]; then
+            echo "No matching full CI run found for $GITHUB_SHA; running CI inside Release."
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Waiting for full CI run $active_id on $GITHUB_SHA..."
+          until [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$active_id" --jq '.status // empty' || true)" = "completed" ]; do
+            sleep 30
+          done
+
+          conclusion="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$active_id" --jq '.conclusion // empty')"
+          echo "CI run $active_id finished with conclusion=$conclusion."
+
+          if [ "$conclusion" = "success" ]; then
+            if jobs_passed "$active_id"; then
+              echo "Verified both verify and e2e succeeded in CI run $active_id."
+              echo "passed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "CI run $active_id did not complete both verify and e2e; falling back to Release CI."
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$conclusion" = "cancelled" ]; then
+            echo "CI run $active_id was cancelled; falling back to Release CI."
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "CI run $active_id failed ($conclusion); stopping release." >&2
+          exit 1
+
   ci:
+    needs: wait-ci
+    if: ${{ needs.wait-ci.outputs.passed != 'true' }}
     uses: ./.github/workflows/ci.yml
 
   package:
-    needs: ci
+    needs: [wait-ci, ci]
+    if: ${{ !cancelled() && needs.wait-ci.result == 'success' && (needs.wait-ci.outputs.passed == 'true' || needs.ci.result == 'success') }}
     runs-on: ubuntu-latest
     env:
       NODE_OPTIONS: --max-old-space-size=4096
