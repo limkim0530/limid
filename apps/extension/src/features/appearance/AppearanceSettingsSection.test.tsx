@@ -72,4 +72,21 @@ describe('AppearanceSettingsSection', () => {
         })
         expect(changes).toEqual([{ theme: 'system', language: 'en', fontSize: 'default', density: 'comfortable', accentColor: null }])
     })
+
+    it('changes the card opacity and stores nothing for the default', async () => {
+        const initial: AppearanceSettings = { theme: 'dark', language: 'en', fontSize: 'large', density: 'compact', accentColor: '#aa00ff', backgroundTint: '#33aa55' }
+        await act(async () => { root.render(<Harness initial={initial} />) })
+        const slider = element.querySelector<HTMLInputElement>('#settings-card-opacity')!
+        const move = (value: string) => act(async () => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider, value)
+            slider.dispatchEvent(new Event('input', { bubbles: true }))
+        })
+        expect([slider.min, slider.value, slider.max, slider.getAttribute('aria-valuetext')]).toEqual(['70', '88', '100', '88%'])
+        await move('70')
+        expect(changes.at(-1)).toEqual({ ...initial, cardOpacity: 70 })
+        expect(element.querySelector('output')?.textContent).toBe('70%')
+        await move('88')
+        expect(changes.at(-1)).toEqual(initial)
+        expect('cardOpacity' in changes.at(-1)!).toBe(false)
+    })
 })

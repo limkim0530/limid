@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readBackup } from './backup'
-import { accentColorSchema, appearancePreferencesSchema, appearanceSettingsSchema, defaultAppearanceSettings } from './feature-settings'
+import { accentColorSchema, CARD_OPACITY_MAX, CARD_OPACITY_MIN, appearancePreferencesSchema, appearanceSettingsSchema, defaultAppearanceSettings } from './feature-settings'
 import { DEFAULT_SETTINGS, parseStoredSettings, projectWorkbenchSettings, settingsSchema } from './settings-schema'
 
 const complete = { fontSize: 'large', density: 'compact', accentColor: '#AbCdEf' }
@@ -83,5 +83,28 @@ describe('optional background tint', () => {
 
     it.each([null, ...invalidColors.filter(value => value !== undefined)])('rejects %j instead of treating it as automatic', (raw) => {
         expect(settingsSchema.safeParse(withTint(raw)).success).toBe(false)
+    })
+})
+
+describe('optional card opacity', () => {
+    const withOpacity = (cardOpacity?: unknown) => ({ ...structuredClone(DEFAULT_SETTINGS), appearance: { ...DEFAULT_SETTINGS.appearance, ...(cardOpacity === undefined ? {} : { cardOpacity }) } })
+
+    it('stays absent in settings that were saved without it', () => {
+        const parsed = parseStoredSettings(withOpacity())
+        expect('cardOpacity' in parsed.appearance).toBe(false)
+        expect('cardOpacity' in projectWorkbenchSettings(parsed).appearance).toBe(false)
+        expect('cardOpacity' in appearancePreferencesSchema.parse(parsed.appearance)).toBe(false)
+    })
+
+    it.each([CARD_OPACITY_MIN, 88, CARD_OPACITY_MAX])('gives %i to the Workbench, web pages and the backup', (value) => {
+        const parsed = parseStoredSettings(withOpacity(value))
+        expect(projectWorkbenchSettings(parsed).appearance.cardOpacity).toBe(value)
+        expect(appearancePreferencesSchema.parse(parsed.appearance)).toEqual({ fontSize: 'default', density: 'comfortable', accentColor: null, cardOpacity: value })
+        const backup = readBackup({ format: 'limid-backup', formatVersion: 2, exportedAt: new Date(0).toISOString(), appVersion: '0.1.0', includesApiKeys: false, settings: withOpacity(value) })
+        expect(backup.ok && backup.file.settings?.appearance.cardOpacity).toBe(value)
+    })
+
+    it.each([CARD_OPACITY_MIN - 1, CARD_OPACITY_MAX + 1, 80.5, '80', null, Number.NaN])('rejects %j', (raw) => {
+        expect(settingsSchema.safeParse(withOpacity(raw)).success).toBe(false)
     })
 })

@@ -1,8 +1,9 @@
 import { PageSelect } from '../../ui/page-controls/PageSelect'
-import { APPEARANCE_FONT_SIZES, UI_LANGUAGES, THEMES, type AppearanceFontSize, type AppearanceSettings, type Locale, type Theme, type UiLanguage } from '@limid/contracts'
+import { APPEARANCE_FONT_SIZES, CARD_OPACITY_MAX, CARD_OPACITY_MIN, DEFAULT_CARD_OPACITY, UI_LANGUAGES, THEMES, type AppearanceFontSize, type AppearanceSettings, type Locale, type Theme, type UiLanguage } from '@limid/contracts'
 import { optionsMessages } from '../../i18n/messages/options'
 import { useMessages } from '../../i18n/react'
 import { MonitorIcon, MoonIcon, SunIcon } from '../../ui/icons'
+import { RangeSlider } from '../../ui/RangeSlider'
 import { SegmentedControl } from '../../ui/SegmentedControl'
 import { useGeneralSection } from '../settings/general-section-context'
 import { SettingsRow } from '../settings/SettingsRow'
@@ -20,6 +21,7 @@ export interface AppearanceSettingsSectionProps {
 export function AppearanceSettingsSection({ value, onChange, disabled = false }: AppearanceSettingsSectionProps) {
     const t = useMessages(optionsMessages)
     const scope = useGeneralSection()
+    const { cardOpacity: opacity = DEFAULT_CARD_OPACITY, ...withoutOpacity } = value
     const themeKeys: Record<Theme, 'appearance.system' | 'appearance.light' | 'appearance.dark'> = { system: 'appearance.system', light: 'appearance.light', dark: 'appearance.dark' }
     const themeIcons = { system: <MonitorIcon />, light: <SunIcon />, dark: <MoonIcon /> }
     return (
@@ -49,6 +51,10 @@ export function AppearanceSettingsSection({ value, onChange, disabled = false }:
                 </SettingsRow>
                 <SettingsRow label={t.t('appearance.themeColor')} hint={t.t('appearance.themeColor.hint')} htmlFor="settings-theme-color" hintId="settings-theme-color-hint">
                     <ThemeColorField id="settings-theme-color" describedBy="settings-theme-color-hint" value={value} disabled={disabled} onChange={onChange} />
+                </SettingsRow>
+                <SettingsRow label={t.t('appearance.cardOpacity')} hint={t.t('appearance.cardOpacity.hint')} htmlFor="settings-card-opacity">
+                    <RangeSlider id="settings-card-opacity" label={t.t('appearance.cardOpacity')} min={CARD_OPACITY_MIN} max={CARD_OPACITY_MAX} step={1} value={opacity} text={`${opacity}%`}
+                        onChange={next => onChange(next === DEFAULT_CARD_OPACITY ? withoutOpacity : { ...withoutOpacity, cardOpacity: next })} />
                 </SettingsRow>
             </div>
         </fieldset>

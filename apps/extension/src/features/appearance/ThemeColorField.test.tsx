@@ -74,6 +74,19 @@ describe('ThemeColorField', () => {
         expect(changes.at(-1)).toEqual({ ...base, accentColor: '#0f766e' })
         expect(trigger().textContent).toBe('Teal')
     })
+    it('keeps the other appearance settings when a color changes', async () => {
+        const others = { theme: 'dark', fontSize: 'large', density: 'compact', cardOpacity: 70 } as const
+        await render(others)
+        await click(preset('teal'))
+        await part('tint')
+        await type('#bbe67a')
+        await click(match()!)
+        expect(changes).toEqual([
+            { ...base, ...others, accentColor: '#0f766e' },
+            { ...base, ...others, accentColor: '#0f766e', backgroundTint: '#bbe67a' },
+            { ...base, ...others, accentColor: '#0f766e' },
+        ])
+    })
     it('names every control in Chinese too', async () => {
         await render({ accentColor: '#c81e2e' }, 'zh-CN')
         expect(trigger().getAttribute('aria-label')).toBe('主题色：红色')

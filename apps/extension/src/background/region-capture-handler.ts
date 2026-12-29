@@ -1,4 +1,4 @@
-import { defaultOcrSettings, MAX_REGION_IMAGE_LENGTH, projectRecognition, type RuntimeResponseV1, type WorkbenchSnapshot } from '@limid/contracts'
+import { appearancePreferencesSchema, defaultAppearanceSettings, defaultOcrSettings, MAX_REGION_IMAGE_LENGTH, projectRecognition, type RuntimeResponseV1, type WorkbenchSnapshot } from '@limid/contracts'
 import { TranslationError } from '@limid/core'
 import { resolveLocale } from '../i18n/locale'
 import type { SettingsRepository } from '../platform/chrome/storage/chrome-settings-repository'
@@ -164,7 +164,7 @@ export function createRegionCaptureHandler(deps: RegionCaptureDeps): RegionCaptu
                 ...(session.imageRect ? { imageRect: session.imageRect } : {}),
                 theme: appearance?.theme ?? 'system',
                 locale: resolveLocale(appearance?.language ?? 'auto', deps.uiLanguage()),
-                appearance: { fontSize: appearance?.fontSize ?? 'default', density: appearance?.density ?? 'comfortable', accentColor: appearance?.accentColor ?? null },
+                appearance: appearancePreferencesSchema.parse(appearance ?? defaultAppearanceSettings()),
                 ocr: settings ? projectRecognition(settings) : defaultOcrSettings(),
             } }
         },

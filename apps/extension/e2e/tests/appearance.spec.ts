@@ -1,6 +1,8 @@
 import { openGeneralGroup } from '../fixtures/options-navigation'
+import type { Settings } from '@limid/contracts'
 import type { BrowserContext, Page } from '@playwright/test'
 import { card, expect, selectElementText, test, trigger } from '../fixtures/extension'
+import { configureWordHover, hoverWord, openWordPanel, translateWordParent, wordPopup } from '../fixtures/word-hover'
 
 /**
  * Theme settings. Colours are asserted as computed backgrounds of the
@@ -168,5 +170,52 @@ test.describe('theme settings', () => {
         await inspector.goto(`chrome-extension://${extensionId}/manifest.json`)
         const manifest = JSON.parse(await inspector.locator('body').innerText()) as { permissions: string[] }
         expect([...manifest.permissions].sort()).toEqual(['alarms', 'contextMenus', 'scripting', 'sidePanel', 'storage', 'webNavigation'])
+    })
+})
+
+test.describe('card opacity', () => {
+    test('the slider changes the open card and the word card after Save, and the default stores nothing', async ({ configureProvider, context, extensionId, openFixturePage }) => {
+        await configureProvider({ apiKey: 'sk-ok', theme: 'light', language: 'en', quickCard: { startPinned: true } })
+        const page = await openFixturePage()
+        await selectElementText(page, '#para'); await trigger(page).click()
+        await expect(card(page)).toHaveAttribute('data-status', 'completed')
+        await expect(card(page)).toHaveCSS('background-color', CARD_BG.light)
+
+        const options = await openSettings(context, extensionId)
+        const slider = options.getByRole('slider', { name: 'Card opacity', exact: true })
+        const stored = () => options.evaluate(async () => (await chrome.storage.local.get<{ settings: Settings }>('settings')).settings.appearance.cardOpacity ?? null)
+        await expect(slider).toHaveValue('88')
+        await slider.press('Home'); await expect(slider).toHaveValue('70')
+        await saveSettings(options)
+        expect(await stored()).toBe(70)
+
+        // The pinned card follows without a new translation. Its menu lies on text, so it keeps its own opacity.
+        await expect(card(page)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.7)')
+        await card(page).locator('.ai-card__picker').click()
+        await expect(card(page).locator('.ai-card__menu')).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.94)')
+        await page.keyboard.press('Escape')
+        const cdp = await context.newCDPSession(page), reduce = (value: string) => cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value }] })
+        await reduce('reduce'); await expect(card(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+        await reduce(''); await expect(card(page)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.7)')
+
+        await slider.press('End'); await saveSettings(options)
+        await expect(card(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+        for (let step = 0; step < 12; step += 1) await slider.press('ArrowLeft')
+        await expect(slider).toHaveValue('88')
+        await saveSettings(options)
+        expect(await stored()).toBeNull()
+        await expect(card(page)).toHaveCSS('background-color', CARD_BG.light)
+    })
+
+    test('the word card of the side panel has the saved opacity', async ({ configureProvider, context, extensionId }) => {
+        await configureProvider({ apiKey: 'sk-hover', theme: 'dark', language: 'en' })
+        const options = await configureWordHover(context, extensionId)
+        await options.evaluate(async () => {
+            const { settings } = await chrome.storage.local.get<{ settings: Settings }>('settings')
+            await chrome.storage.local.set({ settings: { ...settings, revision: settings.revision + 1, appearance: { ...settings.appearance, cardOpacity: 76 } } })
+        })
+        const panel = await openWordPanel(context, extensionId)
+        await translateWordParent(panel); await hoverWord(panel, panel.locator('.translation-result'))
+        await expect(wordPopup(panel)).toHaveCSS('background-color', 'rgba(20, 25, 36, 0.76)')
     })
 })

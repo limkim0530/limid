@@ -52,7 +52,7 @@ describe('createSitePolicyHandler', () => {
 
     it('returns only the effective page theme while appearance, locale and translation projections keep their original scope', async () => {
         const overrides: SiteOverride[] = [{ pattern: 'example.com', theme: 'light', targetLanguage: 'ja' }, { pattern: 'example.com/system', theme: 'system', inputControls: false }, { pattern: 'example.com/system/article', sourceLanguage: 'en' }]
-        const appearance: AppearancePreferences = { fontSize: 'large', density: 'compact', accentColor: '#ffffff' }
+        const appearance: AppearancePreferences = { fontSize: 'large', density: 'compact', accentColor: '#ffffff', cardOpacity: 76 }
         const { handler } = setup([], { theme: 'dark', language: 'zh-CN', appearance, overrides })
         for (const [url, theme] of [['https://example.com/', 'light'], ['https://example.com/system/article?q=dark#x', 'system'], ['https://other.example/', 'dark']] as const) {
             const reply = await handler(request, content(url))
@@ -252,7 +252,7 @@ describe('pagePolicyChanged', () => {
         for (const appearance of [
             { ...TEST_SETTINGS.appearance, fontSize: 'large' as const },
             { ...TEST_SETTINGS.appearance, density: 'compact' as const },
-            { ...TEST_SETTINGS.appearance, accentColor: '#ffff00' },
+            { ...TEST_SETTINGS.appearance, accentColor: '#ffff00' }, { ...TEST_SETTINGS.appearance, cardOpacity: 70 },
         ]) {
             const next = { ...TEST_SETTINGS, appearance }
             expect(pagePolicyChanged(TEST_SETTINGS, next)).toBe(true)

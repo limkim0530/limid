@@ -179,10 +179,17 @@ export type AppearanceDensity = (typeof APPEARANCE_DENSITIES)[number]
 const rgbColorSchema = z.string().check(z.length(7), z.regex(/^#[0-9a-fA-F]{6}$/), z.toLowerCase())
 export const accentColorSchema = z.nullable(rgbColorSchema)
 
+/** Percent. Below the lower limit even the main text would be hard to read on a page with the opposite brightness. */
+export const CARD_OPACITY_MIN = 70
+export const CARD_OPACITY_MAX = 100
+export const DEFAULT_CARD_OPACITY = 88
+
 const appearancePreferencesShape = {
     fontSize: z.enum(APPEARANCE_FONT_SIZES),
     density: z.enum(APPEARANCE_DENSITIES),
     accentColor: accentColorSchema,
+    /** The surface of the cards; absent means the default. */
+    cardOpacity: z.optional(z.int().check(z.minimum(CARD_OPACITY_MIN), z.maximum(CARD_OPACITY_MAX))),
 }
 export const appearancePreferencesSchema = z.object(appearancePreferencesShape)
 export type AppearancePreferences = z.infer<typeof appearancePreferencesSchema>

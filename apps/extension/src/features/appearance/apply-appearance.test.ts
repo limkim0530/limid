@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { applyAppearance } from './apply-appearance'
 
 describe('appearance owns only its attributes and twelve color variables', () => {
+    it('sets the opacity of the cards and leaves the default to the style sheet', () => {
+        const host = document.createElement('div'), look = { fontSize: 'default', density: 'comfortable', accentColor: null } as const
+        applyAppearance(host, { ...look, cardOpacity: 70 })
+        expect(host.style.getPropertyValue('--ui-card-opacity')).toBe('70%')
+        applyAppearance(host, look)
+        expect(host.style.length).toBe(0)
+    })
+
     it('replaces A with B and clears every custom variable on null without touching other owners', () => {
         const host = document.createElement('div')
         host.lang = 'zh-CN'

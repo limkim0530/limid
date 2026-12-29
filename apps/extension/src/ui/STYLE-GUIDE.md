@@ -91,9 +91,9 @@ These two backgrounds are built only from the variables below. `:root[data-tint]
   - `--ui-shadow-drag`: a card while it is dragged
 - **Motion:** `--ui-motion-fast` (`130ms ease`), `--ui-motion-spring` (`180ms cubic-bezier(.2, .8, .2, 1)`).
 - **Glass for cards and lists:**
-  - `--ui-glass-float` (light `rgba(255, 255, 255, .88)`, dark `rgba(20, 25, 36, .88)`): main surface of cards and of the button next to a selection. The opacity is the same in both themes.
+  - `--ui-glass-float` (light `rgba(255, 255, 255, .88)`, dark `rgba(20, 25, 36, .88)`): main surface of cards and of the button next to a selection. The opacity is the same in both themes. For the cards users can change it in the settings from 70% to 100%: `applyAppearance()` then sets `--ui-card-opacity`. Menus, small panels and the button next to a selection keep theirs.
     - The background also has to cover the area under the translucent border. Do not write `background-clip: padding-box`: the web page would shine through as a white ring.
-    - Secondary text and action buttons keep `>= 4.5:1` even with a dark card on a white page and a light card on a black page. `tokens.test.ts` checks this.
+    - At the default opacity, secondary text and action buttons keep `>= 4.5:1` even with a dark card on a white page and a light card on a black page. At the lowest one the main text still does, and the settings say that gray text can be hard to read. `tokens.test.ts` checks this.
     - Faint backgrounds, dividers and recessed blocks on it are pure white or black with opacity, not blue-gray.
   - `--ui-glass-popover` (light `rgba(255, 255, 255, .94)`, dark `rgba(24, 30, 43, .94)`): menus and small panels on top of card or form text, so that the text below does not show through.
   - `--ui-glass-blur-float` (`blur(18px) saturate(180%)`): the filter for both.

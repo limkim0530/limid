@@ -38,8 +38,8 @@ export function ThemeColorField({ id, describedBy, value, disabled, onChange }: 
     const palette = accentColor === null ? DEFAULT_ACCENT_COLORS : deriveAccentPalette(accentColor)
 
     const change = (accent: string | null, nextTint: string | undefined): void => {
-        const { theme, language, fontSize, density } = value
-        onChange({ theme, language, fontSize, density, accentColor: accent, ...(nextTint === undefined ? {} : { backgroundTint: nextTint }) })
+        const { backgroundTint: _previous, ...rest } = value
+        onChange({ ...rest, accentColor: accent, ...(nextTint === undefined ? {} : { backgroundTint: nextTint }) })
     }
     const close = (): void => { if (open) popover.current?.hidePopover() }
     useGeneralExit(close)
@@ -53,7 +53,9 @@ export function ThemeColorField({ id, describedBy, value, disabled, onChange }: 
         const update = (): void => {
             void computePosition(anchor, floating, {
                 strategy: 'fixed', placement: 'bottom-end',
-                middleware: [offset(6), flip({ padding: 8, crossAxis: false, fallbackPlacements: ['top-end', 'left'] }), shift({ padding: 8, crossAxis: true }), size({ padding: 8, apply: ({ availableHeight }) => { floating.style.maxHeight = `${Math.max(160, availableHeight)}px` } })],
+                // Beside the button only where it fits; otherwise it scrolls below or above, wherever there is more room.
+                // Only a very low window lets it cover its button.
+                middleware: [offset(6), flip(({ rects: { reference, floating: { width } } }) => ({ padding: 8, crossAxis: false, fallbackPlacements: reference.x >= width + 14 ? ['top-end', 'left'] : ['top-end'] })), shift(({ rects: { reference: { y, height } } }) => ({ padding: 8, crossAxis: Math.max(y, innerHeight - y - height) < 174 })), size({ padding: 8, apply: ({ availableHeight }) => { floating.style.maxHeight = `${Math.max(160, Math.floor(availableHeight))}px` } })],
             }).then(({ x, y }) => {
                 if (!live) return
                 Object.assign(floating.style, { left: `${x}px`, top: `${y}px`, visibility: 'visible' })

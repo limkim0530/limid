@@ -1,4 +1,4 @@
-import { projectSettings, runtimeRequestV1Schema, type QuickCardPosition, type RuntimeResponseV1, type SettingsProjectionV1, type Settings } from '@limid/contracts'
+import { appearancePreferencesSchema, projectSettings, runtimeRequestV1Schema, type QuickCardPosition, type RuntimeResponseV1, type SettingsProjectionV1, type Settings } from '@limid/contracts'
 import { resolveFrameSiteOverrides, resolveFrameSitePolicy } from '@limid/core/sites'
 import type { FrameContextReader } from '../platform/chrome/frames/chrome-frame-context'
 import { resolveLocale } from '../i18n/locale'
@@ -41,6 +41,7 @@ export function pagePolicyChanged(previous: PagePolicySource | undefined, next: 
         || previous?.appearance.fontSize !== next.appearance.fontSize
         || previous?.appearance.density !== next.appearance.density
         || previous?.appearance.accentColor !== next.appearance.accentColor
+        || previous?.appearance.cardOpacity !== next.appearance.cardOpacity
         || previous?.selection.inputControls !== next.selection.inputControls
         || previous?.selection.autoOpen !== next.selection.autoOpen
         || JSON.stringify(previous?.quickCard) !== JSON.stringify(next.quickCard)
@@ -111,7 +112,7 @@ export function createSitePolicyHandler(deps: { extensionId: string; frames: Fra
                 theme: resolveFrameSiteOverrides(context.policyUrls, settings.sites.overrides).theme ?? settings.appearance.theme,
                 locale: resolveLocale(settings.appearance.language, uiLanguage()),
                 highlight: settings.vocabulary.highlight,
-                appearance: { fontSize: settings.appearance.fontSize, density: settings.appearance.density, accentColor: settings.appearance.accentColor },
+                appearance: appearancePreferencesSchema.parse(settings.appearance),
                 card: { ...settings.quickCard, ...(position ? { position } : {}) },
             } }),
             (error: unknown): RuntimeResponseV1 => {

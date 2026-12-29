@@ -172,8 +172,11 @@ export function projectRecognition({ ocr, providers }: Pick<Settings, 'ocr' | 'p
 }
 
 export function projectWorkbenchSettings(settings: Settings) {
-    const { theme, language, fontSize, density, accentColor, backgroundTint } = settings.appearance
-    const appearance: AppearanceSettings = { theme, language, fontSize, density, accentColor, ...(backgroundTint === undefined ? {} : { backgroundTint }) }
+    const { theme, language, fontSize, density, accentColor, cardOpacity, backgroundTint } = settings.appearance
+    const appearance: AppearanceSettings = {
+        theme, language, fontSize, density, accentColor,
+        ...(cardOpacity === undefined ? {} : { cardOpacity }), ...(backgroundTint === undefined ? {} : { backgroundTint }),
+    }
     return {
         revision: settings.revision,
         ...(settings.defaultProviderId ? { defaultProviderId: settings.defaultProviderId } : {}),

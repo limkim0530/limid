@@ -12,7 +12,7 @@ describe('saved look for the first paint', () => {
     it('returns what was written and nothing before that', () => {
         const { storage } = memory(), saved = createSavedAppearance(() => storage)
         expect(saved.read()).toBeUndefined()
-        for (const value of [custom, { ...custom, backgroundTint: '#f9a8d4' }, DEFAULT_UI_APPEARANCE]) { saved.write(value); expect(saved.read()).toEqual(value) }
+        for (const value of [custom, { ...custom, backgroundTint: '#f9a8d4' }, { ...custom, cardOpacity: 76 }, DEFAULT_UI_APPEARANCE]) { saved.write(value); expect(saved.read()).toEqual(value) }
     })
 
     it('stores only the look fields, and no tint when it is matched automatically', () => {
@@ -25,7 +25,7 @@ describe('saved look for the first paint', () => {
         '', '{', 'null', '[]', '"dark"', '{}',
         JSON.stringify({ ...custom, theme: 'blue' }), JSON.stringify({ ...custom, language: 'zh-TW' }), JSON.stringify({ ...custom, language: undefined }),
         JSON.stringify({ ...custom, fontSize: 'huge' }), JSON.stringify({ ...custom, density: 1 }), JSON.stringify({ ...custom, accentColor: 'red' }),
-        JSON.stringify({ ...custom, backgroundTint: 'red' }), JSON.stringify({ ...custom, backgroundTint: null }),
+        JSON.stringify({ ...custom, cardOpacity: 101 }), JSON.stringify({ ...custom, backgroundTint: 'red' }), JSON.stringify({ ...custom, backgroundTint: null }),
     ])('ignores the whole copy when it is not a current value: %s', raw => {
         expect(createSavedAppearance(() => memory(raw).storage).read()).toBeUndefined()
     })

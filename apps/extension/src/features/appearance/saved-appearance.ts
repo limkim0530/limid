@@ -36,9 +36,9 @@ export function createSavedAppearance(open: () => Pick<Storage, 'getItem' | 'set
                 return undefined
             }
         },
-        write({ theme, language, fontSize, density, accentColor, backgroundTint }) {
+        write({ theme, language, fontSize, density, accentColor, cardOpacity, backgroundTint }) {
             try {
-                open().setItem(KEY, JSON.stringify({ theme, language, fontSize, density, accentColor, backgroundTint }))
+                open().setItem(KEY, JSON.stringify({ theme, language, fontSize, density, accentColor, cardOpacity, backgroundTint }))
             } catch {
                 /* only the next first paint is affected */
             }

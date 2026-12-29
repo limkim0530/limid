@@ -350,7 +350,7 @@ export function createQuickUiApi(): QuickUiApi {
                     render()
                 },
                 setAppearance: (next) => {
-                    if (closed || next.fontSize === currentAppearance.fontSize && next.density === currentAppearance.density && next.accentColor === currentAppearance.accentColor) return
+                    if (closed || next.fontSize === currentAppearance.fontSize && next.density === currentAppearance.density && next.accentColor === currentAppearance.accentColor && next.cardOpacity === currentAppearance.cardOpacity) return
                     currentAppearance = { ...next }
                     applyAppearance(host, currentAppearance)
                     sizing.update()

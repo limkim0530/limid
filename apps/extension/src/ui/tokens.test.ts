@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { CARD_OPACITY_MIN, DEFAULT_CARD_OPACITY } from '@limid/contracts'
 import { describe, expect, it } from 'vitest'
 import { deriveAccentPalette } from '../features/appearance/accent-colors'
 import { readableTint } from '../features/appearance/background-tint'
@@ -80,6 +81,12 @@ it('lets every floating background reach under its translucent border', () => {
 
 it('lets both themes show the same share of the page', () => {
     expect(rgba(themed(tokens, '--ui-glass-float', 'light')).alpha).toBe(rgba(themed(tokens, '--ui-glass-float', 'dark')).alpha)
+})
+
+it.each(['light', 'dark'] as const)('keeps the main text of a %s card readable at the lowest opacity the settings offer', (theme) => {
+    const { color } = rgba(themed(tokens, '--ui-glass-float', theme)), text = hex(themed(palette, '--ai-fg', theme))
+    for (const page of [WHITE, BLACK]) expect(contrast(text, over(color, CARD_OPACITY_MIN / 100, page))).toBeGreaterThanOrEqual(4.5)
+    expect(rgba(themed(tokens, '--ui-glass-float', theme)).alpha * 100).toBe(DEFAULT_CARD_OPACITY)
 })
 
 it('gives the light card no colour of its own', () => {

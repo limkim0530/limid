@@ -426,13 +426,13 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
     })
     // Theme and language from the workbench projection; settings changes re-read them above.
     const [initialAppearance] = useState(() => savedAppearance?.read() ?? DEFAULT_UI_APPEARANCE)
-    const { theme, language, fontSize, density, accentColor, backgroundTint } = settings?.appearance ?? initialAppearance
+    const { theme, language, fontSize, density, accentColor, cardOpacity, backgroundTint } = settings?.appearance ?? initialAppearance
     useEffect(() => {
         applyTheme(document.documentElement, theme)
     }, [theme])
     useEffect(() => {
-        applyAppearance(document.documentElement, { fontSize, density, accentColor })
-    }, [fontSize, density, accentColor])
+        applyAppearance(document.documentElement, { fontSize, density, accentColor, cardOpacity })
+    }, [fontSize, density, accentColor, cardOpacity])
     useEffect(() => {
         applyBackgroundTint(document.documentElement, accentColor, backgroundTint)
     }, [accentColor, backgroundTint])

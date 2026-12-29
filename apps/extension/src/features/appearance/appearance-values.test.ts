@@ -1,4 +1,4 @@
-import { APPEARANCE_DENSITIES, APPEARANCE_FONT_SIZES, appearancePreferencesSchema, defaultAppearanceSettings } from '@limid/contracts'
+import { APPEARANCE_DENSITIES, APPEARANCE_FONT_SIZES, appearancePreferencesSchema, CARD_OPACITY_MAX, CARD_OPACITY_MIN, DEFAULT_CARD_OPACITY, defaultAppearanceSettings } from '@limid/contracts'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_APPEARANCE_PREFERENCES, DEFAULT_UI_APPEARANCE, DENSITIES, FONT_SIZES, parseAppearancePreferences } from './appearance-values'
 
@@ -15,6 +15,13 @@ describe('type-only appearance parser', () => {
         expect(parsed).toEqual(appearancePreferencesSchema.parse(raw))
         expect(parsed).not.toBe(raw)
         expect(Object.keys(parsed!)).toEqual(['fontSize', 'density', 'accentColor'])
+    })
+    it('agrees with the actual Schema about the optional card opacity', () => {
+        const base = { fontSize: 'default', density: 'comfortable', accentColor: null }
+        for (const cardOpacity of [CARD_OPACITY_MIN - 1, CARD_OPACITY_MIN, 71, DEFAULT_CARD_OPACITY, CARD_OPACITY_MAX, CARD_OPACITY_MAX + 1, 80.5, Number.NaN, Infinity, '80', null, true, [], {}]) {
+            const raw = { ...base, cardOpacity }, expected = appearancePreferencesSchema.safeParse(raw)
+            expect(parseAppearancePreferences(raw), JSON.stringify(cardOpacity)).toEqual(expected.success ? expected.data : undefined)
+        }
     })
     it('agrees with the actual Schema for missing, undefined, invalid enums and malformed RGB', () => {
         const base = { fontSize: 'default', density: 'comfortable', accentColor: null }

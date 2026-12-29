@@ -23,7 +23,7 @@ function setup(overrides: Partial<RegionCaptureDeps> = {}) {
     const handoffs: { windowId: number; snapshot: WorkbenchSnapshot }[] = []
     let ids = 0
     const deps: RegionCaptureDeps = {
-        settings: memorySettings({ ...TEST_SETTINGS, appearance: { theme: 'dark', language: 'zh-CN', fontSize: 'large', density: 'compact', accentColor: null }, ocr: { language: 'en' } }),
+        settings: memorySettings({ ...TEST_SETTINGS, appearance: { theme: 'dark', language: 'zh-CN', fontSize: 'large', density: 'compact', accentColor: null, cardOpacity: 76 }, ocr: { language: 'en' } }),
         uiLanguage: () => 'en-US',
         activeTab: async (): Promise<RegionCaptureTab | undefined> => TAB,
         capture: async (windowId) => { calls.push(`capture:${windowId}`); return JPEG },
@@ -74,7 +74,7 @@ describe('area capture sessions', () => {
         const { handler, events } = setup()
         await handler.begin({ tab: TAB, mode: 'card' })
         expect(await handler.claim('s1', 4)).toEqual({ version: 1, type: 'region-capture.session', payload: {
-            mode: 'card', image: JPEG, theme: 'dark', locale: 'zh-CN', appearance: { fontSize: 'large', density: 'compact', accentColor: null }, ocr: { language: 'en' },
+            mode: 'card', image: JPEG, theme: 'dark', locale: 'zh-CN', appearance: { fontSize: 'large', density: 'compact', accentColor: null, cardOpacity: 76 }, ocr: { language: 'en' },
         } })
         expect(await reason(handler.claim('s1', 4))).toBe('capture-expired')
         expect(events).toEqual([{ dev: true, event: 'region-capture.mounted', detail: 'card' }])

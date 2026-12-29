@@ -901,6 +901,11 @@
             }
           ]
         },
+        "cardOpacity": {
+          "type": "integer",
+          "minimum": 70,
+          "maximum": 100
+        },
         "backgroundTint": {
           "type": "string",
           "minLength": 7,

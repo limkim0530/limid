@@ -6,6 +6,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 
 ### Added
 
+- "Card opacity" in the appearance settings sets how much of the web page shows through the translation card and the card of a word under the mouse, from 70% to 100%.
 - When you select something in the original text, "Translate" beside "Look up" translates it on its own. A single word opens with all its meanings and its origin, a phrase as ordinary text. Only the selection is sent, not the sentence around it.
 
 ### Changed
