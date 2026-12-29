@@ -273,6 +273,18 @@ describe('Quick explicit original-text lookup over controlled DOM and clients', 
         expect(inputs).toHaveLength(3); expect(writeback.revoke).not.toHaveBeenCalled()
     })
 
+    it('looks up a word in a task opened from a result, with the languages of that task', async () => {
+        await parent()
+        const derived = { text: 'Careful readers learn careful words', sourceLanguage: 'auto', targetLanguage: 'auto', actionId: 'translate', providerId: 'p', modelId: 'm' }
+        const automatic = { ...derived, autoTargets: settings.translation.autoTargets }
+        await act(async () => { session.getActivation().chooseResultSelection(derived, { text: 'Parent **raw**.', input: inputs[0]! }) })
+        await resolveRead(); expect(inputs[1]).toEqual(automatic); await complete('Selected')
+        await select('learn'); await click('Look up'); await resolveRead()
+        expect(inputs[2]).toEqual({ ...automatic, contextualLookup: { start: 16, end: 21 } }); await complete()
+        await act(async () => { session.getActivation().chooseTarget('de', settings.translation.autoTargets) }); await resolveRead()
+        expect(inputs[3]).toMatchObject({ text: derived.text, targetLanguage: 'de', contextualLookup: { start: 16, end: 21 } })
+    })
+
     it('collects the actual completed input word and copies raw output even after choosing another candidate', async () => {
         await context(); await select('another')
         await click('Copy')

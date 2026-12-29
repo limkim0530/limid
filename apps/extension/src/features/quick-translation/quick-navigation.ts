@@ -171,9 +171,11 @@ export function branchQuickTarget(state: QuickNavigationState, current: QuickNav
         result: { status: 'idle', text: '', outputRenderingFormat: 'inherit' } })
 }
 
+/** A derived task keeps its own request here as well, so the range goes into that. */
 export function branchQuickLookup(state: QuickNavigationState, current: QuickNavigationEntry, range: ContextualLookupRange): QuickNavigationState {
     if (!validQuickLookup(current.selection.text, range) || sameQuickLookup(current.contextualLookup, range)) return state
     return branch(replaceCurrent(state, current), { ...current, actionChoice: 'translate', contextualLookup: range,
+        ...(current.derivedInput ? { derivedInput: { ...current.derivedInput, wordLookup: undefined, contextualLookup: range } } : {}),
         result: { status: 'idle', text: '', outputRenderingFormat: 'inherit' } })
 }
 
