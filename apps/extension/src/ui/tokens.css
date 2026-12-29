@@ -45,7 +45,10 @@
     --ui-glass-float: rgba(255, 255, 255, var(--ui-card-opacity, .88));
     --ui-glass-popover: rgba(255, 255, 255, .94);
     --ui-glass-blur-float: blur(18px) saturate(180%);
+    --ui-scrollbar: color-mix(in srgb, var(--ai-muted) 75%, transparent) transparent;
 }
+/* Every scrolling area. Chrome 116 to 120 do not know these properties and keep their own scrollbars. */
+* { scrollbar-width: thin; scrollbar-color: var(--ui-scrollbar); }
 :host([data-font-size='large']), :root[data-font-size='large'] { --ui-font-scale: 1.25; }
 :host([data-density='compact']), :root[data-density='compact'] { --ui-spacing-scale: .75; }
 :host([data-theme='dark']), :root[data-theme='dark'] {

@@ -11,6 +11,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 
 ### Changed
 
+- Scrollbars in the side panel, the settings and the cards are thin, follow the light or dark theme and have no track. This needs Chrome or Edge 121 or later; older versions keep the scrollbars of the browser.
 - In the card, the buttons that read a word or an example aloud have the accent color, as in the side panel.
 - In the side panel, the original text field is as high as its text, up to a share of the panel, so that more room is left for the translation.
 - In dictionary entries, the origin of the word comes before the examples, the examples have a title, and the part of speech is shown as a label.

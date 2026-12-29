@@ -90,6 +90,7 @@ These two backgrounds are built only from the variables below. `:root[data-tint]
   - `--ui-shadow-float`: cards on web pages, two soft layers with a highlight at the top
   - `--ui-shadow-drag`: a card while it is dragged
 - **Motion:** `--ui-motion-fast` (`130ms ease`), `--ui-motion-spring` (`180ms cubic-bezier(.2, .8, .2, 1)`).
+- **Scrollbars:** one rule for `*` gives every scrolling area a thin scrollbar in `--ui-scrollbar`, a gray with `>= 3:1` on pages and on cards at the default opacity, with no track. Do not style the scrollbar of a single area. An element with `all: initial` that scrolls has to repeat both properties, as `.ai-word-popup` does. Chrome 116 to 120 keep the scrollbars of the browser: do not add `::-webkit-scrollbar`, which makes them always visible on a Mac.
 - **Glass for cards and lists:**
   - `--ui-glass-float` (light `rgba(255, 255, 255, .88)`, dark `rgba(20, 25, 36, .88)`): main surface of cards and of the button next to a selection. The opacity is the same in both themes. For the cards users can change it in the settings from 70% to 100%: `applyAppearance()` then sets `--ui-card-opacity`. Menus, small panels and the button next to a selection keep theirs.
     - The background also has to cover the area under the translucent border. Do not write `background-clip: padding-box`: the web page would shine through as a white ring.

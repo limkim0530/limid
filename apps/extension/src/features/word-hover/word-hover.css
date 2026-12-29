@@ -29,6 +29,8 @@
     box-shadow: var(--ui-shadow-float);
     font: var(--ui-text-md)/1.45 var(--ui-font-sans);
     color-scheme: var(--ai-scheme, normal);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-scrollbar);
 }
 .ai-word-popup * { box-sizing: border-box; }
 .ai-word-popup [hidden], .ai-word-popup ol:empty { display: none !important; }

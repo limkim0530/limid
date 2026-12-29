@@ -89,6 +89,13 @@ it.each(['light', 'dark'] as const)('keeps the main text of a %s card readable a
     expect(rgba(themed(tokens, '--ui-glass-float', theme)).alpha * 100).toBe(DEFAULT_CARD_OPACITY)
 })
 
+it.each(['light', 'dark'] as const)('keeps the %s scrollbar visible on pages and on cards over any web page', (theme) => {
+    const color = (name: string): Color => hex(themed(palette, name, theme)), glass = rgba(themed(tokens, '--ui-glass-float', theme))
+    const share = Number(/^color-mix\(in srgb, var\(--ai-muted\) ([\d.]+)%, transparent\) transparent$/.exec(values(tokens, '--ui-scrollbar')[0]!)![1]) / 100
+    const canvas = ['--canvas-top', '--canvas-bottom'].map(name => hex(values(surfaceCss, name)[theme === 'light' ? 0 : 1]!))
+    for (const surface of [color('--ai-bg'), color('--ai-inset'), ...canvas, ...[WHITE, BLACK].map(page => over(glass.color, glass.alpha, page))]) expect(contrast(over(color('--ai-muted'), share, surface), surface)).toBeGreaterThanOrEqual(3)
+})
+
 it('gives the light card no colour of its own', () => {
     for (const { color } of [rgba(themed(tokens, '--ui-glass-float', 'light')), rgba(themed(card, '--ai-glass-subtle', 'light'))]) expect(new Set(color).size).toBe(1)
 })

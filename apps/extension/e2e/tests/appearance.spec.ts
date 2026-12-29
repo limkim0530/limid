@@ -1,6 +1,6 @@
 import { openGeneralGroup } from '../fixtures/options-navigation'
 import type { Settings } from '@limid/contracts'
-import type { BrowserContext, Page } from '@playwright/test'
+import type { BrowserContext, Locator, Page } from '@playwright/test'
 import { card, expect, selectElementText, test, trigger } from '../fixtures/extension'
 import { configureWordHover, hoverWord, openWordPanel, translateWordParent, wordPopup } from '../fixtures/word-hover'
 
@@ -170,6 +170,41 @@ test.describe('theme settings', () => {
         await inspector.goto(`chrome-extension://${extensionId}/manifest.json`)
         const manifest = JSON.parse(await inspector.locator('body').innerText()) as { permissions: string[] }
         expect([...manifest.permissions].sort()).toEqual(['alarms', 'contextMenus', 'scripting', 'sidePanel', 'storage', 'webNavigation'])
+    })
+})
+
+test.describe('scrollbars', () => {
+    const LIGHT = 'color(srgb 0.321569 0.372549 0.458824 / 0.75) rgba(0, 0, 0, 0)', DARK = 'color(srgb 0.647059 0.690196 0.760784 / 0.75) rgba(0, 0, 0, 0)'
+    const expectThin = async (area: Locator, color: string): Promise<void> => {
+        await expect(area).toHaveCSS('scrollbar-width', 'thin')
+        await expect(area).toHaveCSS('scrollbar-color', color)
+    }
+
+    test('the extension pages and the word card have thin ones in the theme color, and forced colors keep those of the system', async ({ configureProvider, context, extensionId }) => {
+        await configureProvider({ apiKey: 'sk-hover', theme: 'dark', language: 'en' })
+        const options = await configureWordHover(context, extensionId)
+        await expectThin(options.locator('.settings-content-scroll'), DARK)
+        await options.emulateMedia({ forcedColors: 'active' })
+        await expect(options.locator('.settings-content-scroll')).toHaveCSS('scrollbar-color', 'auto')
+
+        const panel = await openWordPanel(context, extensionId)
+        await expectThin(panel.getByRole('textbox', { name: 'Original' }), DARK)
+        // A drop-down list has arrows instead of a scrollbar.
+        await panel.getByRole('combobox', { name: 'From', exact: true }).click()
+        await expect(panel.locator('[data-radix-select-viewport]')).toHaveCSS('scrollbar-width', 'none')
+        await panel.keyboard.press('Escape')
+        await translateWordParent(panel); await hoverWord(panel, panel.locator('.translation-result'))
+        await expectThin(wordPopup(panel), DARK)
+    })
+
+    test('the card has thin ones without changing those of the web page', async ({ configureProvider, openFixturePage }) => {
+        await configureProvider({ apiKey: 'sk-ok', theme: 'light', language: 'en' })
+        const page = await openFixturePage()
+        await selectElementText(page, '#para'); await trigger(page).click()
+        await expect(card(page)).toHaveAttribute('data-status', 'completed')
+        for (const area of ['.ai-card__reading', 'textarea']) await expectThin(card(page).locator(area), LIGHT)
+        await expect(page.locator('html')).toHaveCSS('scrollbar-width', 'auto')
+        await expect(page.locator('html')).toHaveCSS('scrollbar-color', 'auto')
     })
 })
 
