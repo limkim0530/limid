@@ -248,9 +248,9 @@ export async function chooseQuickAction(card: Locator, id: string): Promise<void
 /** Open the Panel task options before interacting with its selects. */
 export async function openTaskOptions(scope: Page | Locator): Promise<void> {
     const panelTrigger = scope.locator('.task-options-trigger')
-    if (await panelTrigger.count()) {
-        if (await panelTrigger.getAttribute('aria-expanded') === 'false') await panelTrigger.click()
-    }
+    // `.workbench` is there before its content. Without this, a panel that still starts was left closed without an error.
+    await expect(panelTrigger).toBeVisible()
+    if (await panelTrigger.getAttribute('aria-expanded') === 'false') await panelTrigger.click()
 }
 
 export async function openResultOptions(scope: Page | Locator): Promise<void> {
