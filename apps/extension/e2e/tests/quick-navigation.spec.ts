@@ -22,6 +22,8 @@ async function data(page: Page) {
 }
 async function completed(page: Page): Promise<string> {
     await expect(card(page)).toHaveAttribute('data-status', 'completed')
+    // Plain text stands in until the Markdown renderer has loaded, which can be after the translation has completed.
+    await expect(result(page).locator('.ai-markdown, .dictionary-result').first()).toBeAttached()
     return await result(page).textContent() ?? ''
 }
 

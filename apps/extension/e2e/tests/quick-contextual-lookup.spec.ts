@@ -21,7 +21,9 @@ const button = (page: Page, name: string) => card(page).getByRole('button', { na
 const navigation = (page: Page, direction: -1 | 1, locale: Locale = 'en') => button(page, quickMessages[locale][direction === -1 ? 'session.back' : 'session.forward'])
 async function completed(page: Page): Promise<string> {
     await expect(card(page)).toHaveAttribute('data-status', 'completed')
-    // Compare the final visible format, after the on-demand renderer has enhanced its math host.
+    // Compare the final visible format: plain text stands in until the Markdown renderer has loaded, which can be after
+    // the translation has completed, and the renderer then enhances its math host.
+    await expect(result(page).locator('.ai-markdown, .dictionary-result').first()).toBeAttached()
     if (await result(page).locator('.ai-math').count()) await expect(result(page).locator('.ai-math').first()).toHaveAttribute('data-enhanced', 'math')
     return await result(page).textContent() ?? ''
 }
