@@ -23,6 +23,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 - With some models, the result of a translation was Limid's own instruction to the model in the target language, instead of the translated text.
 - In dictionary entries, the origin of the word was sometimes in English instead of the target language.
 - In the card, "Look up" sent nothing in a text that was opened from a result.
+- A text field that was clicked got the ring for keyboard navigation as soon as a space, Enter or an arrow key was typed.
 
 ## [0.1.0] - 2026-12-28
 

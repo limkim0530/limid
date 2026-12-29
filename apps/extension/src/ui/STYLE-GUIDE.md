@@ -12,7 +12,7 @@ This guide applies to every part of the interface: settings, side panel, cards o
 - **Background tint (extension pages only):** the second color in the background of the settings and the side panel. It follows the accent color unless the user chooses one. `applyBackgroundTint()` sets `--ui-tint-{light,dark}` and `data-tint="custom"`. A color that would make secondary text hard to read is first moved toward the page background until the contrast is `>= 4.5:1`. Cards on web pages do not receive the tint.
 - **Accessibility and system preferences:**
   - **Contrast:** `>= 4.5:1` for text and controls, `>= 3:1` for the keyboard focus ring. Colors behind text, such as `--accent-soft`, are opaque.
-  - **Pointer or keyboard:** `.ui-controls[data-input-modality]` tells them apart. A click shows no focus ring; keyboard navigation shows `2px solid var(--focus)`.
+  - **Pointer or keyboard:** `.ui-controls[data-input-modality]` tells them apart. A click shows no focus ring; keyboard navigation shows `2px solid var(--focus)`. In a text field only Tab counts as navigation, because the other keys write and move the caret.
   - **Reduced motion (`prefers-reduced-motion: reduce`):** all transitions become `0ms` or `none`.
   - **Reduced transparency (`prefers-reduced-transparency: reduce`):** all `--ui-glass-*` colors become opaque, with `backdrop-filter: none`.
   - **Forced colors (`forced-colors: active`):** all colors become system colors (`Canvas`, `CanvasText`, `ButtonText`, `Highlight`, `HighlightText`, `GrayText`), without shadows and glass.

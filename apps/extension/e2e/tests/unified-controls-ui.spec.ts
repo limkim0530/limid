@@ -1,10 +1,12 @@
 import type { Settings } from '@limid/contracts'
-import type { Page, TestInfo } from '@playwright/test'
-import { test, expect, openTaskOptions, openResultOptions } from '../fixtures/extension'
+import type { Locator, Page, TestInfo } from '@playwright/test'
+import { test, expect, card, openTaskOptions, openResultOptions } from '../fixtures/extension'
 import { choosePageSelect } from '../fixtures/page-controls'
 import { chooseSettingsDestination } from '../fixtures/options-navigation'
 import { expectAccessible } from '../fixtures/accessibility'
 import { pageSpeech, recordPageSpeech } from '../fixtures/inline-speech'
+import { chooseQuickSource } from '../fixtures/navigation'
+import { quickOriginal } from '../fixtures/quick-contextual-lookup'
 import { optionsMessages } from '../../src/i18n/messages/options'
 import { sidepanelMessages } from '../../src/i18n/messages/sidepanel'
 
@@ -235,4 +237,32 @@ test('source title is the single original speech entry and result speech uses it
     await expect.poll(async () => (await pageSpeech(page))[1]?.cancelled).toBe(true)
     await expect(page.getByRole('button', { name: 'Listen to original', exact: true })).toHaveCount(1)
     expect(server.requests).toHaveLength(1)
+})
+
+test('typing in a text field that was clicked shows no keyboard ring', async ({ configureProvider, context, extensionId, openFixturePage }) => {
+    await configureProvider({ apiKey: 'sk-context', language: 'en', quickCard: { startPinned: true } })
+    const ring = (field: Locator) => field.evaluate(node => getComputedStyle(node).outlineStyle)
+    const check = async (page: Page, field: Locator, keys: readonly string[]) => {
+        await field.click(); await expect(field).toBeFocused()
+        for (const key of keys) { await page.keyboard.press(key); expect(await ring(field), key).toBe('none') }
+        await page.keyboard.press('Shift+Tab'); await expect(field).not.toBeFocused()
+        await page.keyboard.press('Tab'); await expect(field).toBeFocused(); expect(await ring(field)).toBe('solid')
+        await page.keyboard.press('ArrowLeft'); expect(await ring(field)).toBe('solid')
+        await field.click(); expect(await ring(field)).toBe('none')
+    }
+    const typing = ['a', 'Space', 'b', 'ArrowLeft', 'Home', 'End', 'Enter']
+    const panel = await context.newPage()
+    await panel.goto('chrome-extension://' + extensionId + '/sidepanel.html')
+    await check(panel, panel.locator('#workbench-input'), typing)
+    await panel.locator('.workspace-tabs button').nth(1).click()
+    await check(panel, panel.locator('.record-search input'), typing)
+    const options = await context.newPage()
+    await options.goto('chrome-extension://' + extensionId + '/options.html')
+    await chooseSettingsDestination(options, 'providers')
+    await check(options, options.getByLabel('Provider name', { exact: true }), ['a', 'Space', 'ArrowLeft', 'Home', 'End'])
+
+    const page = await openFixturePage('quick-contextual')
+    await chooseQuickSource(page, '#source')
+    await expect(card(page)).toHaveAttribute('data-status', 'completed')
+    await check(page, quickOriginal(page), ['ArrowRight', 'Shift+ArrowRight', 'Home', 'End'])
 })
