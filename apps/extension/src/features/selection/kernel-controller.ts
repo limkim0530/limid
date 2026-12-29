@@ -42,6 +42,8 @@ export interface KernelController {
     setPageActive(active: boolean): void
     /** SPA navigation check; true when the path changed and the new policy is on its way. */
     checkPath(): boolean
+    /** The page replaced its whole content in place: our elements and listeners went with the old one. */
+    restart(): void
     isEnabled(): boolean
     /** Read live by `selection.get`. */
     inputControls(): boolean
@@ -383,6 +385,13 @@ export function createKernelController(deps: KernelControllerDeps): KernelContro
         setPageActive,
         refreshPolicy,
         checkPath,
+        restart: () => {
+            closeCards()
+            // The path and with it the policy stay as they are. Before the first answer, the policy starts the detector.
+            if (!enabled) return
+            stopListening()
+            listen()
+        },
         isEnabled: () => enabled,
         inputControls: () => inputControls,
         closeCards: () => {

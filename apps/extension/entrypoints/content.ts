@@ -177,7 +177,18 @@ export default defineContentScript({
 
         // Isolated-world code cannot observe page-world pushState directly. Poll only pathname; no history monkey-patch or extra permission.
         const checkPath = (): void => { controller.checkPath() }
-        const navigationTimer = window.setInterval(checkPath, 500)
+        let pageRoot = document.documentElement
+        const navigationTimer = window.setInterval(() => {
+            // `document.open` removes every listener here, ours included, and reports nothing. Editors refresh a preview frame that way.
+            if (pageRoot !== document.documentElement) {
+                pageRoot = document.documentElement
+                bindPageEvents()
+                controller.restart()
+                if (import.meta.env.MODE === 'e2e') Object.assign(globalThis, { __limidE2E_KernelRoot: pageRoot })
+            }
+            checkPath()
+        }, 500)
+        if (import.meta.env.MODE === 'e2e') Object.assign(globalThis, { __limidE2E_KernelRoot: pageRoot })
         // Only a back/forward cache restore needs this: the initial load's pageshow can still reach this listener, but `main` already asks once.
         const onPageShow = (event: PageTransitionEvent): void => { if (event.persisted && !controller.checkPath()) void controller.refreshPolicy() }
 
@@ -240,6 +251,7 @@ export default defineContentScript({
             if (import.meta.env.MODE === 'e2e') {
                 Reflect.deleteProperty(globalThis, '__limidE2E_KernelReady')
                 Reflect.deleteProperty(globalThis, '__limidE2E_KernelPolicy')
+                Reflect.deleteProperty(globalThis, '__limidE2E_KernelRoot')
             }
         })
 

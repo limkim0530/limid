@@ -140,14 +140,14 @@ export async function openFrameKernelReadOnly(page: Page, frame: Frame, extensio
 
 /**
  * Ready for the document as it is now. `document.open` replaces the content of a blank frame and gives it the address of
- * the page, and it removes the listeners of the Kernel. An answer for the address before that says nothing about the new
- * content: the Kernel notices the new address on its next check and starts again.
+ * the page, and it removes the listeners of the Kernel. An answer for the address or the root element before that says
+ * nothing about the new content: the Kernel notices the change on its next check and starts again.
  */
 export async function expectKernelReady(inspector: CDPSession, contextId: number): Promise<void> {
     await expect.poll(async () => {
-        const result = await inspector.send('Runtime.evaluate', { contextId, expression: 'globalThis.__limidE2E_KernelReady === true && globalThis.__limidE2E_KernelPolicy?.path === location.pathname', returnByValue: true })
+        const result = await inspector.send('Runtime.evaluate', { contextId, expression: 'globalThis.__limidE2E_KernelReady === true && globalThis.__limidE2E_KernelPolicy?.path === location.pathname && globalThis.__limidE2E_KernelRoot === document.documentElement', returnByValue: true })
         return result.result.value === true
-    }, { message: 'The exact frame Kernel did not apply a policy for its current address' }).toBe(true)
+    }, { message: 'The exact frame Kernel did not start for its current content' }).toBe(true)
 }
 
 export async function waitForFrameKernelReady(page: Page, frame: Frame, extensionId: string): Promise<void> {

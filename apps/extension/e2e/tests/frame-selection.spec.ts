@@ -412,26 +412,32 @@ test.describe('frame lifecycle and local geometry', () => {
         expect(server.requests).toHaveLength(2)
         expect(rawPrompt(server.requests[1]?.body)).toContain('Replacement selected text')
     })
-    test('a blank frame that its page rewrites after the Kernel was ready offers translation for the new content', async ({ configureProvider, framePage, extensionId }) => {
-        await configureProvider({ apiKey: 'sk-ok', language: 'en' })
+    test('a blank frame offers translation for its new content each time its page rewrites it, also under a pinned card', async ({ configureProvider, framePage, extensionId, server }) => {
+        await configureProvider({ apiKey: 'sk-ok', language: 'en', quickCard: { startPinned: true } })
         const page = await framePage.open()
         await page.evaluate(() => {
             const frame = document.createElement('iframe'); frame.name = 'frame-rewritten'; frame.width = '480'; frame.height = '200'
             document.body.prepend(frame)
         })
         const frame = framePage.frame(page, 'rewritten')
-        // One connection for both waits: Playwright does not learn the address that the frame has after the rewrite.
+        // One connection for all waits: Playwright does not learn the address that the frame has after the first rewrite.
         await withKernelWorld(page, frame, extensionId, async (inspector, contextId) => {
             await expectKernelReady(inspector, contextId)
             expect(await frame.evaluate(() => location.href)).toBe('about:blank')
-            await page.evaluate(`{
-                const content = document.querySelector('iframe[name=frame-rewritten]').contentDocument
-                content.open(); content.write('<p id="text">Rewritten words</p>'); content.close()
-            }`)
-            await expectKernelReady(inspector, contextId)
+            // The first rewrite changes the address of the frame, the later ones change nothing but the content.
+            for (const [index, word] of ['First', 'Second', 'Third'].entries()) {
+                await page.evaluate(`{
+                    const content = document.querySelector('iframe[name=frame-rewritten]').contentDocument
+                    content.open(); content.write('<p id="text">${word} words</p>'); content.close()
+                }`)
+                await expect(frameCard(frame)).toHaveCount(0)
+                await expectKernelReady(inspector, contextId)
+                await frame.locator('#text').dblclick({ position: { x: 12, y: 8 } })
+                await openFrameCard(frame); await completed(frame)
+                expect(server.requests).toHaveLength(index + 1); expect(rawPrompt(server.requests[index]?.body)).toContain(word)
+                await expect(frameCard(frame).locator('.ai-card__pin')).toHaveAttribute('aria-pressed', 'true')
+            }
         })
-        await frame.locator('#text').dblclick({ position: { x: 20, y: 8 } })
-        await expect(frameTrigger(frame)).toBeVisible()
     })
 
     test('Worker restart recomputes current iframe identity and never replays the completed task', async ({ configureProvider, framePage, extensionId, serviceWorker, server }) => {

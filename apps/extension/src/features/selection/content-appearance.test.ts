@@ -6,7 +6,7 @@ import type { SelectionSnapshot } from './selection-snapshot'
 import { failOpenSitePolicy } from '../../platform/chrome/runtime/runtime-request-client'
 
 const wiring = vi.hoisted(() => ({ main: undefined as ((ctx: ContentScriptContext) => Promise<void>) | undefined, deps: undefined as KernelControllerDeps | undefined,
-    active: vi.fn(), blur: vi.fn(), close: vi.fn() }))
+    active: vi.fn(), blur: vi.fn(), close: vi.fn(), restart: vi.fn() }))
 const positions = vi.hoisted(() => ({ pending: [] as ((point: { x: number; y: number }) => void)[], rects: [] as unknown[] }))
 let host: HTMLElement
 let invalidated: (() => void) | undefined
@@ -14,12 +14,13 @@ let context: { isInvalid: boolean }
 let mounts: number
 let documentRegistrations: Parameters<Document['addEventListener']>[]
 let windowRegistrations: Parameters<Window['addEventListener']>[]
+let intervals: Parameters<typeof window.setInterval>[]
 
 vi.mock('wxt/utils/define-content-script', () => ({ defineContentScript: (definition: { main: (ctx: ContentScriptContext) => Promise<void> }) => { wiring.main = definition.main; return definition } }))
 vi.mock('./kernel-controller', () => ({ createKernelController: (deps: KernelControllerDeps) => {
     wiring.deps = deps
     return { openQuickUi: async () => undefined, refreshPolicy: async () => undefined, checkPath: () => false, isEnabled: () => true, inputControls: () => true,
-        setPageActive: wiring.active, blur: wiring.blur, closeCards: wiring.close, dispose: () => deps.trigger.hide() }
+        setPageActive: wiring.active, blur: wiring.blur, closeCards: wiring.close, restart: wiring.restart, dispose: () => deps.trigger.hide() }
 } }))
 vi.mock('./position-near-rect', async (original) => ({
     ...await original<typeof PositionModule>(),
@@ -44,9 +45,10 @@ async function answer(index: number, x: number, y: number) { positions.pending[i
 
 beforeEach(async () => {
     positions.pending = []; positions.rects = []; mounts = 0
-    wiring.active.mockClear(); wiring.blur.mockClear(); wiring.close.mockClear()
+    wiring.active.mockClear(); wiring.blur.mockClear(); wiring.close.mockClear(); wiring.restart.mockClear()
     documentRegistrations = vi.spyOn(document, 'addEventListener').mock.calls
     windowRegistrations = vi.spyOn(window, 'addEventListener').mock.calls
+    intervals = vi.spyOn(window, 'setInterval').mock.calls
     context = { isInvalid: false }
     vi.stubGlobal('chrome', { runtime: { id: 'ext', sendMessage: async () => undefined, onMessage: { addListener: vi.fn(), removeListener: vi.fn() } } })
     const ctx = { ...context, onInvalidated: (listener: () => void) => { invalidated = listener; return () => undefined } }
@@ -130,6 +132,20 @@ describe('actual content entry owns visible trigger positioning', () => {
         expect(wiring.close).toHaveBeenCalledTimes(1)
         window.dispatchEvent(new Event('blur'))
         expect(wiring.blur).toHaveBeenCalledTimes(2)
+    })
+    it('listens again and starts over once when the page replaced its whole content without a new address', () => {
+        const check = intervals[0]![0] as () => void, original = document.documentElement
+        check(); expect(wiring.restart).not.toHaveBeenCalled()
+        for (const [type, listener, options] of [...documentRegistrations]) document.removeEventListener(type, listener, options)
+        for (const [type, listener, options] of [...windowRegistrations]) window.removeEventListener(type, listener, options)
+        const replacement = document.createElement('html'); replacement.append(document.createElement('body'))
+        original.replaceWith(replacement)
+        try {
+            window.dispatchEvent(new Event('blur')); expect(wiring.blur).not.toHaveBeenCalled()
+            check(); check()
+            expect(wiring.restart).toHaveBeenCalledTimes(1)
+            window.dispatchEvent(new Event('blur')); expect(wiring.blur).toHaveBeenCalledTimes(1)
+        } finally { replacement.replaceWith(original) }
     })
     it('cannot reconnect a disposed entry from a late policy callback', () => {
         context.isInvalid = true

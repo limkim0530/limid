@@ -28,6 +28,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 - In the card, "Look up" sent nothing in a text that was opened from a result.
 - "Look up with page context" disappeared from the card for the rest of its life after the first lookup, or after choosing another action or language, even when you went back. It is now offered for the selected text until you select something else on the page.
 - After selecting text with the keyboard, the button next to the selection sometimes disappeared at once.
+- In a frame that its page writes anew, such as the preview of an online code editor, selecting text showed no button from the second time on.
 - A text field that was clicked got the ring for keyboard navigation as soon as a space, Enter or an arrow key was typed.
 - The shadow of a drop-down list disappeared when the wheel scrolled it, and came back when the mouse moved. A tab or search field that was clicked lost its shadow as well.
 

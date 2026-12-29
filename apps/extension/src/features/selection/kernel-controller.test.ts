@@ -564,6 +564,26 @@ describe('navigation, exclusion and invalidation', () => {
         expect(detector).toBeUndefined()
     })
 
+    it('starts over with the same policy when the page replaced its content, and closes a pinned card that went with it', async () => {
+        const answers = vi.fn(() => Promise.resolve(structuredClone(policy)))
+        await create({ card: { ...failOpenSitePolicy().card, startPinned: true } }, answers)
+        select(snapshot('Old content.')); await controller.openQuickUi(); await settle(0)
+        expect(openCards()).toHaveLength(1)
+        const before = detector
+        controller.restart()
+        expect(openCards()).toHaveLength(0); expect(detectorStops).toBe(1); expect(detector).toBeDefined(); expect(detector).not.toBe(before)
+        expect(answers).toHaveBeenCalledOnce()
+        select(snapshot('New content.')); expect(shown.at(-1)).toBe('New content.')
+        await controller.openQuickUi(); await settle(0)
+        expect(cards).toHaveLength(2); expect(cards[0]!.updates).toHaveLength(0); expect(openCards()[0]!.options.selection.text).toBe('New content.')
+    })
+
+    it('does not start listening on a page that is off when its content is replaced', async () => {
+        await create({ enabled: false })
+        controller.restart()
+        expect(detector).toBeUndefined()
+    })
+
     it('closes an unpinned card and drops a pending automatic open on an SPA path change', async () => {
         await create({ autoOpen: true })
         await controller.openQuickUi(snapshot('Open card.'))
