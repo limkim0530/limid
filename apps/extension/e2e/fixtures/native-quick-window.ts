@@ -1,5 +1,6 @@
-import { chromium, type Browser, type BrowserContext, type ConnectOverCDPTransport, type Page } from '@playwright/test'
+import { chromium, expect, type Browser, type BrowserContext, type ConnectOverCDPTransport, type Page } from '@playwright/test'
 import { spawn, execFile, execFileSync, type ChildProcess } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import type { PreparationWindow } from './native-preparation-diagnostics-types'
@@ -74,6 +75,17 @@ export async function closeNativeQuickContext(context: BrowserContext): Promise<
             for (let step = 0; step < 10 && owner.child.exitCode === null; step++) await pause(100)
         }
     }
+}
+
+/**
+ * Gives the page a unique title, by which the native helpers find its window. Windows shows a new title about 0.2 s
+ * after the page set it, so this returns only when the window has it.
+ */
+export async function nameNativeWindow(context: BrowserContext, page: Page, name: string): Promise<void> {
+    await page.evaluate(title => { document.title = title }, 'Limid-native-' + name + '-' + randomUUID())
+    if (process.platform !== 'win32') return
+    await expect.poll(() => inspectPreparationWindow(context, page, 1000).then(() => 'found', (error: unknown) => String((error as Error).cause ?? error)),
+        { message: 'The window did not get the title of its page' }).toBe('found')
 }
 
 /** HWND and process Profile are checked again by the native script before either action. */

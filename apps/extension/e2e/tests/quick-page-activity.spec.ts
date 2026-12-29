@@ -2,7 +2,7 @@ import { lookupPreferences } from '../fixtures/automatic-contextual-lookup'
 import { randomUUID } from 'node:crypto'
 import type { Page, TestInfo, Worker } from '@playwright/test'
 import { chooseQuickAction, card, expect, resizeViewport, selectElementText, test, trigger } from '../fixtures/extension'
-import { nativeQuickWindowAction } from '../fixtures/native-quick-window'
+import { nameNativeWindow, nativeQuickWindowAction } from '../fixtures/native-quick-window'
 import { recordContentSpeech } from '../fixtures/inline-speech'
 import { ordinaryControlSettings, openPageContextGroup, pageContextSend, pageContextText, pageContextView, selectPageContextWord } from '../fixtures/page-context-lookup'
 import { nativeFrameTarget } from '../fixtures/frame-context'
@@ -84,7 +84,7 @@ test.describe('actual Tab and Windows page activity', () => {
     test('native Tab and window loss cancel sizing while the same document retains its dimensions', async ({ configureProvider, openFixturePage, context, server }, info) => {
         await configureProvider({ apiKey: 'sk-ok', language: 'en' })
         const page = await openFixturePage('editing'); await resizeViewport(page, { width: 640, height: 480 })
-        await page.evaluate(title => { document.title = title }, 'Limid-native-sizing-' + randomUUID()); await active(page); await observe(page); await openControl(page); await mark(page)
+        await nameNativeWindow(context, page, 'sizing'); await active(page); await observe(page); await openControl(page); await mark(page)
         const host = page.locator('limid-quick-ui'), entry = card(page).getByRole('button', { name: 'Resize card', exact: true })
         await expect(entry).toBeEnabled(); await entry.press('Shift+ArrowRight'); await entry.press('Shift+ArrowDown')
         const dimensions = () => host.evaluate(node => { const box = node.getBoundingClientRect(); return { width: box.width, height: box.height } })
@@ -122,7 +122,7 @@ test.describe('actual Tab and Windows page activity', () => {
     })
     test('controlled diagnostics observe trusted Tab loss and return while reading UI, requests and native owner without writes', async ({ configureProvider, openFixturePage, context, server, serviceWorker }, info) => {
         await configureProvider({ apiKey: 'sk-markdown', language: 'en', theme: 'light' })
-        const page = await openFixturePage('editing'); await resizeViewport(page, { width: 480, height: 360 }); await page.evaluate(title => { document.title = title }, 'Limid-native-diagnostics-' + randomUUID()); await active(page); await observe(page)
+        const page = await openFixturePage('editing'); await resizeViewport(page, { width: 480, height: 360 }); await nameNativeWindow(context, page, 'diagnostics'); await active(page); await observe(page)
         await withPreparationDiagnostics({ enabled: true, page, selector: '#ta', testInfo: info, case: 'cached-unpinned', origin: 'controlled', nativePageActivity: true, inspectRegisteredWindow: true,
             expectedText: 'hello world', presentation: { language: 'en', theme: 'light' }, requests: () => server.requests, identity: frame => nativeFrameTarget(serviceWorker, page, frame) }, async marker => {
             await openControl(page, marker); marker?.mark('action-change-start'); await chooseQuickAction(card(page), 'polish'); marker?.mark('action-change-complete')
@@ -218,7 +218,7 @@ test.describe('actual Tab and Windows page activity', () => {
         if (process.platform === 'win32') test(`pin=${pinned} keeps the same Document through a second native Chrome window and physical minimize`, async ({ configureProvider, openFixturePage, context, server, serviceWorker }, info) => {
             const layout = pinned ? 'compact' : 'standard'
             await configureProvider({ apiKey: 'sk-ok', quickCard: { layout, startPinned: pinned, placement: 'selection' } })
-            const page = await openFixturePage('card'); await page.evaluate(title => { document.title = title }, 'Limid-native-' + randomUUID()); await active(page); await observe(page)
+            const page = await openFixturePage('card'); await nameNativeWindow(context, page, 'original'); await active(page); await observe(page)
             const release = server.holdNextStream()
             let popupId: number | undefined
             try {
@@ -231,7 +231,7 @@ test.describe('actual Tab and Windows page activity', () => {
                 if (popupId === undefined) throw new Error('The native second window has no identity')
                 const second = await newPage
                 await second.waitForURL(popupUrl)
-                await second.waitForLoadState('load'); await second.evaluate(title => { document.title = title }, 'Limid-native-popup-' + randomUUID()); await active(second)
+                await second.waitForLoadState('load'); await nameNativeWindow(context, second, 'popup'); await active(second)
                 const secondWindow = await nativeQuickWindowAction(context, second, 'Inspect')
                 expect(secondWindow.pid).toBe(originalWindow.pid); expect(secondWindow.hwnd).not.toBe(originalWindow.hwnd)
                 expect((await serviceWorker.evaluate(id => chrome.windows.get(id), popupId)).focused).toBe(true)
