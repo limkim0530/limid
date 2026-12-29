@@ -84,7 +84,8 @@ export function startSelectionDetector(options: SelectionDetectorOptions): () =>
     let lastText = ''
     let live = true
     let releaseSerial = 0
-    let latestRelease: { serial: number; timeStamp: number } | undefined
+    /** The latest pointer release or keyboard selection. */
+    let latest: { serial: number; timeStamp: number } | undefined
     const captureOwner = (intent: 'pointer' | 'release' | 'keyboard'): (() => boolean) => {
         const current = options.captureGestureOwner?.(intent) ?? (() => true)
         return () => live && current()
@@ -192,7 +193,7 @@ export function startSelectionDetector(options: SelectionDetectorOptions): () =>
         const signatureAtRelease = readSignature()
         const current = pressed?.current ?? captureOwner('release')
         const serial = ++releaseSerial
-        latestRelease = { serial, timeStamp: event.timeStamp }
+        latest = { serial, timeStamp: event.timeStamp }
         setTimeout(() => {
             if (!current() || serial !== releaseSerial) return
             const signature = readSignature()
@@ -230,7 +231,11 @@ export function startSelectionDetector(options: SelectionDetectorOptions): () =>
         if (keyboardTimer) {
             clearTimeout(keyboardTimer)
         }
-        keyboardTimer = setTimeout(() => { if (current()) emit({ source: 'keyboard', changed: true, doubleClick: false }) }, debounceMs)
+        keyboardTimer = setTimeout(() => {
+            if (!current()) return
+            latest = { serial: releaseSerial, timeStamp: performance.now() }
+            emit({ source: 'keyboard', changed: true, doubleClick: false })
+        }, debounceMs)
     }
 
     // Never calls `captureSelection` here: it fires on every step of a drag and would read layout each time.
@@ -245,9 +250,9 @@ export function startSelectionDetector(options: SelectionDetectorOptions): () =>
     }
 
     const onViewportChange = (event: Event): void => {
-        // A compositor scroll can arrive after a later press/release. Its old coordinates
-        // were already in effect for that gesture, so it cannot clear the new intent.
-        if (latestRelease?.serial === releaseSerial && event.timeStamp < latestRelease.timeStamp) return
+        // A scroll event can arrive after a later release, or after the keyboard selection that caused it was
+        // reported. Its old coordinates were already in effect then, so it cannot clear the new intent.
+        if (latest?.serial === releaseSerial && event.timeStamp < latest.timeStamp) return
         releaseSerial += 1
         if (lastText) {
             lastText = ''

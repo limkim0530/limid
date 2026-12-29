@@ -390,6 +390,40 @@ describe('release ownership', () => {
         })
     }
 
+    describe.each(['scroll', 'resize'])('a %s around a keyboard selection', (type) => {
+        const key = (name: 'keydown' | 'keyup', init: KeyboardEventInit): void => { document.body.dispatchEvent(new KeyboardEvent(name, { bubbles: true, ...init })) }
+        const viewportChange = (timeStamp: number): void => {
+            const event = new Event(type)
+            Object.defineProperty(event, 'timeStamp', { value: timeStamp })
+            window.dispatchEvent(event)
+        }
+        beforeEach(() => {
+            vi.advanceTimersByTime(1000)
+            // The selection scrolls the field while its keys are still down, and releasing them takes several events.
+            key('keydown', { key: 'End', shiftKey: true, ctrlKey: true }); key('keyup', { key: 'End', shiftKey: true, ctrlKey: true })
+            key('keyup', { key: 'Shift', ctrlKey: true }); key('keyup', { key: 'Control' })
+            vi.advanceTimersByTime(150)
+            expect(snapshots).toHaveLength(1)
+        })
+
+        it('keeps the selection when the event is older and only arrives late', () => {
+            viewportChange(performance.now() - 151)
+            viewportChange(performance.now() - 1)
+            expect(clears).toBe(0)
+        })
+
+        it('clears the selection when the page moves afterwards', () => {
+            viewportChange(performance.now() + 1)
+            expect(clears).toBe(1)
+        })
+
+        it('does not exempt an older event once another key is pressed', () => {
+            key('keydown', { key: 'PageDown' })
+            viewportChange(performance.now() - 151)
+            expect(clears).toBe(1)
+        })
+    })
+
     it('does not let a previous release exempt a later press from viewport cancellation', () => {
         pointerUp(document.body, { x: 42, y: 30, timeStamp: 200 }); vi.advanceTimersByTime(0)
         press()
