@@ -1,7 +1,9 @@
 import { choosePageSelect } from '../fixtures/page-controls'
 import type { Settings } from '@limid/contracts'
-import { chooseQuickAction, card, expect, keepPanelInTab, test, retryTranslation, openTaskOptions, openResultOptions } from '../fixtures/extension'
+import { chooseQuickAction, card, expect, keepPanelInTab, resizeViewport, test, retryTranslation, openTaskOptions, openResultOptions } from '../fixtures/extension'
+import { expectBarButtons } from '../fixtures/selection-bar'
 import { chooseQuickControlSource, chooseQuickSource } from '../fixtures/navigation'
+import { clickQuickBranch, quickLookupButton, quickOriginal, QUICK_CONTEXT_SOURCE, selectQuickOriginal } from '../fixtures/quick-contextual-lookup'
 import { configureWordHover, hoverWord, openWordPanel, quickWordResult, translateWordParent, wordData, wordPoint, wordPopup } from '../fixtures/word-hover'
 import { wordRequest } from '../fixtures/word-hover-server'
 import { expectOriginalSpeaker } from '../fixtures/quick-original'
@@ -59,6 +61,69 @@ test.describe('explicit full dictionary intent', () => {
         await panel.close(); const reopened = await openWordPanel(context, extensionId); await expect(reopened.getByRole('textbox', { name: 'Original' })).toHaveValue('careful'); await expect(reopened.locator('.translation-result .dictionary-term')).toHaveText('careful')
         expect(server.requests).toHaveLength(2); expect((await wordData(options)).history.find(item => item.id === row.id)).toEqual(row)
         await retryTranslation(reopened); await expect.poll(() => server.requests.length).toBe(3); await expect(reopened.locator('main')).toHaveAttribute('data-status', 'completed'); expect(wordRequest(server.requests.at(-1)!)).toEqual({ mode: 'details', term: 'careful' })
+    })
+    test('Quick translates a word selected in the original on its own, sends only the word and returns with Back', async ({ configureProvider, context, extensionId, openFixturePage, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en', quickCard: { startPinned: true } })
+        const page = await openFixturePage('quick-contextual'), root = card(page), result = quickWordResult(page), details = root.getByRole('button', { name: 'Translate selected text', exact: true })
+        await chooseQuickSource(page, '#source'); await expect(root).toHaveAttribute('data-status', 'completed'); await expect(details).toBeHidden()
+        await selectQuickOriginal(page, 4, 8); await expect(details).toBeVisible(); await clickQuickBranch(page, details)
+        await expect(result.locator('.dictionary-term')).toHaveText('bank'); await expect(result).toContainText('A useful expression.'); await expect(root).toHaveAttribute('data-status', 'completed')
+        expect(server.requests.map(wordRequest)).toEqual([{ mode: 'ordinary' }, { mode: 'details', term: 'bank' }])
+        expect(JSON.stringify(server.requests[1]!.body)).not.toContain('lends money')
+        await root.getByRole('button', { name: 'Back', exact: true }).click(); await expect(result).toContainText('Careful readers learn careful words.')
+        await root.getByRole('button', { name: 'Forward', exact: true }).click(); await expect(result).toContainText('A useful expression.')
+        expect(server.requests).toHaveLength(2)
+        const options = await configureWordHover(context, extensionId), rows = (await wordData(options)).history
+        expect(rows).toHaveLength(2); expect(rows.filter(row => row.wordLookup)).toMatchObject([{ text: 'bank', wordLookup: 'details' }])
+    })
+    test('Quick translates a phrase selected in the original on its own as ordinary text and returns with Back', async ({ configureProvider, openFixturePage, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en', quickCard: { startPinned: true } })
+        const page = await openFixturePage('quick-contextual'), root = card(page), phrase = QUICK_CONTEXT_SOURCE.slice(4, 14)
+        await chooseQuickSource(page, '#source'); await expect(root).toHaveAttribute('data-status', 'completed')
+        await selectQuickOriginal(page, 4, 14); await expect(quickLookupButton(page)).toBeVisible(); await clickQuickBranch(page, root.getByRole('button', { name: 'Translate selected text', exact: true }))
+        await expect(quickOriginal(page)).toHaveValue(phrase); await expect(root).toHaveAttribute('data-status', 'completed'); await expect(quickWordResult(page)).toContainText('Careful readers learn careful words.')
+        expect(server.requests.map(wordRequest)).toEqual([{ mode: 'ordinary' }, { mode: 'ordinary' }])
+        expect(JSON.stringify(server.requests[1]!.body)).toContain(phrase); expect(JSON.stringify(server.requests[1]!.body)).not.toContain('lends money')
+        await expect.poll(() => root.evaluate(element => (element.getRootNode() as ShadowRoot).activeElement?.className)).toBe('ai-card__handle')
+        await root.getByRole('button', { name: 'Back', exact: true }).click(); await expect(quickOriginal(page)).toHaveValue(QUICK_CONTEXT_SOURCE)
+        expect(server.requests).toHaveLength(2)
+    })
+    test('Quick looks up a word of a text that was opened from a result', async ({ configureProvider, openFixturePage, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en', quickCard: { startPinned: true } })
+        const page = await openFixturePage('quick-contextual'), root = card(page), result = quickWordResult(page)
+        await chooseQuickSource(page, '#source'); await expect(root).toHaveAttribute('data-status', 'completed')
+        const line = result.getByText('Careful readers learn careful words.').first(); await line.click({ clickCount: 3 })
+        await clickQuickBranch(page, root.getByRole('button', { name: 'Translate selection', exact: true }))
+        await expect(quickOriginal(page)).toHaveValue(/^Careful readers learn careful words\. /); await expect(root).toHaveAttribute('data-status', 'completed')
+        await selectQuickOriginal(page, 16, 21); await clickQuickBranch(page, quickLookupButton(page))
+        await expect(root).toHaveAttribute('data-status', 'completed'); await expect(result).toContainText('A short meaning in this sentence.')
+        expect(server.requests.map(wordRequest)).toEqual([{ mode: 'ordinary' }, { mode: 'ordinary' }, { mode: 'context', term: 'learn' }])
+    })
+    for (const language of ['en', 'zh-CN'] as const) test(`a narrow card and side panel keep all three actions of a selection in ${language}`, async ({ configureProvider, context, extensionId, openFixturePage }) => {
+        await configureProvider({ apiKey: 'sk-hover', language, quickCard: { startPinned: true } })
+        const page = await openFixturePage('quick-contextual'); await resizeViewport(page, { width: 240, height: 800 })
+        await chooseQuickSource(page, '#source'); await expect(card(page)).toHaveAttribute('data-status', 'completed')
+        await selectQuickOriginal(page, 4, 8); await expect(quickLookupButton(page)).toBeVisible(); await expectBarButtons(card(page).locator('.ai-card__lookup-actions'), 3)
+        const panel = await openWordPanel(context, extensionId); await panel.setViewportSize({ width: 240, height: 800 })
+        const input = panel.locator('#workbench-input'); await input.fill(QUICK_CONTEXT_SOURCE); await input.press('Control+Home')
+        await panel.keyboard.press('Control+Shift+ArrowRight')
+        await expect(panel.locator('.lookup-submit')).toBeVisible(); await expectBarButtons(panel.locator('.contextual-lookup .selection-bar'), 3)
+    })
+    test('Panel translates a word selected in the original on its own from the keyboard and returns with Back', async ({ configureProvider, context, extensionId, server }) => {
+        await configureProvider({ apiKey: 'sk-hover', language: 'en' })
+        const page = await openWordPanel(context, extensionId), input = page.getByRole('textbox', { name: 'Original' }), result = page.locator('.translation-result'), details = page.getByRole('button', { name: 'Translate selected text', exact: true })
+        await input.fill(QUICK_CONTEXT_SOURCE); await input.press('Control+Home')
+        for (let index = 0; index < 4; index++) await page.keyboard.press('ArrowRight')
+        for (let index = 0; index < 4; index++) await page.keyboard.press('Shift+ArrowRight')
+        await page.keyboard.press('Tab'); await expect(details).toBeFocused(); await page.keyboard.press('Enter')
+        await expect(input).toHaveValue('bank'); await expect(result).toContainText('A useful expression.'); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed')
+        await expect(page.getByRole('heading', { name: 'Translation result', exact: true })).toBeFocused(); await expect(details).toBeHidden()
+        expect(server.requests.map(wordRequest)).toEqual([{ mode: 'details', term: 'bank' }])
+        await page.getByRole('button', { name: 'Back', exact: true }).click(); await expect(input).toHaveValue(QUICK_CONTEXT_SOURCE); expect(server.requests).toHaveLength(1)
+        // A phrase is ordinary text of its own.
+        await input.press('Control+Home'); await page.keyboard.press('Control+Shift+ArrowRight'); await page.keyboard.press('Control+Shift+ArrowRight')
+        await details.click(); await expect(input).toHaveValue(/^\S+ \S+$/); await expect(result).toContainText('Careful readers learn careful words.'); await expect(page.locator('main')).toHaveAttribute('data-status', 'completed')
+        expect(server.requests.map(wordRequest)).toEqual([{ mode: 'details', term: 'bank' }, { mode: 'ordinary' }]); expect(JSON.stringify(server.requests[1]!.body)).not.toContain('lends money')
     })
     test('Panel actual text and other Action edits clear details while explicit language/model choices retain it', async ({ configureProvider, context, extensionId, server }) => {
         await configureProvider({ apiKey: 'sk-hover', language: 'en' }); await configureWordHover(context, extensionId)

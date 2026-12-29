@@ -1,12 +1,13 @@
-/** The source and its live submit button own a temporary selection, never the executed task. */
-export function bindLookupCandidateBoundary(field: HTMLTextAreaElement, submit: HTMLButtonElement, slot: HTMLElement, current: () => boolean, onClear: () => void, cancel?: HTMLButtonElement) {
+/** The source and the live buttons beside it own a temporary selection, never the executed task. */
+export function bindLookupCandidateBoundary(field: HTMLTextAreaElement, submit: HTMLButtonElement, slot: HTMLElement, current: () => boolean, onClear: () => void, ...others: HTMLButtonElement[]) {
+    const buttons = [submit, ...others]
     const doc = field.ownerDocument, view = doc.defaultView
     let retired = false
     const available = (element: HTMLElement): boolean => element.isConnected && !element.matches(':disabled')
         && !element.closest('[hidden], [inert]') && (!element.checkVisibility || element.checkVisibility())
     const owns = (): boolean => !retired && current()
     const contains = (target: EventTarget | null): boolean => target instanceof Node
-        && (target === field && available(field) || available(submit) && submit.contains(target) || !!cancel && available(cancel) && cancel.contains(target))
+        && (target === field && available(field) || buttons.some(button => available(button) && button.contains(target)))
     const clear = (): void => {
         if (!owns()) return
         // Queued select/keyup events and a later focus must not revive the old native range.
@@ -18,8 +19,7 @@ export function bindLookupCandidateBoundary(field: HTMLTextAreaElement, submit: 
     const inactive = (): void => { height.release(); clear() }
     const hidden = (): void => { if (doc.visibilityState === 'hidden') inactive() }
     field.addEventListener('blur', blurred)
-    submit.addEventListener('blur', blurred)
-    cancel?.addEventListener('blur', blurred)
+    for (const button of buttons) button.addEventListener('blur', blurred)
     doc.addEventListener('visibilitychange', hidden)
     view?.addEventListener('blur', inactive)
     return {
@@ -33,8 +33,7 @@ export function bindLookupCandidateBoundary(field: HTMLTextAreaElement, submit: 
             retired = true
             height.retire()
             field.removeEventListener('blur', blurred)
-            submit.removeEventListener('blur', blurred)
-            cancel?.removeEventListener('blur', blurred)
+            for (const button of buttons) button.removeEventListener('blur', blurred)
             doc.removeEventListener('visibilitychange', hidden)
             view?.removeEventListener('blur', inactive)
         },

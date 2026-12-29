@@ -34,6 +34,17 @@ describe('Quick details data branch', () => {
         expect(copyQuickInput({ ...input, wordLookup: 'preview', settingsRevision: 99 })).not.toHaveProperty('wordLookup')
         expect(copyQuickResult({ status: 'completed', text: 'stored', outputRenderingFormat: 'text', input }).input).toEqual(input)
     })
+    it('opens a part of the text as ordinary text on the same source, and nothing for a range it does not have', () => {
+        const revoke = vi.fn(), session = createQuickNavigationSession({ selection, control: true, writeback: { available: () => true, subscribe: () => () => undefined, revoke, replace: vi.fn() } }, () => undefined), parent = session.getActivation()
+        for (const range of [{ start: 0, end: selection.text.length }, { start: 8, end: 16 }, { start: 3, end: 99 }]) expect(parent.choosePart(range)).toBe(false)
+        parent.register({ capture: () => ({ result: { status: 'idle', text: '', outputRenderingFormat: 'text' } }), retire: vi.fn(), suspendTransient: () => undefined, canNavigate: () => true, canLookup: () => false })
+        expect(parent.choosePart({ start: 0, end: 15 })).toBe(false); expect(session.canNavigate(-1)).toBe(false)
+        parent.register({ capture: () => ({ result: { status: 'completed', text: 'parent', outputRenderingFormat: 'text' } }), retire: vi.fn(), suspendTransient: () => undefined, canNavigate: () => true })
+        expect(parent.choosePart({ start: 0, end: 15 })).toBe(true); expect(parent.current()).toBe(false)
+        const { entry } = session.getActivation()
+        expect(entry).toMatchObject({ sourceId: parent.entry.sourceId, selection: { text: 'Original parent' }, control: false, actionChoice: 'translate', result: { status: 'idle' } })
+        expect(entry).not.toHaveProperty('derivedInput'); expect(entry).not.toHaveProperty('contextualLookup'); expect(revoke).not.toHaveBeenCalled()
+    })
     it.each([{ text: 'one-two' }, { wordLookup: undefined }, { actionId: 'polish' }, { providerId: undefined }, { settingsRevision: 0 }, { contextualLookup: { start: 0, end: 3 } }])('rejects malformed details without capturing or revoking: %j', patch => {
         const session = createQuickNavigationSession({ selection }, () => undefined), capture = vi.fn(), retire = vi.fn()
         session.getActivation().register({ capture, retire, suspendTransient: () => undefined, canNavigate: () => true })

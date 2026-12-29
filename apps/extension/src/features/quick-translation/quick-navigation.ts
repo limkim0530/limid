@@ -185,12 +185,14 @@ export function branchQuickPageContext(state: QuickNavigationState, current: Qui
         || typeof data.text !== 'string' || data.text.length > 4000 || Array.from(data.text).length > 2000
         || !data.contextualLookup || !validQuickLookup(data.text, data.contextualLookup)
         || data.text.slice(data.contextualLookup.start, data.contextualLookup.end) !== current.selection.text) return state
-    return branch(replaceCurrent(state, current), {
-        id: current.id, sourceId: current.sourceId, selection: { ...current.selection, text: data.text },
-        control: false, selectionTruncated: false, actionChoice: 'translate', contextualLookup: data.contextualLookup,
-        ...(current.targetChoice === undefined ? {} : { targetChoice: current.targetChoice }),
-        result: { status: 'idle', text: '', outputRenderingFormat: 'inherit' },
-    })
+    return branchQuickText(state, current, data.text, { contextualLookup: data.contextualLookup })
+}
+
+/** A part of the text on its own, as ordinary text. In a derived task it keeps the languages and the model of that task. */
+export function branchQuickPart(state: QuickNavigationState, current: QuickNavigationEntry, range: ContextualLookupRange): QuickNavigationState {
+    const text = current.selection.text.slice(range.start, range.end)
+    return branchQuickText(state, current, text, current.derivedInput
+        ? { derivedInput: { ...current.derivedInput, text, wordLookup: undefined, contextualLookup: undefined } } : {})
 }
 
 export function validQuickWordDetails(input: Input): boolean {
@@ -200,21 +202,21 @@ export function validQuickWordDetails(input: Input): boolean {
 
 export function branchQuickWordDetails(state: QuickNavigationState, current: QuickNavigationEntry, input: Input): QuickNavigationState {
     if (!validQuickWordDetails(input)) return state
-    return branchQuickDerived(state, current, input)
+    return branchQuickText(state, current, input.text, { derivedInput: input })
 }
 
 export function branchQuickResultSelection(state: QuickNavigationState, current: QuickNavigationEntry, input: Input): QuickNavigationState {
     if (current.result.status !== 'completed' || !validResultSelectionInput(input)) return state
-    return branchQuickDerived(state, current, input)
+    // Words picked from a result choose their own direction; every other new text follows the current choice.
+    return branchQuickText(state, current, input.text, { derivedInput: input }, false)
 }
 
-function branchQuickDerived(state: QuickNavigationState, current: QuickNavigationEntry, input: Input): QuickNavigationState {
+function branchQuickText(state: QuickNavigationState, current: QuickNavigationEntry, text: string,
+    task: Pick<QuickNavigationEntry, 'contextualLookup' | 'derivedInput'>, keepTarget = true): QuickNavigationState {
     return branch(replaceCurrent(state, current), {
-        id: current.id, sourceId: current.sourceId,
-        selection: { ...current.selection, text: input.text }, control: false, selectionTruncated: false,
-        actionChoice: 'translate', derivedInput: copyQuickInput(input),
-        // Word details follow the current choice; words picked from a result choose their own direction.
-        ...(input.wordLookup && current.targetChoice !== undefined ? { targetChoice: current.targetChoice } : {}),
+        id: current.id, sourceId: current.sourceId, selection: { ...current.selection, text },
+        control: false, selectionTruncated: false, actionChoice: 'translate', ...task,
+        ...(keepTarget && current.targetChoice !== undefined ? { targetChoice: current.targetChoice } : {}),
         result: { status: 'idle', text: '', outputRenderingFormat: 'inherit' },
     })
 }

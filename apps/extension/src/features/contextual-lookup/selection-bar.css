@@ -53,6 +53,13 @@
     .selection-bar button { grid-column: 2; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
     .selection-bar .selection-cancel { grid-column: 3; }
 }
+/* The original has a second action. The selection is marked in the text as well, so its preview gives way first. */
+.selection-bar:has(> .lookup-translate) { grid-template-columns: minmax(0, max-content) auto auto auto; }
+@container (max-width: 15em) {
+    .selection-bar:has(> .lookup-translate) .selection-preview { display: none; }
+    .selection-bar:has(> .lookup-translate) button { grid-column: auto; white-space: normal; overflow-wrap: anywhere; }
+    .selection-bar:has(> .lookup-translate) button:not(.selection-cancel) { min-width: 0; }
+}
 @media (forced-colors: active) {
     .selection-bar button:enabled { color: ButtonText; }
     .selection-bar button:hover:enabled { outline: 1px solid Highlight; }

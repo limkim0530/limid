@@ -243,6 +243,33 @@ describe('actual App explicit context selection', () => {
         await notify(); await select(); await lookup()
         expect(requests).toHaveLength(1); expect(readings).toHaveLength(0)
     })
+    it('opens a selected word on its own, without the sentence, and Back returns to the parent without a request', async () => {
+        await render(); await select(); const open = button('Translate selected text')
+        expect(open.textContent).toBe('Translate'); expect(open.title).toBe(''); expect(lookupButton().title).toBe('Look up in the context of the sentence')
+        await act(async () => { open.click(); open.click() })
+        expect(requests).toHaveLength(1)
+        expect(requests[0]).toEqual({ text: 'bank', sourceLanguage: 'en', targetLanguage: 'zh-Hans', providerId: 'p1', modelId: 'gpt-4o-mini', actionId: 'translate', wordLookup: 'details' })
+        expect(source().value).toBe('bank'); expect(document.activeElement?.tagName).toBe('H2')
+        await complete('Word: bank'); await click('Back')
+        expect(source().value).toBe(text); expect(element.querySelector('.translation-result')?.textContent).toBe('Ordinary parent')
+        await click('Forward'); expect(source().value).toBe('bank'); expect(requests).toHaveLength(1)
+    })
+    it('names the language of the sentence for the word, but not after the text was edited', async () => {
+        data.draft = { ...structuredClone(initial), sourceLanguage: 'auto', language: { sourceLanguage: 'fr', targetLanguage: 'zh-Hans', sourceKind: 'detected' } }
+        await render(); await select(); await click('Translate selected text')
+        expect(requests[0]).toMatchObject({ text: 'bank', sourceLanguage: 'auto', lookupSourceLanguage: 'fr', wordLookup: 'details' })
+        await complete('Word: bank'); await click('Back')
+        await fill('The other bank is closed.'); await select(10, 14); await click('Translate selected text')
+        expect(requests[1]).toMatchObject({ text: 'bank', wordLookup: 'details' }); expect(requests[1]).not.toHaveProperty('lookupSourceLanguage')
+    })
+    it('translates a selected phrase on its own as ordinary text and Back returns to the parent without a request', async () => {
+        await render(); await select(4, 14); const open = button('Translate selected text'); expect(open.disabled).toBe(false)
+        await act(async () => { open.click(); open.click() })
+        expect(requests).toEqual([{ text: text.slice(4, 14), sourceLanguage: 'en', targetLanguage: 'zh-Hans', providerId: 'p1', modelId: 'gpt-4o-mini', actionId: 'translate' }])
+        expect(source().value).toBe(text.slice(4, 14)); expect(document.activeElement?.tagName).toBe('H2')
+        await complete('Phrase'); await click('Back'); expect(source().value).toBe(text); expect(requests).toHaveLength(1)
+    })
+
     it('uses Translate from a Polish parent, retries the same range and distinguishes another occurrence', async () => {
         data.draft = { ...initial, actionId: 'polish' }
         await render(); await select(); await lookup(); await complete('First meaning')

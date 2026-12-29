@@ -17,7 +17,7 @@ describe('optional contextual DOM and native event boundaries', () => {
         const options: Extract<ContextualLookupUiOptions, { mode: 'quick' }> = { mode: 'quick', root, owner: {}, locale: 'en',
             current: () => true, canQuery: () => true, onElements: vi.fn(),
             view: { text: 'The bank is open.', currentTerm: undefined, blocked: false, canQuery: true, speechAvailable: false, speaking: false,
-                pageContext: null, normalizeRange: (start, end) => ({ start, end }), onComposition: vi.fn(), onQuery: () => true, onListen: vi.fn() } }
+                pageContext: null, normalizeRange: (start, end) => ({ start, end }), onComposition: vi.fn(), onQuery: () => true, onTranslate: vi.fn(), onListen: vi.fn() } }
         mounted = mountContextualLookupUi(options)
         const source = root.querySelector<HTMLTextAreaElement>('textarea')!, row = root.querySelector('.ai-card__lookup-actions')!
         const buttons = row.querySelectorAll<HTMLButtonElement>('button')
@@ -39,6 +39,23 @@ describe('optional contextual DOM and native event boundaries', () => {
         expect(prepare).not.toHaveBeenCalled()
         mounted.retire()
         expect(root.children).toHaveLength(0)
+    })
+    it('offers the translation beside the lookup for every selection, a word as well as a phrase', () => {
+        const onTranslate = vi.fn(), onQuery = vi.fn(() => true)
+        const options: Extract<ContextualLookupUiOptions, { mode: 'quick' }> = { mode: 'quick', root, owner: {}, locale: 'en', current: () => true, canQuery: () => true, onElements: vi.fn(),
+            view: { text: 'The bank is open.', currentTerm: undefined, blocked: false, canQuery: true, speechAvailable: false, speaking: false,
+                normalizeRange: (start, end) => start === end ? undefined : { start, end }, onComposition: vi.fn(), onQuery, onTranslate, onListen: vi.fn() } }
+        mounted = mountContextualLookupUi(options)
+        const source = root.querySelector('textarea')!, [translate, query] = root.querySelectorAll<HTMLButtonElement>('.ai-card__lookup-actions button')
+        const select = (start: number, end: number): void => { source.focus(); source.setSelectionRange(start, end); source.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight' })) }
+        expect(translate!.closest('[hidden]')).not.toBeNull(); expect(translate!.disabled).toBe(true)
+        for (const end of [8, 11]) { select(4, end); expect(translate!.closest('[hidden]')).toBeNull(); expect(translate!.disabled).toBe(false); expect(query!.disabled).toBe(false) }
+        expect(translate!.textContent).toBe('Translate'); expect(query!.textContent).toBe('Look up'); expect(query!.title).toBe('Look up in the context of the sentence')
+        // Focus on the button belongs to the selection, as on the other two.
+        translate!.focus(); expect(source.selectionEnd - source.selectionStart).toBe(7); expect(translate!.closest('[hidden]')).toBeNull()
+        mounted.update({ ...options, locale: 'zh-CN' }); expect(translate!.textContent).toBe('翻译'); expect(translate!.title).toBe('')
+        expect(translate!.getAttribute('aria-label')).toBe('翻译选词'); expect(query!.title).toBe('结合句子语境查词'); expect(source.title).toBe('选词后可翻译或查词')
+        expect(onTranslate).not.toHaveBeenCalled(); translate!.click(); expect(onTranslate).toHaveBeenCalledExactlyOnceWith({ start: 4, end: 11 }); expect(onQuery).not.toHaveBeenCalled()
     })
     it('enabling existing text and synthetic selection/pointer/key events never capture or submit', () => {
         const s = panel(); field.value = 'The bank is open.'; field.focus(); field.setSelectionRange(4, 8)

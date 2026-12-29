@@ -273,6 +273,41 @@ describe('Quick explicit original-text lookup over controlled DOM and clients', 
         expect(inputs).toHaveLength(3); expect(writeback.revoke).not.toHaveBeenCalled()
     })
 
+    it('opens a selected word on its own, without the sentence, and Back returns to the parent without a request', async () => {
+        await parent(); await select()
+        const open = button('Translate selected text')
+        await act(async () => { open.click(); open.click() }); await resolveRead()
+        expect(inputs).toHaveLength(2)
+        expect(inputs[1]).toEqual({ text: 'bank', sourceLanguage: 'en', targetLanguage: 'ja', actionId: 'translate', providerId: 'p', modelId: 'm', wordLookup: 'details' })
+        await complete('Word: bank'); await act(async () => { session.navigate(-1) })
+        expect(element.querySelector('.ai-card__result')?.textContent).toBe('Parent **raw**.')
+        await act(async () => { session.navigate(1) }); expect(inputs).toHaveLength(2); expect(session.getState().entries).toHaveLength(2)
+    })
+    it('opens another word from a contextual result, names the language of the sentence and keeps the automatic pair', async () => {
+        const automatic = { ...settings, translation: { ...settings.translation, sourceLanguage: 'auto', targetLanguage: 'auto' } }
+        await render(); await resolveRead(0, automatic); await complete(); await select(); await click('Look up'); await resolveRead(1, automatic)
+        await act(async () => {
+            handlers.at(-1)!.onResolved?.({ language: { sourceLanguage: 'fr', targetLanguage: 'zh-Hans', sourceKind: 'detected' }, actionId: 'translate', providerId: 'p2', modelId: 'm2', effectivePreferences: { reasoning: { mode: 'provider-default' } }, warnings: [], dictionary: true, outputRenderingFormat: 'text' })
+            handlers.at(-1)!.onCompleted({ text: 'Meaning' })
+        })
+        await select('open'); await click('Translate selected text'); await resolveRead(2, automatic)
+        expect(inputs[2]).toEqual({ text: 'open', sourceLanguage: 'auto', targetLanguage: 'auto', autoTargets: { first: 'zh-Hans', second: 'en' }, lookupSourceLanguage: 'fr', actionId: 'translate', providerId: 'p2', modelId: 'm2', wordLookup: 'details' })
+    })
+    it('translates a selected phrase on its own as ordinary text in the language chosen on the card', async () => {
+        await parent(); await act(async () => { session.getActivation().chooseTarget('de', settings.translation.autoTargets) }); await resolveRead(); await complete('Parent in German.')
+        await select('bank is open'); const open = button('Translate selected text'); expect(open.disabled).toBe(false)
+        await act(async () => { open.click(); open.click() }); await resolveRead()
+        expect(inputs).toHaveLength(3)
+        expect(inputs[2]).toEqual({ text: 'bank is open', sourceLanguage: 'en', targetLanguage: 'de', actionId: 'translate', providerId: 'p', modelId: 'm' })
+        await complete('Phrase'); await act(async () => { session.navigate(-1) })
+        expect(element.querySelector('.ai-card__result')?.textContent).toBe('Parent in German.')
+        await act(async () => { session.navigate(1) }); expect(inputs).toHaveLength(3); expect(session.getState().entries).toHaveLength(3)
+    })
+    it('translates a selected word as ordinary text while the card knows no model yet', async () => {
+        await render(); await resolveRead(0, { ...settings, hasDefaultProvider: false }); await select()
+        await click('Translate selected text'); await resolveRead(1)
+        expect(inputs).toEqual([{ text: 'bank', sourceLanguage: 'en', targetLanguage: 'ja', actionId: 'translate', providerId: 'p', modelId: 'm' }])
+    })
     it('looks up a word in a task opened from a result, with the languages of that task', async () => {
         await parent()
         const derived = { text: 'Careful readers learn careful words', sourceLanguage: 'auto', targetLanguage: 'auto', actionId: 'translate', providerId: 'p', modelId: 'm' }
@@ -283,6 +318,14 @@ describe('Quick explicit original-text lookup over controlled DOM and clients', 
         expect(inputs[2]).toEqual({ ...automatic, contextualLookup: { start: 16, end: 21 } }); await complete()
         await act(async () => { session.getActivation().chooseTarget('de', settings.translation.autoTargets) }); await resolveRead()
         expect(inputs[3]).toMatchObject({ text: derived.text, targetLanguage: 'de', contextualLookup: { start: 16, end: 21 } })
+    })
+    it('translates a phrase in a task opened from a result with the languages of that task, also after a lookup in it', async () => {
+        await parent()
+        const derived = { text: 'Careful readers learn careful words', sourceLanguage: 'auto', targetLanguage: 'auto', actionId: 'translate', providerId: 'p', modelId: 'm' }
+        await act(async () => { session.getActivation().chooseResultSelection(derived, { text: 'Parent **raw**.', input: inputs[0]! }) })
+        await resolveRead(); await complete('Selected'); await select('learn'); await click('Look up'); await resolveRead(); await complete()
+        await select('Careful readers'); await click('Translate selected text'); await resolveRead()
+        expect(inputs[3]).toEqual({ ...derived, autoTargets: settings.translation.autoTargets, text: 'Careful readers' })
     })
 
     it('collects the actual completed input word and copies raw output even after choosing another candidate', async () => {

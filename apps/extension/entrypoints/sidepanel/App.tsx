@@ -216,6 +216,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
     const lookupGroup = useRef<HTMLDivElement | null>(null)
     const lookupCancel = useRef<HTMLButtonElement | null>(null)
     const lookupSubmit = useRef<HTMLButtonElement | null>(null)
+    const lookupTranslate = useRef<HTMLButtonElement | null>(null)
     const lookupCandidateSlot = useRef<HTMLDivElement | null>(null)
     const lookupBoundary = useRef<ReturnType<typeof bindLookupCandidateBoundary> | undefined>(undefined)
     const autoLookupSlot = useRef<HTMLDivElement | null>(null)
@@ -331,7 +332,8 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
         const field = input.current, submit = lookupSubmit.current, slot = lookupCandidateSlot.current
         if (!field || !submit || !slot || view !== 'workspace') return
         const boundary = bindLookupCandidateBoundary(field, submit, slot,
-            () => lookupOwnerRef.current === lookupUiOwner && input.current === field && viewRef.current === 'workspace', clearLookupCandidate, lookupCancel.current ?? undefined)
+            () => lookupOwnerRef.current === lookupUiOwner && input.current === field && viewRef.current === 'workspace', clearLookupCandidate,
+            ...[lookupTranslate.current, lookupCancel.current].filter(button => button !== null))
         lookupBoundary.current = boundary
         return () => { boundary.retire(); if (lookupBoundary.current === boundary) lookupBoundary.current = undefined }
     }, [lookupUiOwner, view, clearLookupCandidate])
@@ -725,7 +727,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
         lookupCandidateRef.current = candidate
         setLookupCandidate(candidate)
     }
-    const lookup = (trigger: 'manual' | 'automatic' = 'manual', captured?: PanelLookupCandidate): boolean => {
+    const lookup = (trigger: 'manual' | 'automatic' | 'translate' = 'manual', captured?: PanelLookupCandidate): boolean => {
         cancelLookup()
         const candidate = captured ?? lookupCandidateRef.current
         const element = input.current
@@ -733,6 +735,11 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
         const range = normalizeContextualLookupRange(element.value, element.selectionStart, element.selectionEnd)
         if (element.value !== candidate.sourceText || !range || !sameContextualLookup(range, candidate.range)) { clearLookupCandidate(); return false }
         if (trigger === 'automatic' && sameContextualLookup(getForm().contextualLookup, range)) return false
+        if (trigger === 'translate') {
+            if (!session.translatePart(range)) return false
+            resultHeading.current?.focus()
+            return true
+        }
         if (!session.lookup(range)) return false
         readSelectedOnStart(getForm())
         lookupGroup.current?.focus()
@@ -1062,7 +1069,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
                  <ContextualLookupControls count={<span className={count > MAX_TRANSLATION_TEXT_CODE_POINTS ? 'over-limit' : 'hint source-count'}>{t.t('run.count', { count: count.toLocaleString(locale), limit })}</span>} automatic={<>
                     {automaticUi.retrying || automaticUi.phase > 1 ? <button type="button" aria-busy={automaticUi.retrying} disabled={automaticUi.retrying} onClick={automaticUi.retry}>{t.t(automaticUi.retrying ? 'lookup.controls.loading' : 'lookup.controls.failed')}</button> : null}
                      <div ref={autoLookupSlot} />
-                 </>} groupRef={lookupGroup} submitRef={lookupSubmit} cancelRef={lookupCancel} onCancel={cancelOriginalSelection} candidateRef={lookupCandidateSlot} candidateTerm={currentCandidate ? currentCandidate.sourceText.slice(currentCandidate.range.start, currentCandidate.range.end) : undefined} currentTerm={form.contextualLookup ? form.text.slice(form.contextualLookup.start, form.contextualLookup.end) : undefined} disabled={!provider || !ready || run.busy || taking || isComposing} taking={taking} canBack={session.canBack} speechAvailable={reader.available} speakingSelected={speakingSelected} onLookup={() => { lookup() }} onExit={exitLookup} onBack={() => { if (navigateTask(-1)) document.querySelector<HTMLElement>('.workbench-navigation')?.focus() }} onListen={listenSelected} />
+                 </>} groupRef={lookupGroup} submitRef={lookupSubmit} cancelRef={lookupCancel} onCancel={cancelOriginalSelection} candidateRef={lookupCandidateSlot} candidateTerm={currentCandidate ? currentCandidate.sourceText.slice(currentCandidate.range.start, currentCandidate.range.end) : undefined} currentTerm={form.contextualLookup ? form.text.slice(form.contextualLookup.start, form.contextualLookup.end) : undefined} disabled={!provider || !ready || run.busy || taking || isComposing} taking={taking} canBack={session.canBack} speechAvailable={reader.available} speakingSelected={speakingSelected} onLookup={() => { lookup() }} translateRef={lookupTranslate} onTranslate={() => { lookup('translate') }} onExit={exitLookup} onBack={() => { if (navigateTask(-1)) document.querySelector<HTMLElement>('.workbench-navigation')?.focus() }} onListen={listenSelected} />
                 <div className="run-bar">
                     <TaskOptionsDisclosure open={taskOptionsOpen} onOpenChange={changeTaskOptionsOpen} summary={taskSummary} disabled={run.busy || taking || awaitingHandoffTruth}
                         overlay={workspaceOverlay} boundary={workspaceBody} fallbackFocus={navigationArea} footer={<div className="task-options-manage">

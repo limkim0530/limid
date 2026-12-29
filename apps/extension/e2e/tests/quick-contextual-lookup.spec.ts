@@ -64,7 +64,7 @@ test.describe('Quick explicit contextual lookup', () => {
             await expect(quickLookupButton(page)).toBeEnabled()
             const before = await data(storage)
             expect(server.requests).toHaveLength(1)
-            await page.keyboard.press('Tab'); await expect(quickLookupButton(page)).toBeFocused()
+            await page.keyboard.press('Tab'); await expect(card(page).locator('.lookup-translate')).toBeFocused(); await page.keyboard.press('Tab'); await expect(quickLookupButton(page)).toBeFocused()
             const previousBody = await card(page).locator('.ai-card__body').elementHandle()
             try {
                 await page.keyboard.press('Enter')
@@ -285,7 +285,7 @@ test.describe('Quick explicit contextual lookup', () => {
         await selectQuickOriginal(page, 4, 8); await page.keyboard.press('Control+Enter')
         expect(server.requests).toHaveLength(1)
         await page.keyboard.press('Control+['); expect(server.requests).toHaveLength(1)
-        await page.keyboard.press('Tab'); await expect(quickLookupButton(page)).toBeFocused()
+        await page.keyboard.press('Tab'); await expect(card(page).locator('.lookup-translate')).toBeFocused(); await page.keyboard.press('Tab'); await expect(quickLookupButton(page)).toBeFocused()
         await page.keyboard.press('Enter')
         await expect.poll(() => server.requests.length).toBe(2)
         await completed(page)

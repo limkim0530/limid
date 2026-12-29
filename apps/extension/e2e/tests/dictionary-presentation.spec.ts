@@ -261,7 +261,7 @@ test.describe('stable shared dictionary and original presentation', () => {
                     const field = quickOriginal(page)
                     await expect(field).toHaveAttribute('readonly', '')
                     await expect(field).toHaveAccessibleName(variant.locale === 'en' ? 'Original text (read only)' : '原文（只读）')
-                    await expect(field).toHaveAttribute('title', /选中|Select a word/)
+                    await expect(field).toHaveAttribute('title', variant.locale === 'en' ? 'Select a word to translate or look up' : '选词后可翻译或查词')
                     await expect(card(page).locator('[id$="-scope"]')).toHaveCount(0)
                 }
                 await control.getByRole('button', { name: /^(Forward|前进)$/ }).click(); await expect(result.locator('.dictionary-term')).toHaveText('bank')

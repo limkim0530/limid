@@ -4,6 +4,10 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- When you select something in the original text, "Translate" beside "Look up" translates it on its own. A single word opens with all its meanings and its origin, a phrase as ordinary text. Only the selection is sent, not the sentence around it.
+
 ### Changed
 
 - In the card, the buttons that read a word or an example aloud have the accent color, as in the side panel.

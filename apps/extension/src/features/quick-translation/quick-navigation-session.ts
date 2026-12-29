@@ -1,7 +1,7 @@
 import type { AutoTargets, ContextualLookupRange, TranslationStartMessageV1 } from '@limid/contracts'
 import type { SelectionWriteback } from '../selection/selection-writeback'
 import type { PageContextData, PageContextSource } from '../selection/page-context-api'
-import { acceptQuickInput, branchQuickAction, branchQuickLookup, branchQuickPageContext, branchQuickResultSelection, branchQuickTarget, branchQuickWordDetails, captureQuickEntry, copyQuickInput, createQuickNavigation, moveQuickNavigation, openQuickSource, sameQuickInput, updateQuickNavigation, validQuickWordDetails, type QuickNavigationEntry, type QuickNavigationState, type QuickTaskSnapshot } from './quick-navigation'
+import { acceptQuickInput, branchQuickAction, branchQuickLookup, branchQuickPageContext, branchQuickPart, branchQuickResultSelection, branchQuickTarget, branchQuickWordDetails, captureQuickEntry, copyQuickInput, createQuickNavigation, moveQuickNavigation, openQuickSource, sameQuickInput, updateQuickNavigation, validQuickWordDetails, type QuickNavigationEntry, type QuickNavigationState, type QuickTaskSnapshot } from './quick-navigation'
 import { isQuickContextTerm, sameQuickLookup, validQuickLookup } from './quick-contextual-lookup'
 import type { QuickUiContent } from './quick-ui-api'
 
@@ -25,6 +25,8 @@ export interface QuickTaskActivation {
     /** Translates this text again into another language; the previous result stays reachable with Back. */
     chooseTarget(language: string, pair: AutoTargets): boolean
     chooseLookup(range: ContextualLookupRange): 'opened' | 'current' | 'rejected'
+    /** Translates a part of the text on its own, as ordinary text. */
+    choosePart(range: ContextualLookupRange): boolean
     pageContext(): PageContextSource | null | undefined
     choosePageContext(data: PageContextData): boolean
     chooseWordDetails(input: TranslationStartMessageV1['payload']): boolean
@@ -120,6 +122,8 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
                 publish('lookup')
                 return 'opened'
             },
+            choosePart: range => canLookup() && validQuickLookup(currentEntry().selection.text, range)
+                && branchRequest(current, entry => branchQuickPart(state, entry, range)),
             pageContext() {
                 if (!current()) return
                 const entry = currentEntry()

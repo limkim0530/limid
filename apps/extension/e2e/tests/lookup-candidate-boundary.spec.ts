@@ -78,7 +78,7 @@ for (const surface of ['panel', 'quick'] as const) {
             element.addEventListener('blur', event => element.ownerDocument.documentElement.setAttribute('data-submit-blur', String(((event as FocusEvent).relatedTarget as HTMLElement | null)?.tagName === 'BUTTON')))
         })
         if (gesture === 'mouse') await mouseAutomaticWord(ui)
-        else { await selectAutomaticOriginal(ui); await ui.page.keyboard.press('Tab'); await expect(ui.manual).toBeFocused() }
+        else { await selectAutomaticOriginal(ui); await ui.page.keyboard.press('Tab'); await expect(ui.root.getByRole('button', { name: 'Translate selected text' })).toBeFocused(); await ui.page.keyboard.press('Tab'); await expect(ui.manual).toBeFocused() }
         await expect(ui.manual).toBeEnabled()
         if (gesture === 'mouse') await ui.manual.click()
         else await ui.page.keyboard.press('Enter')
@@ -113,7 +113,8 @@ for (const surface of ['panel', 'quick'] as const) {
         if (action === 'outside-button') await ui.root.getByRole('button', { name: 'Copy', exact: true }).click()
         else if (action === 'blank') await ui.page.mouse.click(2, 2)
         else if (action === 'direct-blur') await ui.field.evaluate(element => (element as HTMLElement).blur())
-        else if (action === 'submit-tab') { await ui.page.keyboard.press('Tab'); await expect(ui.manual).toBeFocused(); await ui.page.keyboard.press('Tab')
+        else if (action === 'submit-tab') { await ui.page.keyboard.press('Tab'); await expect(ui.root.getByRole('button', { name: 'Translate selected text' })).toBeFocused(); await expect(selected).toHaveText('bank')
+            await ui.page.keyboard.press('Tab'); await expect(ui.manual).toBeFocused(); await ui.page.keyboard.press('Tab')
             await expect(ui.root.getByRole('button', { name: 'Cancel selection' })).toBeFocused()
             await ui.page.keyboard.press('Tab')
         }
@@ -171,7 +172,8 @@ for (const surface of ['panel', 'quick'] as const) {
             const waiting = ui.root.locator(surface === 'panel' ? '.lookup-automatic-row [role="status"]' : '.ai-card__lookup-automatic [role="status"]')
             await expect(waiting).toBeVisible(); await clock.runFor(AUTO_LOOKUP_DELAY - 1)
             expect(server.requests).toHaveLength(before)
-            await ui.page.keyboard.press('Tab'); await expect(ui.manual).toBeFocused(); await expect(waiting).toBeHidden()
+            await ui.page.keyboard.press('Tab'); await expect(ui.root.getByRole('button', { name: 'Translate selected text' })).toBeFocused(); await expect(waiting).toBeHidden()
+            await ui.page.keyboard.press('Tab'); await expect(ui.manual).toBeFocused()
             if (action === 'leave') {
                 await ui.page.keyboard.press('Tab')
                 await expect(ui.root.getByRole('button', { name: 'Cancel selection' })).toBeFocused()

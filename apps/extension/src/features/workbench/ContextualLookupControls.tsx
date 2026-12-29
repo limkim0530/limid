@@ -5,9 +5,10 @@ import { useMessages } from '../../i18n/react'
 import { BackIcon, SpeakerIcon, StopIcon } from '../../ui/icons'
 
 /** Presentation only; App and the workbench session own selection and attempts. */
-export function ContextualLookupControls({ groupRef, submitRef, cancelRef, onCancel, candidateRef, automatic, count, candidateTerm, currentTerm, disabled, taking, canBack, speechAvailable, speakingSelected, onLookup, onExit, onBack, onListen }: {
+export function ContextualLookupControls({ groupRef, submitRef, translateRef, cancelRef, onCancel, candidateRef, automatic, count, candidateTerm, currentTerm, disabled, taking, canBack, speechAvailable, speakingSelected, onLookup, onTranslate, onExit, onBack, onListen }: {
     groupRef: Ref<HTMLDivElement>
     submitRef: Ref<HTMLButtonElement>
+    translateRef: Ref<HTMLButtonElement>
     cancelRef: Ref<HTMLButtonElement>
     onCancel: () => void
     candidateRef: RefObject<HTMLDivElement | null>
@@ -21,6 +22,8 @@ export function ContextualLookupControls({ groupRef, submitRef, cancelRef, onCan
     speechAvailable: boolean
     speakingSelected: boolean
     onLookup: () => void
+    /** Opens the selected text on its own, without the sentence. */
+    onTranslate: () => void
     onExit: () => void
     onBack: () => void
     onListen: () => void
@@ -35,7 +38,8 @@ export function ContextualLookupControls({ groupRef, submitRef, cancelRef, onCan
         }}>
             <div className="selection-bar" hidden={!candidateTerm}>
                 {candidateTerm ? <span className="selection-preview lookup-candidate">{Array.from(candidateTerm).slice(0, 80).join('')}</span> : null}
-                <button ref={submitRef} type="button" className="lookup-submit" disabled={disabled || !candidateTerm} onClick={onLookup}>{t.t('lookup.submit')}</button>
+                <button ref={translateRef} type="button" className="lookup-translate" disabled={disabled || !candidateTerm} aria-label={t.t('lookup.translateLabel')} onClick={onTranslate}>{t.t('lookup.translate')}</button>
+                <button ref={submitRef} type="button" className="lookup-submit" disabled={disabled || !candidateTerm} title={t.t('lookup.submitHint')} onClick={onLookup}>{t.t('lookup.submit')}</button>
                 <button ref={cancelRef} type="button" className="selection-cancel" title={t.t('lookup.cancel')} aria-label={t.t('lookup.cancel')} onClick={onCancel} />
             </div>
         </div>

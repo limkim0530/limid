@@ -25,6 +25,8 @@ export interface QuickLookupView {
     normalizeRange: (start: number, end: number) => ContextualLookupRange | undefined
     onComposition(active: boolean): void
     onQuery(range: ContextualLookupRange): boolean
+    /** Opens the selected text on its own, without the sentence. */
+    onTranslate(range: ContextualLookupRange): void
     onListen(): void
     onPagePreview?: ((open: boolean) => void) | undefined
 }

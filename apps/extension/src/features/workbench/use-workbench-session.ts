@@ -1,5 +1,6 @@
 import { countCodePoints, isValidContextualLookup, MAX_TRANSLATION_TEXT_CODE_POINTS, translationClientMessageV1Schema, type AutoTargets, type ContextualLookupRange } from '@limid/contracts'
 import { isVocabularyGenerationAction, parseVocabularyGenerationTerms } from '@limid/core/vocabulary-generation'
+import { isWordLookupTerm } from '@limid/core/word-lookup'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { WorkbenchClient } from '../../platform/chrome/runtime/workbench-client'
 import type { useTranslation } from '../translation/use-translation'
@@ -197,18 +198,28 @@ export function useWorkbenchSession(options: SessionOptions) {
         return true
     }, [client, getState, send, cancelScheduledSave, capture, cancel, invalidate, publish])
 
-    const lookup = useCallback((range: ContextualLookupRange): boolean => {
+    const openLookup = useCallback((next: WorkbenchForm): boolean => {
         const state = getState()
         if (!active.current || optionsRef.current.client !== client || optionsRef.current.run.start !== send
-            || paused.current || windowRef.current === undefined || state.status === 'connecting' || state.status === 'streaming'
-            || !isValidContextualLookup(formRef.current.text, range)) return false
-        const next = workbenchForm({ ...formRef.current, actionId: 'translate', contextualLookup: range })
+            || paused.current || windowRef.current === undefined || state.status === 'connecting' || state.status === 'streaming') return false
         if (!sameTask(formRef.current, next)) {
             // Explicit lookup preserves even an idle parent draft; retrying the same range stays here.
             change((previous, current) => openNavigation(previous, current, { form: next, result: { status: 'idle', text: '', outputRenderingFormat: 'inherit' } }), false)
         }
         return start()
     }, [client, send, getState, change, start])
+
+    const lookup = useCallback((range: ContextualLookupRange): boolean => isValidContextualLookup(formRef.current.text, range)
+        && openLookup(workbenchForm({ ...formRef.current, actionId: 'translate', contextualLookup: range })), [openLookup])
+
+    /** A part of the original on its own, in a task of its own, without the sentence. A single word opens its whole dictionary entry. */
+    const translatePart = useCallback((range: ContextualLookupRange): boolean => {
+        const form = formRef.current, text = form.text.slice(range.start, range.end), { input, language } = getState()
+        return isValidContextualLookup(form.text, range) && openLookup(workbenchForm({ ...form, text, actionId: 'translate', contextualLookup: undefined,
+            wordLookup: isWordLookupTerm(text) && form.providerId && form.modelId ? 'details' : undefined,
+            // A result kept beside an edited text says nothing about the language of the new text.
+            lookupSourceLanguage: input?.text === form.text ? language?.sourceLanguage : undefined }))
+    }, [getState, openLookup])
 
     /** One capture/retire/branch/send; an unrun parent draft stays with its own result. */
     const resultTask = useCallback((candidate: WorkbenchForm, expectedInput: ReturnType<typeof getState>['input'], expectedText?: string): boolean => {
@@ -273,7 +284,7 @@ export function useWorkbenchSession(options: SessionOptions) {
     }, [cancelScheduledSave, saveCurrent, cancel, invalidate])
 
     return {
-        form, taskVersion, initialize, edit, applyDefaults, canApplyDefaults, clear, navigate, open, reconcile, start, generate, lookup, exitLookup,
+        form, taskVersion, initialize, edit, applyDefaults, canApplyDefaults, clear, navigate, open, reconcile, start, generate, lookup, translatePart, exitLookup,
         wordDetails: (candidate: WorkbenchForm, input: ReturnType<typeof getState>['input']) => candidate.wordLookup === 'details' && resultTask(candidate, input),
         resultSelection: (candidate: WorkbenchForm, input: ReturnType<typeof getState>['input'], text: string) => validResultSelectionInput(candidate) && resultTask(candidate, input, text),
         getForm, getToken, isCurrent, pauseSaving, resumeSaving,

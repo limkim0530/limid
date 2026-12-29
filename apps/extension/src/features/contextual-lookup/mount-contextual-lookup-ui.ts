@@ -143,13 +143,16 @@ export function mountContextualLookupUi(initial: ContextualLookupUiOptions): Con
             if (!candidate || candidate.start !== actual?.start || candidate.end !== actual?.end) candidate = undefined
             return candidate
         }
-        const submit = (): void => {
+        const submit = (translate = false): void => {
             lastSelection = { start: sourceField.selectionStart, end: sourceField.selectionEnd }
             const range = readCandidate()
-            if (range) view().onQuery(range)
-            else refresh()
+            if (!range) refresh()
+            else if (translate) view().onTranslate(range)
+            else view().onQuery(range)
         }
         const termLabel = node('span', lookupActions, 'selection-preview')
+        const translate = button(lookupActions, () => submit(true))
+        translate.classList.add('lookup-translate')
         const query = button(lookupActions, submit)
         query.classList.add('lookup-submit')
         const clear = button(lookupActions, () => dismissSelection())
@@ -159,7 +162,7 @@ export function mountContextualLookupUi(initial: ContextualLookupUiOptions): Con
             lastSelection = { start: sourceField.selectionStart, end: sourceField.selectionEnd }
             cancelGestures()
             refresh()
-        }, clear)
+        }, translate, clear)
         dismissSelection = () => {
             if (!live() || lookupActions.hidden) return false
             boundary.clear()
@@ -202,9 +205,10 @@ export function mountContextualLookupUi(initial: ContextualLookupUiOptions): Con
             sourceField.setAttribute('aria-label', text('source'))
             sourceField.title = text('hint')
             const range = readCandidate(), term = range && current.text.slice(range.start, range.end)
-            lookupActions.hidden = query.disabled = !term
+            lookupActions.hidden = query.disabled = translate.disabled = !term
             termLabel.textContent = term ? Array.from(term).slice(0, 80).join('') : ''
-            query.textContent = text('action')
+            query.textContent = text('action'); query.title = text('actionHint')
+            translate.textContent = text('translate'); translate.setAttribute('aria-label', text('translateLabel'))
             if (term) revealSelectionBar(lookupActions)
             clear.setAttribute('aria-label', clear.title = text('cancel'))
         }

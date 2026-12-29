@@ -537,6 +537,14 @@ export function QuickTranslationRoot({ selection, translation, runtime, workbenc
         return { key: text, current: resultCurrent,
             submit: () => resultCurrent() && task.chooseResultSelection(resultSelectionInput(text, proof, {}), proof) }
     }
+    /** A single word opens its whole dictionary entry. Anything else, or a word while no model is known, is ordinary text. */
+    const translatePart = (range: ContextualLookupRange): void => {
+        if (lookupBlocked()) return
+        clearCandidate()
+        if (wordInput && task?.chooseWordDetails({ ...wordInput, text: selection.text.slice(range.start, range.end), actionId: 'translate', contextualLookup: undefined, wordLookup: 'details',
+            providerId: wordProvider, modelId: wordModel, lookupSourceLanguage: state.language?.sourceLanguage })) return
+        if (task?.choosePart(range)) frame.focusHandle()
+    }
     const speakingSource = reader.speaking && reader.state.target === 'source'
     const speakingResult = reader.speaking && reader.state.target === 'result'
     const speakingLookup = reader.speaking && reader.state.target === LOOKUP_SPEECH_TARGET
@@ -656,7 +664,7 @@ export function QuickTranslationRoot({ selection, translation, runtime, workbenc
                         onPagePreview: open => { if (lifecycle.current && (!task || task.current())) setPagePreview(open) },
                         speechAvailable: reader.available, speaking: speakingLookup,
                         normalizeRange, onComposition: active => { composingRef.current = active; setComposing(active); clearCandidate() },
-                        onQuery: range => queryLookup(range), onListen: listenLookup,
+                        onQuery: range => queryLookup(range), onTranslate: translatePart, onListen: listenLookup,
                     },
                 }} /> : null}
                 <div className="ai-card__reading" hidden={pagePreview} role="region" aria-label={quick.t('card.reading')} tabIndex={0}>

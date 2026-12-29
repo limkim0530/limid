@@ -53,7 +53,7 @@ describe('contextual bridge load ownership', () => {
         const query = vi.fn()
         const value: ContextualLookupUiContext = { mode: 'quick', owner: {}, locale: 'en', current: () => live, canQuery: () => true, onElements: vi.fn(), onSuspend: callback => { suspend = callback },
             view: { text: 'Original', currentTerm: undefined, blocked: false, canQuery: true, speechAvailable: false, speaking: false,
-                normalizeRange: () => undefined, onComposition: vi.fn(), onQuery: query, onListen: vi.fn() } }
+                normalizeRange: () => undefined, onComposition: vi.fn(), onQuery: query, onTranslate: vi.fn(), onListen: vi.fn() } }
         vi.mocked(loadContextualLookupUi).mockImplementationOnce(() => { expect(typeof suspend).toBe('function'); return new Promise(resolve => { finish = resolve }) })
         const render = await harness(value)
         expect(container.querySelector('button')?.dataset.phase).toBe('1')
