@@ -340,6 +340,42 @@ test.describe('workbench disclosures', () => {
     })
 })
 
+test('the original is as high as its text, up to a share of the panel, and yields to Translate in a short window', async ({ configureProvider, context, extensionId }) => {
+    await configureProvider({ apiKey: 'sk-ok', language: 'en', theme: 'light' })
+    const page = await openWorkspace(context, extensionId)
+    const text = page.getByRole('textbox', { name: 'Original' }), translate = page.locator('.run-bar > .primary')
+    const height = () => text.evaluate(node => node.getBoundingClientRect().height)
+    const lines = (count: number) => Array.from({ length: count }, (_, i) => `Line ${i + 1}`).join('\n')
+    const line = 14 * 1.6
+    for (const panel of [900, 1260]) {
+        await page.setViewportSize({ width: 420, height: panel })
+        for (const [value, expected] of [['', 4 * line + 8], ['Neon', 4 * line + 8], [lines(6), 6 * line + 8], [lines(60), panel * .26]] as const) {
+            await text.fill(value)
+            await expect.poll(height).toBeCloseTo(expected, 0)
+        }
+        expect(await text.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true)
+    }
+
+    await page.setViewportSize({ width: 320, height: 480 })
+    await expect(translate).toBeInViewport({ ratio: 1 })
+    expect(await height()).toBeGreaterThanOrEqual(48)
+    expect(await height()).toBeLessThan(480 * .26 - 5)
+    const gap = await text.evaluate(node => document.querySelector('.run-bar')!.getBoundingClientRect().top - node.getBoundingClientRect().bottom)
+    expect(gap).toBeGreaterThan(0)
+
+    await page.setViewportSize({ width: 420, height: 900 })
+    await text.fill('Neon')
+    await expect.poll(height).toBeCloseTo(4 * line + 8, 0)
+    const box = (await text.boundingBox())!
+    await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 4, box.y + box.height + 76, { steps: 4 })
+    await page.mouse.up()
+    await expect.poll(height).toBeCloseTo(4 * line + 88, 0)
+    await text.fill(lines(12))
+    await expect.poll(height).toBeCloseTo(4 * line + 88, 0)
+})
+
 test('opens provider management with the keyboard and reuses the Options draft', async ({ configureProvider, context, extensionId, server, serviceWorker }) => {
     await configureProvider({ apiKey: 'sk-ok', language: 'en', theme: 'light' })
     const panel = await openWorkspace(context, extensionId)

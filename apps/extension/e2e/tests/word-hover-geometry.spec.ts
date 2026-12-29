@@ -11,10 +11,12 @@ const disableCaret = (): void => {
     Object.defineProperty(Document.prototype, 'caretPositionFromPoint', { value: undefined, configurable: true })
     Object.defineProperty(Document.prototype, 'caretRangeFromPoint', { value: undefined, configurable: true })
 }
+/** In a window this high the result has to scroll, and its last line is too close to the edge for a popup below it. */
+const SHORT_WINDOW = { width: 1280, height: 630 }
 test.describe('native result geometry and selection', () => {
     test('table word remains eligible at the viewport edge', async ({ configureProvider, context, extensionId }, testInfo) => {
         await configureProvider({ apiKey: 'sk-hover', language: 'en' }); await configureWordHover(context, extensionId)
-        const page = await openWordPanel(context, extensionId); await translateWordParent(page)
+        const page = await openWordPanel(context, extensionId); await page.setViewportSize(SHORT_WINDOW); await translateWordParent(page)
         const point = await wordPoint(page.locator('.translation-result'), 'lucid')
         const diagnostics = await page.evaluate(point => {
             const caret = document.caretPositionFromPoint(point.x, point.y)
@@ -68,14 +70,14 @@ test.describe('native result geometry and selection', () => {
     })
     test('hover threshold, card gap, leave timeout, repeated location/cache, and viewport dismissal require new pointer intent', async ({ configureProvider, context, extensionId, server }) => {
         await configureProvider({ apiKey: 'sk-hover', language: 'en' }); await configureWordHover(context, extensionId)
-        const page = await openWordPanel(context, extensionId); await translateWordParent(page); const result = page.locator('.translation-result'), point = await wordPoint(result, 'careful')
+        const page = await openWordPanel(context, extensionId); await page.setViewportSize(SHORT_WINDOW); await translateWordParent(page); const result = page.locator('.translation-result'), point = await wordPoint(result, 'careful')
         const clock = await timerClock(page, extensionId, { delays: [300, 180], frames: true })
         await page.mouse.move(point.x, point.y); await clock.runFor(100); await page.mouse.move(1, 1); await clock.runFor(350); expect(server.requests).toHaveLength(1)
         await hoverWord(page, result, 'careful', clock); await expect(wordPopup(page)).toContainText('attentive and thoughtful'); const popup = await wordPopup(page).boundingBox(); await page.mouse.move(popup!.x + 20, popup!.y + 12, { steps: 3 }); await clock.runFor(220); await expect(wordPopup(page)).toBeVisible()
         await page.mouse.move(1, 1); await clock.runFor(179); await expect(wordPopup(page)).toBeVisible(); await clock.runFor(1); await expect(wordPopup(page)).toHaveCount(0); expect(server.requests).toHaveLength(2)
         await hoverWord(page, result, 'careful', clock); await expect(wordPopup(page)).toContainText('attentive and thoughtful')
         const scroller = page.locator('.result-panel')
-        await scroller.evaluate(node => { node.scrollTop += 40 })
+        expect(await scroller.evaluate(node => { node.scrollTop += 40; return node.scrollTop })).toBe(40)
         await expect(wordPopup(page)).toHaveCount(0)
         await expect(result.locator('[data-ai-word-active]')).toHaveCount(0)
         await clock.runFor(450); expect(server.requests).toHaveLength(2)

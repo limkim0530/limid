@@ -7,6 +7,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 ### Changed
 
 - In the card, the buttons that read a word or an example aloud have the accent color, as in the side panel.
+- In the side panel, the original text field is as high as its text, up to a share of the panel, so that more room is left for the translation.
 
 ### Fixed
 
