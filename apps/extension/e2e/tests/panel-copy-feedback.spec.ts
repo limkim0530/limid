@@ -75,6 +75,8 @@ function archive(info: TestInfo, evidence: unknown) {
 
 /** Current-format test preparation only; the real client/Worker consumes it into the App. */
 async function pending(page: Page, result: string) {
+    // This write does not go through the queue of the Worker. A save of the finished draft at the same moment would overwrite it.
+    await expect.poll(async () => (await savedSession(page))?.draft?.status).toBe('completed')
     await page.evaluate(async (result) => {
         const current = await chrome.windows.getCurrent()
         const key = `workbench.window.${current.id}`
