@@ -41,7 +41,7 @@ async function translate(page: Page, text: string): Promise<string> {
     await source(page).fill(text)
     await page.getByRole('button', { name: 'Translate', exact: true }).click()
     await expect(page.locator('main')).toHaveAttribute('data-status', 'completed')
-    await expect(page.locator('.translation-result .ai-markdown p').last()).toHaveText(text)
+    await expect(page.locator('.translation-result .ai-markdown p')).toHaveText('Result for: ' + text)
     return await page.locator('.translation-result').textContent() ?? ''
 }
 
