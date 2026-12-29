@@ -26,6 +26,13 @@ describe('Core context dictionary prompt', () => {
         expect(messages[0]!.content).toContain('Write the explanation in Simplified Chinese')
     })
 
+    it('names the target language for every explanation', () => {
+        const system = buildContextualDictionaryPrompt(input)[0]!.content
+        expect(system).toContain('Meaning in context:\n<meaning in this context, in Simplified Chinese>')
+        expect(system).toContain('Sentence meaning:\n<meaning of the containing sentence, in Simplified Chinese>')
+        expect(system).toContain('Idioms and collocations:\n<idiom or collocation explained in Simplified Chinese, or an explicit statement of uncertainty or non-applicability in Simplified Chinese>')
+    })
+
     it.each(['auto', 'zh-Hans'])('supports %s and same-language explanation', (sourceLanguage) => {
         const value = { ...input, sourceLanguage }
         expect(buildContextualDictionaryPrompt(value)[0]!.content).toContain(sourceLanguage === 'auto' ? 'the language of the supplied text' : 'Simplified Chinese')

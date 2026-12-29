@@ -17,6 +17,12 @@ describe('buildDictionaryPrompt', () => {
         expect(system?.content).not.toContain('<sentence> (<sentence translation')
     })
 
+    // The labels, the word and the examples are not in the target language, so a slot that names no language gets English.
+    it.each(['auto', 'en'])('names the target language for the word origin with %s detection', (sourceLanguage) => {
+        const [system] = buildDictionaryPrompt({ text: 'Neon', sourceLanguage, targetLanguage: 'zh-Hans' })
+        expect(system?.content).toContain('Etymology:\n<etymology in Simplified Chinese>')
+    })
+
     it('describes the dictionary generically when the source language is auto-detected', () => {
         const [system] = buildDictionaryPrompt({ text: 'état', sourceLanguage: 'auto', targetLanguage: 'en' })
         expect(system?.content).toContain('The user sends one word; reply with its entry, explained in English.')

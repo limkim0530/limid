@@ -54,7 +54,7 @@ const CONTEXT_SECTIONS: readonly { kind: Exclude<DictionarySectionKind, 'meaning
     { kind: 'idioms', prefix: 'Idioms and collocations', labels: ['Idioms and collocations:', 'Idioms and collocations：'] },
 ]
 
-const PLACEHOLDER_VALUE = /^<(?:word|headword|sentence|language|phonetic notation|original form[^<>]*|meaning[^<>]*|idiom[^<>]*|sentence translation[^<>]*|etymology)>$/i
+const PLACEHOLDER_VALUE = /^<(?:word|headword|sentence|language|phonetic notation|original form[^<>]*|meaning[^<>]*|idiom[^<>]*|sentence translation[^<>]*|etymology[^<>]*)>$/i
 const RESERVED_LINE = /^(?:Word(?::|：)|Original form(?::|：)|(?:Meanings|Meaning in context|Sentence meaning|Idioms and collocations|Examples|Etymology)(?::|：)|[ ]{0,8}Translation(?::|：))|^\[[^[\]]+\]\s*[·•]\s*\//
 
 export function isReservedDictionaryLine(text: string): boolean {

@@ -7,6 +7,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 ### Fixed
 
 - With some models, the result of a translation was Limid's own instruction to the model in the target language, instead of the translated text.
+- In dictionary entries, the origin of the word was sometimes in English instead of the target language.
 
 ## [0.1.0] - 2026-12-28
 

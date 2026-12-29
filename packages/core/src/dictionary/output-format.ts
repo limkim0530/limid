@@ -15,9 +15,9 @@ export function dictionaryOutputFormat(target: string, sameLanguage: boolean, co
         '[<language>] · /<phonetic notation>/',
         '',
         ...(contextual ? [
-            'Meaning in context:', '<meaning in this context>', '',
-            'Sentence meaning:', '<meaning of the containing sentence>', '',
-            'Idioms and collocations:', '<idiom or collocation, or an explicit statement of uncertainty or non-applicability>', '',
+            'Meaning in context:', `<meaning in this context, in ${target}>`, '',
+            'Sentence meaning:', `<meaning of the containing sentence, in ${target}>`, '',
+            'Idioms and collocations:', `<idiom or collocation explained in ${target}, or an explicit statement of uncertainty or non-applicability in ${target}>`, '',
         ] : ['Original form: <original form, if any>', '', 'Meanings:', sameLanguage ? '[<part of speech>] <meaning>' : `[<part of speech>] <meaning in ${target}> / <meaning in the original language>`, '']),
         'Examples:', '', '1. <sentence>', '',
         ...(sameLanguage ? [] : [`    Translation: <sentence translation in ${target}>`, '']),
@@ -25,6 +25,6 @@ export function dictionaryOutputFormat(target: string, sameLanguage: boolean, co
         ...(sameLanguage ? [] : [`    Translation: <sentence translation in ${target}>`, '']),
         '3. <sentence>',
         ...(sameLanguage ? [] : ['', `    Translation: <sentence translation in ${target}>`]),
-        ...(contextual ? [] : ['', 'Etymology:', '<etymology>']),
+        ...(contextual ? [] : ['', 'Etymology:', `<etymology in ${target}>`]),
     ]
 }
