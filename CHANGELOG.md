@@ -4,6 +4,10 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+
+- In the card, the buttons that read a word or an example aloud have the accent color, as in the side panel.
+
 ### Fixed
 
 - With some models, the result of a translation was Limid's own instruction to the model in the target language, instead of the translated text.

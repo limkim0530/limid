@@ -60,7 +60,7 @@
 @container (max-width: 280px) {
     .ai-card__header { flex-wrap: wrap; }
 }
-.ai-card__body .inline-speech { width: calc(24px * var(--ui-font-scale)); height: calc(24px * var(--ui-font-scale)); min-width: calc(24px * var(--ui-font-scale)); min-height: calc(24px * var(--ui-font-scale)); color: var(--ai-muted); }
+.ai-card__body .inline-speech { width: calc(24px * var(--ui-font-scale)); height: calc(24px * var(--ui-font-scale)); min-width: calc(24px * var(--ui-font-scale)); min-height: calc(24px * var(--ui-font-scale)); }
 .ai-card__body .inline-speech svg { width: var(--ui-icon-size); height: var(--ui-icon-size); }
 .history-save-warning { padding: calc(8px * var(--ui-spacing-scale)) calc(10px * var(--ui-spacing-scale)); border-radius: var(--ui-radius-md); font-size: var(--ui-text-sm); width: 100%; }
 .history-save-warning { border: 1px solid var(--ai-border); background: var(--ai-inset); color: var(--ai-fg); line-height: 1.65; }

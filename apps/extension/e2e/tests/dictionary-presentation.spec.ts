@@ -186,6 +186,7 @@ test.describe('stable shared dictionary and original presentation', () => {
                 await (surface === 'Panel' ? page.locator('main') : card(page).locator('.ai-card__body')).evaluate(node => { (node as HTMLElement).style.width = 'calc(100% - .5px)' })
                 const raw = inlineDictionaryOutput(); await rawSpans(result, raw)
                 await expect(result.locator('.inline-speech')).toHaveCount(4)
+                for (const button of await result.locator('.inline-speech').all()) await expect(button).toHaveCSS('color', variant.theme === 'light' ? 'rgb(37, 99, 235)' : 'rgb(122, 174, 255)')
                 const before = await rows(surface === 'Panel' ? page : await panel(context, extensionId))
                 expect(before.history[0]?.result).toBe(raw)
                 await result.locator('.inline-speech').first().click(); await result.locator('.inline-speech').nth(1).click()
