@@ -71,8 +71,9 @@
 .ai-word-popup button:hover:not(:disabled) { border-color: transparent; background: var(--ai-btn-hover, color-mix(in srgb, currentColor 8%, transparent)); }
 .ai-word-footer button:not(:disabled) { color: var(--ai-accent-hover, var(--accent-hover, var(--word-accent))); }
 .ai-word-popup button:active:not(:disabled) { background: var(--ai-btn-active, color-mix(in srgb, currentColor 14%, transparent)); }
-.ai-word-popup button[aria-pressed='true'] { background: color-mix(in srgb, var(--word-accent) 12%, var(--word-bg)); color: var(--word-accent); }
-.ai-word-popup button[aria-pressed='true']:hover:not(:disabled) { background: color-mix(in srgb, var(--word-accent) 18%, var(--word-bg)); }
+.ai-word-popup button[aria-pressed='true'] { color: var(--word-accent); }
+.ai-word-popup [data-icon='stop'] { background: color-mix(in srgb, var(--word-accent) 12%, var(--word-bg)); }
+.ai-word-popup [data-icon='stop']:hover:not(:disabled) { background: color-mix(in srgb, var(--word-accent) 18%, var(--word-bg)); }
 .ai-word-popup :focus-visible { outline: 2px solid var(--ai-focus, var(--focus, #2563eb)); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .ai-word-popup button { transition: none; } }
 @media (forced-colors: active) {

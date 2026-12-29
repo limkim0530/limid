@@ -134,10 +134,8 @@ for (const surface of ['Panel', 'Quick'] as const) {
             const saved = popup.getByRole('button', { name: 'Remove word' })
             await expect(saved).toBeEnabled()
             await expect(saved).toHaveAttribute('aria-pressed', 'true')
-            if (surface === 'Quick') {
-                const pinned = await card(page).locator('.ai-card__pin').evaluate(node => getComputedStyle(node).backgroundColor)
-                await expect(saved).toHaveCSS('background-color', pinned)
-            }
+            await expect(saved).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+            await expect(saved).toHaveCSS('color', 'rgb(122, 174, 255)')
             await page.screenshot({ path: info.outputPath('dark-saved.png') })
             expect(server.requests).toHaveLength(2)
             await page.mouse.move(start.x, start.y); await clock.runFor(1)
@@ -177,7 +175,7 @@ for (const surface of ['Panel', 'Quick'] as const) {
             await clock.runFor(1)
             await expect(popup).toContainText('attentive and thoughtful')
             await expect(popup.locator('input,form')).toHaveCount(0)
-            const { pressed, hovered } = await popup.evaluate(element => {
+            const { pressed, hovered, plainHovered } = await popup.evaluate(element => {
                 const probe = document.createElement('span')
                 element.append(probe)
                 const mix = (percent: number) => {
@@ -185,8 +183,10 @@ for (const surface of ['Panel', 'Quick'] as const) {
                     return getComputedStyle(probe).backgroundColor
                 }
                 const colors = { pressed: mix(12), hovered: mix(18) }
+                probe.style.color = '#2563eb'; probe.style.backgroundColor = 'var(--ai-btn-hover, color-mix(in srgb, currentColor 8%, transparent))'
+                const plainHovered = getComputedStyle(probe).backgroundColor
                 probe.remove()
-                return colors
+                return { ...colors, plainHovered }
             })
             if (surface === 'Quick') await expect(card(page).locator('.ai-card__pin')).toHaveCSS('background-color', pressed)
             await page.screenshot({ path: info.outputPath('repeat.png') })
@@ -201,7 +201,7 @@ for (const surface of ['Panel', 'Quick'] as const) {
             const saved = popup.getByRole('button', { name: 'Remove word', exact: true })
             await expect(saved).toHaveAttribute('aria-pressed', 'true')
             await expect(saved).toHaveCSS('opacity', '1')
-            await expect(saved).toHaveCSS('background-color', hovered)
+            await expect(saved).toHaveCSS('background-color', plainHovered)
             await expect(saved.locator('svg path')).toHaveAttribute('d', STAR_PATH)
             await expect(saved.locator('svg path')).toHaveCSS('fill', style.color)
             expect((await wordData(options)).vocabulary[0]?.term).toBe('careful')
@@ -210,7 +210,8 @@ for (const surface of ['Panel', 'Quick'] as const) {
             const stop = popup.getByRole('button', { name: 'Stop', exact: true })
             await expect(stop).toHaveAttribute('aria-pressed', 'true')
             await expect(stop).toHaveCSS('background-color', hovered)
-            await expect(saved).toHaveCSS('background-color', pressed)
+            // As in the card and the side panel, a saved word is a filled star without a background.
+            await expect(saved).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
             await expect(stop).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
             await expect(stop.locator('svg path')).toHaveAttribute('d', STOP_PATH)
             await expect(stop.locator('svg path')).toHaveCSS('stroke-width', '1.5px')
@@ -222,7 +223,7 @@ for (const surface of ['Panel', 'Quick'] as const) {
             await stop.click()
             await expect(pronounce.locator('svg path')).toHaveAttribute('d', SPEAKER_PATH)
             expect((await calls())[0]?.cancelled).toBe(true)
-            await expect(saved).toHaveCSS('background-color', pressed)
+            await expect(saved).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
             await saved.click()
             await expect(save).toHaveAttribute('aria-pressed', 'false')
             await popup.locator('h3').hover()

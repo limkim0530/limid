@@ -10,6 +10,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 - In the side panel, the original text field is as high as its text, up to a share of the panel, so that more room is left for the translation.
 - In dictionary entries, the origin of the word comes before the examples, the examples have a title, and the part of speech is shown as a label.
 - In the history, saved dictionary entries no longer have a blank line after every line. They look as they do in the vocabulary.
+- In the small card of a word under the mouse, a saved word has a filled star without a background, as in the other places.
 
 ### Fixed
 
