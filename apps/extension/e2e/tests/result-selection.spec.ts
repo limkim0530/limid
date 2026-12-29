@@ -3,7 +3,6 @@ import { observeResultStarts, resultSurface, selectResultParagraph, dragResultTe
 import { RESULT_SELECTION_SENTENCE, RESULT_SELECTION_CHINESE } from '../fixtures/result-selection-output'
 import { hoverWord, wordData } from '../fixtures/word-hover'
 import { expectSelectionBar } from '../fixtures/selection-bar'
-import { lookupPreferences } from '../fixtures/automatic-contextual-lookup'
 
 const test = extensionTest.extend<{ resultSurface: (surface: 'quick' | 'panel', options?: Parameters<typeof resultSurface>[5]) => Promise<ResultSurface> }>({
     resultSurface: async ({ context, serviceWorker, extensionId, server }, use) => {
@@ -110,11 +109,11 @@ for (const surface of ['quick', 'panel'] as const) test.describe(`${surface} sel
                 await ui.page.mouse.move(point.x, point.y); await ui.page.mouse.down()
                 await ui.page.mouse.move(point.end, point.y, { steps: 5 }); await ui.page.mouse.up()
             } else await ui.page.mouse.click(point.x, point.y, { clickCount: 3 })
-            await expect(ui.waiting).toBeVisible()
+            await expect(ui.manual).toBeVisible()
             expect(await nativeResultText(ui)).toBe(selected)
             await expectSelectionBar(ui.root, 'Translate selection', selected)
             expect(await scroller.evaluate(node => node.scrollTop)).toBe(point.scroll)
-            await ui.clock.runFor(499)
+            await ui.clock.runFor(501)
             expect(await ui.starts()).toHaveLength(1)
             if (index === 24) {
                 await ui.manual.click(); await assertResultStart(ui, selected)
@@ -198,14 +197,14 @@ for (const surface of ['quick', 'panel'] as const) test.describe(`${surface} sel
         expect(server.requests).toHaveLength(1)
     })
 
-    test('switching from the result to the source revokes automatic translation before Copy', async ({ configureProvider, context, resultSurface, server }) => {
+    test('switching from the result to the source leaves one selection row, and Copy removes it before an automatic lookup', async ({ configureProvider, context, resultSurface, server }) => {
         await configureProvider({ apiKey: 'sk-result-selection', language: 'en' })
         await context.grantPermissions(['clipboard-read', 'clipboard-write'])
         const ui = await resultSurface(surface, { automatic: true })
         const field = ui.root.locator(surface === 'quick' ? '.ai-card__lookup textarea' : '#workbench-input')
         await selectResultParagraph(ui)
-        await expect(ui.waiting).toBeVisible(); await ui.clock.runFor(499)
-        await field.focus(); await expect(ui.waiting).toBeHidden()
+        await expect(ui.manual).toBeVisible(); await ui.clock.runFor(499)
+        await field.focus(); await expect(ui.manual).toBeHidden()
         await ui.page.keyboard.press('Control+Home')
         for (let i = 0; i < 4; i++) await ui.page.keyboard.press('Shift+ArrowRight')
         await expectSelectionBar(ui.root, 'Look up', 'Mark')
@@ -242,41 +241,19 @@ for (const surface of ['quick', 'panel'] as const) test.describe(`${surface} sel
         expect(await ui.starts()).toHaveLength(2); expect(server.requests).toHaveLength(2)
     })
 
-    test('stable automatic selection uses 499/500ms and one accepted task; duplicates and restoration never replay', async ({ configureProvider, resultSurface, server }) => {
+    test('automatic lookup is for the original only: a selection in the result waits for its button', async ({ configureProvider, resultSurface, server }) => {
         await configureProvider({ apiKey: 'sk-result-selection' })
         const ui = await resultSurface(surface, { automatic: true })
         const selected = await selectResultParagraph(ui)
-        await expect(ui.waiting).toBeVisible(); await ui.clock.runFor(499)
-        expect(await ui.starts()).toHaveLength(1); expect(server.requests).toHaveLength(1)
-        await ui.clock.runFor(1); await assertResultStart(ui, selected)
-        await expect(ui.root).toHaveAttribute('data-status', 'completed'); expect(server.requests).toHaveLength(2)
-        await ui.back.click(); await ui.clock.runFor(600)
-        expect(await ui.starts()).toHaveLength(2)
-        await ui.forward.click(); await ui.clock.runFor(600); expect(await ui.starts()).toHaveLength(2)
-    })
-
-    test('manual activation at 499ms consumes the automatic selection once', async ({ configureProvider, resultSurface, server }) => {
-        await configureProvider({ apiKey: 'sk-result-selection' }); const ui = await resultSurface(surface, { automatic: true })
-        const selected = await selectResultParagraph(ui); await expect(ui.waiting).toBeVisible(); await ui.clock.runFor(499)
-        await ui.manual.click(); await assertResultStart(ui, selected); await ui.clock.runFor(600)
-        await expect(ui.root).toHaveAttribute('data-status', 'completed'); expect(server.requests).toHaveLength(2); expect(await ui.starts()).toHaveLength(2)
-    })
-
-    for (const action of ['copy', 'tab', 'outside', 'off'] as const) test(`${action} cancels the pending result deadline with zero late submissions`, async ({ configureProvider, context, resultSurface, server }) => {
-        await configureProvider({ apiKey: 'sk-result-selection' }); const ui = await resultSurface(surface, { automatic: true })
-        const selected = await selectResultParagraph(ui); await expect(ui.waiting).toBeVisible(); await ui.clock.runFor(499)
-        if (action === 'copy') await ui.page.keyboard.press('Control+c')
-        else if (action === 'tab') await ui.page.keyboard.press('Tab')
-        else if (action === 'off') await lookupPreferences(context).uncheck()
-        else if (surface === 'panel') await ui.page.locator('#workbench-input').click()
-        else await ui.root.locator('.ai-card__handle').click({ position: { x: 2, y: 4 } })
-        await expect(ui.waiting).toBeHidden()
+        await expect(ui.manual).toBeEnabled(); await expect(ui.status).toBeHidden()
         expect((await ui.clock.pending()).filter(task => task.remaining <= 500)).toHaveLength(0)
-        await ui.clock.runFor(600); expect(await ui.starts()).toHaveLength(1); expect(server.requests).toHaveLength(1)
-        if (action === 'copy') {
-            expect(await nativeResultText(ui)).toBe(selected)
-            await ui.manual.click(); await assertResultStart(ui, selected)
-        }
+        await ui.clock.runFor(1000)
+        expect(await nativeResultText(ui)).toBe(selected)
+        expect(await ui.starts()).toHaveLength(1); expect(server.requests).toHaveLength(1)
+        await ui.manual.click(); await assertResultStart(ui, selected)
+        await expect(ui.root).toHaveAttribute('data-status', 'completed'); expect(server.requests).toHaveLength(2)
+        await ui.back.click(); await ui.clock.runFor(600); await ui.forward.click(); await ui.clock.runFor(600)
+        expect(await ui.starts()).toHaveLength(2); expect(server.requests).toHaveLength(2)
     })
 
     test('a reverse native drag sends only the selected phrase and leaves hover usable after cancellation', async ({ configureProvider, resultSurface, server }) => {
@@ -325,7 +302,7 @@ for (const surface of ['quick', 'panel'] as const) test.describe(`${surface} sel
     test('visible oversized selection gives the ordinary limit and sends nothing', async ({ configureProvider, resultSurface, server }) => {
         await configureProvider({ apiKey: 'sk-result-selection' }); const ui = await resultSurface(surface, { source: 'Oversize source', markdown: false })
         await ui.body.locator('.plain').click({ clickCount: 3, position: { x: 3, y: 8 } })
-        await expect(ui.waiting).toContainText('20,000'); await expect(ui.manual).toBeHidden(); await ui.clock.runFor(600)
+        await expect(ui.status).toContainText('20,000'); await expect(ui.manual).toBeHidden(); await ui.clock.runFor(600)
         expect(await ui.starts()).toHaveLength(1); expect(server.requests).toHaveLength(1)
     })
 

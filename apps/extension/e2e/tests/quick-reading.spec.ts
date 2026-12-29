@@ -144,7 +144,7 @@ for (const surface of ['quick', 'panel'] as const) test(`${surface} renders chan
         await trigger(page).click(); const root = card(page); await expect(root).toHaveAttribute('data-status', 'completed')
         await expect(root.locator('.result-selection')).toHaveCount(1)
         ui = { page, root, surface, locale: 'en', body: root.locator('.ai-card__result'), starts: async () => [], options: page,
-            manual: root.getByRole('button', { name: 'Translate selection', exact: true }), waiting: root.locator('.result-selection [role="status"]'),
+            manual: root.getByRole('button', { name: 'Translate selection', exact: true }), status: root.locator('.result-selection [role="status"]'),
             back: root.getByRole('button', { name: 'Back', exact: true }), forward: root.getByRole('button', { name: 'Forward', exact: true }),
             clock: await timerClock(page, extensionId, { delays: [500, 300] }) }
     }

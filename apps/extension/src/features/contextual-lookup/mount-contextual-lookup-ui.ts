@@ -1,4 +1,4 @@
-import type { ContextualLookupRange, ContextualLookupUiHandle, ContextualLookupUiOptions } from './contextual-lookup-ui-api'
+import type { ContextualLookupRange, ContextualLookupUiHandle, ContextualLookupUiOptions, SourceLookupUiOptions } from './contextual-lookup-ui-api'
 import { contextualLookupText } from './contextual-lookup-messages'
 import { quickDisplayKeySelection } from './display-selection'
 import { bindLookupGestures } from './bind-lookup-gestures'
@@ -55,7 +55,7 @@ function revealActiveLine(field: HTMLTextAreaElement): void {
 export function mountContextualLookupUi(initial: ContextualLookupUiOptions): ContextualLookupUiHandle {
     const { root, owner } = initial
     const doc = root.ownerDocument
-    let options = initial, retired = false
+    let retired = false
     const cleanups: (() => void)[] = []
     // A compact result can be the only mounted control in the card.
     const tree = root.getRootNode()
@@ -87,6 +87,7 @@ export function mountContextualLookupUi(initial: ContextualLookupUiOptions): Con
         const result = mountResultSelectionUi(initial)
         return { ...result, retire() { retired = true; result.retire(); cleanups.splice(0).forEach(cleanup => cleanup()) } }
     }
+    let options: SourceLookupUiOptions = initial
     const live = (): boolean => !retired && root.isConnected && options.current()
     const text = (key: Parameters<typeof contextualLookupText>[1]): string => contextualLookupText(options.locale, key)
     const node = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, className = ''): HTMLElementTagNameMap[K] => {
@@ -223,7 +224,7 @@ export function mountContextualLookupUi(initial: ContextualLookupUiOptions): Con
     update()
     return {
         ...(sourceTools && termTools ? { sourceTools, termTools } : {}),
-        update(next) { if (retired || next.owner !== owner || next.root !== root || next.mode !== initial.mode) return; options = next; update() },
+        update(next) { if (retired || next.owner !== owner || next.root !== root || next.mode === 'result' || next.mode !== initial.mode) return; options = next; update() },
         cancelPending,
         ...(pagePreview ? { preview: pagePreview.open } : {}),
         dismiss: () => !!pagePreview?.dismiss() || dismissSelection(),

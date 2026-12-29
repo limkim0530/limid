@@ -11,6 +11,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 - In dictionary entries, the origin of the word comes before the examples, the examples have a title, and the part of speech is shown as a label.
 - In the history, saved dictionary entries no longer have a blank line after every line. They look as they do in the vocabulary.
 - In the small card of a word under the mouse, a saved word has a filled star without a background, as in the other places.
+- "Look up selected words automatically" applies to the original text only, as its description says. Text selected in a result is translated when you choose "Translate selection".
 
 ### Fixed
 

@@ -8,10 +8,10 @@ import type { TranslationStreamHandlers } from '../../platform/chrome/runtime/tr
 import { failOpenSitePolicy } from '../../platform/chrome/runtime/runtime-request-client'
 import { memoryVocabulary, TEST_SETTINGS } from '../../test-utils/fakes'
 import { mountContextualLookupUi } from '../contextual-lookup/mount-contextual-lookup-ui'
-import type { ContextualLookupUiOptions } from '../contextual-lookup/contextual-lookup-ui-api'
+import type { ContextualLookupUiOptions, SourceLookupUiOptions } from '../contextual-lookup/contextual-lookup-ui-api'
 import { captureDisplayLookup } from '../contextual-lookup/quick-display-lookup'
 
-let lookupUiOptions: ContextualLookupUiOptions[]
+let lookupUiOptions: SourceLookupUiOptions[]
 vi.mock('../contextual-lookup/load-contextual-lookup-ui', () => ({ loadContextualLookupUi: async () => ({ mount: (options: ContextualLookupUiOptions) => {
     // Keep the source-control proof separate from the independently mounted result mode.
     if (options.mode === 'panel') lookupUiOptions.push(options)

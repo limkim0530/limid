@@ -683,7 +683,6 @@ export function QuickTranslationRoot({ selection, translation, runtime, workbenc
                 </div>
                 <ResultSelectionControls options={task && state.status === 'completed' && wordRoot.current && !pagePreview ? {
                     mode: 'result', owner: resultOwner, locale: quick.locale, current: resultCurrent, canQuery: resultCurrent,
-                    automatic: { get: () => display.getSnapshot().rendering.lookupAutomatically },
                     onControl: (_cancel, handle) => { resultUi.current = handle },
                     view: { body: wordRoot.current, capture: captureResult, onSelectionStart: () => { cancelLookupUi.current?.(); dismissWords.current?.() } },
                 } : undefined} />

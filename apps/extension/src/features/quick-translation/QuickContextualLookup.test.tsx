@@ -10,13 +10,13 @@ import { createQuickNavigationSession } from './quick-navigation-session'
 import { QuickTranslationRoot, type QuickTranslationRootProps } from './QuickTranslationRoot'
 import { loadContextualLookupUi } from '../contextual-lookup/load-contextual-lookup-ui'
 import { mountContextualLookupUi } from '../contextual-lookup/mount-contextual-lookup-ui'
-import type { ContextualLookupUiOptions } from '../contextual-lookup/contextual-lookup-ui-api'
+import type { ContextualLookupUiOptions, SourceLookupUiOptions } from '../contextual-lookup/contextual-lookup-ui-api'
 import { captureDisplayLookup } from '../contextual-lookup/quick-display-lookup'
 import { captureControlSelection } from '../selection/selection-snapshot'
 import { createPageContextSource } from '../selection/page-context-source'
 import type { PageContextPreparation } from '../selection/page-context-api'
 
-let lookupUiOptions: ContextualLookupUiOptions[]
+let lookupUiOptions: SourceLookupUiOptions[]
 vi.mock('../contextual-lookup/load-contextual-lookup-ui', () => ({ loadContextualLookupUi: vi.fn(async () => ({ mount: (options: ContextualLookupUiOptions) => {
     // These assertions inspect the original-text controls; result selection has its own fixtures.
     if (options.mode === 'quick') lookupUiOptions.push(options)

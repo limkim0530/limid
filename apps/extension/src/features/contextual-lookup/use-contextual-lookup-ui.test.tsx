@@ -37,7 +37,7 @@ describe('contextual bridge load ownership', () => {
             document.getSelection()!.removeAllRanges(); document.getSelection()!.addRange(range)
             const submit = vi.fn(() => true), capture = vi.fn((text: string) => ({ key: text, current: () => true, submit }))
             const value: ContextualLookupUiContext = { mode: 'result', owner: {}, locale: 'en', current: () => true, canQuery: () => true,
-                automatic: { get: () => true }, view: { body, capture, onSelectionStart: vi.fn() } }
+                view: { body, capture, onSelectionStart: vi.fn() } }
             vi.mocked(loadContextualLookupUi).mockRejectedValueOnce(new Error('Unavailable'))
             await harness(value); expect(container.textContent).toBe('Retry')
             vi.mocked(loadContextualLookupUi).mockResolvedValue({ mount: mountContextualLookupUi })

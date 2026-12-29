@@ -1,4 +1,4 @@
-import type { ContextualLookupRange, ContextualLookupUiOptions, LookupTicket, QuickLookupView } from './contextual-lookup-ui-api'
+import type { ContextualLookupRange, LookupTicket, QuickLookupView, SourceLookupUiOptions } from './contextual-lookup-ui-api'
 
 export const quickSourceDisplay = (text: string): string => text.replace(/\r\n?/g, '\n')
 
@@ -22,8 +22,7 @@ export function readQuickDisplayLookup(field: HTMLTextAreaElement, view: QuickLo
 }
 
 /** Keep the immutable Root ticket and the real field snapshot together at the deadline. */
-export function captureDisplayLookup(field: HTMLTextAreaElement, options: ContextualLookupUiOptions): LookupTicket | undefined {
-    if (options.mode === 'result') return
+export function captureDisplayLookup(field: HTMLTextAreaElement, options: SourceLookupUiOptions): LookupTicket | undefined {
     if (options.mode === 'panel') return options.automatic?.capture(field)
     const range = readQuickDisplayLookup(field, options.view), value = field.value
     const start = field.selectionStart, end = field.selectionEnd

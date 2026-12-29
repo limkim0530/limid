@@ -43,11 +43,13 @@ interface ContextualLookupUiCommon {
 }
 export type ContextualLookupUiOptions = ContextualLookupUiCommon & (
     { mode: 'panel'; field: HTMLTextAreaElement; automatic?: LookupAutomation | undefined } |
-    { mode: 'result'; view: ResultSelectionView; automatic?: { get(): boolean } | undefined } |
+    { mode: 'result'; view: ResultSelectionView } |
     { mode: 'quick'; view: QuickLookupView; automatic?: QuickLookupAutomation | undefined; onElements(field: HTMLTextAreaElement | null, identity: HTMLDivElement | null): void;
         onSuspend?: ((suspend: (() => void) | undefined) => void) | undefined;
         focusIdentity?: boolean | undefined }
 )
+/** The original text, the only place where a selection may look itself up. */
+export type SourceLookupUiOptions = Exclude<ContextualLookupUiOptions, { mode: 'result' }>
 export interface ContextualLookupUiHandle {
     /** Quick renders its existing speech control alongside the selection, outside the scrollport. */
     sourceTools?: HTMLElement

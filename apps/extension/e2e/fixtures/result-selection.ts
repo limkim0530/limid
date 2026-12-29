@@ -6,7 +6,7 @@ import { timerClock } from './timer-clock'
 import type { FixtureServer } from './fixture-server'
 
 export interface ResultSurface {
-    page: Page; root: Locator; body: Locator; manual: Locator; waiting: Locator; back: Locator; forward: Locator
+    page: Page; root: Locator; body: Locator; manual: Locator; status: Locator; back: Locator; forward: Locator
     surface: 'quick' | 'panel'; locale: Locale; options: Page; clock: Awaited<ReturnType<typeof timerClock>>
     starts(): Promise<TranslationStartMessageV1['payload'][]>
 }
@@ -55,7 +55,7 @@ export async function resultSurface(surface: 'quick' | 'panel', context: Browser
     const navigation = surface === 'panel' ? page.locator('.workbench-navigation') : root
     return { page, root, surface, locale, options: settingsPage, starts, body: root.locator(surface === 'panel' ? '.translation-result' : '.ai-card__result'),
         manual: root.getByRole('button', { name: locale === 'en' ? 'Translate selection' : '翻译选中内容', exact: true }),
-        waiting: root.locator('.result-selection [role="status"]'),
+        status: root.locator('.result-selection [role="status"]'),
         back: navigation.getByRole('button', { name: locale === 'en' ? 'Back' : '后退', exact: true }),
         forward: navigation.getByRole('button', { name: locale === 'en' ? 'Forward' : '前进', exact: true }),
         clock: await timerClock(page, extensionId, { delays: [500, 300] }) }

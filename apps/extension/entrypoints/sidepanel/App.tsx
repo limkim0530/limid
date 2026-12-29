@@ -1114,7 +1114,6 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
                 </WorkbenchResult>
                 <ResultSelectionControls options={ready && view === 'workspace' && run.state.status === 'completed' && wordRoot.current ? {
                     mode: 'result', owner: resultOwner, locale: t.locale, current: resultCurrent, canQuery: resultCurrent,
-                    automatic: { get: () => settingsRef.current?.rendering.lookupAutomatically === true },
                     onControl: (_cancel, handle) => { resultUi.current = handle },
                     view: { body: wordRoot.current, capture: captureResult, onSelectionStart: () => { clearLookupCandidate(); dismissWords.current?.() } },
                 } : undefined} />

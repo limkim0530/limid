@@ -1,6 +1,6 @@
 const selectionKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'])
 
-export interface SelectionKeyPress { key: string; command: boolean; before: string | undefined }
+export interface SelectionKeyPress { key: string; command: boolean }
 
 /** Alt alone never selects text; with Shift it selects by word on macOS. */
 export function startsKeySelection(event: KeyboardEvent): boolean {

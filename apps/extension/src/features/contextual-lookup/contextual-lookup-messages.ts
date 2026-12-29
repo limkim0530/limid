@@ -1,7 +1,7 @@
 import type { Locale } from './contextual-lookup-ui-api'
 
 const en = {
-    selectionAction: 'Translate selection', selectionCancel: 'Cancel selection', selectionWaiting: 'Preparing selection translation…',
+    selectionAction: 'Translate selection', selectionCancel: 'Cancel selection',
     selectionLimit: 'Select up to 20,000 characters (40,000 UTF-16 units).', selectionMath: 'This mathematical selection cannot be read reliably. Select plain text or copy the result.',
     selectionUnavailable: 'This selection cannot be read reliably. Select a smaller part of the result.',
     source: 'Original text (read only)', hint: 'Select a word or short phrase, then choose Look up.',
@@ -15,7 +15,7 @@ const en = {
     pageLarge: 'This context exceeds the reading limit. select the full sentence and look up a word in the original.',
 }
 const zh: Record<keyof typeof en, string> = {
-    selectionAction: '翻译选中内容', selectionCancel: '取消选择', selectionWaiting: '准备翻译选中内容…',
+    selectionAction: '翻译选中内容', selectionCancel: '取消选择',
     selectionLimit: '最多选择 20,000 个字符（40,000 个 UTF-16 单元）。', selectionMath: '无法可靠读取这段数学选区。请选择普通文字或复制结果。',
     selectionUnavailable: '无法可靠读取这段选区。请缩小选择范围。',
     source: '原文（只读）', hint: '选中一个词或短语，再点击「查词」。',

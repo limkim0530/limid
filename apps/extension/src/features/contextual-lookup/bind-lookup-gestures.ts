@@ -1,13 +1,13 @@
-import type { ContextualLookupUiOptions, LookupTicket } from './contextual-lookup-ui-api'
+import type { LookupTicket, SourceLookupUiOptions } from './contextual-lookup-ui-api'
 import { createAutoLookupController } from './auto-lookup-controller'
 import { captureDisplayLookup } from './quick-display-lookup'
 import { selectionKeyRelease, startsKeySelection, type SelectionKeyPress } from './selection-keys'
 
 /** Native local events are evidence of a completed selection. select itself is never evidence. */
-export function bindLookupGestures(field: HTMLTextAreaElement, read: () => ContextualLookupUiOptions, waiting: (waiting: boolean) => void) {
+export function bindLookupGestures(field: HTMLTextAreaElement, read: () => SourceLookupUiOptions, waiting: (waiting: boolean) => void) {
     const controller = createAutoLookupController(waiting), doc = field.ownerDocument
     let composing = false, pointer: { id: number; before: string | undefined } | undefined
-    let keyboard: SelectionKeyPress | undefined
+    let keyboard: SelectionKeyPress & { before: string | undefined } | undefined
     const current = (): boolean => {
         const options = read(), tree = field.getRootNode() as Document | ShadowRoot
         return options.current() && options.canQuery() && !!options.automatic?.get() && field.isConnected && !field.disabled
