@@ -70,7 +70,7 @@ test.describe('workspace', () => {
         const body = server.requests[0]!.body as Record<string, unknown>
         expect(body.model).toBe('o3-mini')
         expect(body.reasoning_effort).toBe('low')
-        expect(JSON.stringify(body.messages)).toContain('Write a summary of the text below')
+        expect(body.messages).toEqual([{ role: 'system', content: expect.stringContaining('Write a summary of the text') }, { role: 'user', content: 'A passage to summarize.' }])
     })
 
     test('custom templates validate, reorder and substitute source text only once', async ({ configureProvider, context, extensionId, server }, testInfo) => {

@@ -22,7 +22,7 @@ describe('model and Action routing', () => {
         port.receive(start('b', 'gpt-4o-mini', 'summarize'))
         await port.waitForTerminal('b')
         expect(requests[0]).toMatchObject({ model: 'o3-mini', reasoning_effort: 'low' })
-        expect(JSON.stringify(requests[0]?.messages)).toContain('Write a summary of the text below')
+        expect(requests[0]?.messages).toEqual([{ role: 'system', content: expect.stringContaining('Write a summary of the text') as string }, { role: 'user', content: 'Hello' }])
         expect(requests[1]).toMatchObject({ model: 'gpt-4o-mini' })
         expect(requests[1]).not.toHaveProperty('reasoning_effort')
         expect(port.posted.find((message) => message.type === 'translation.resolved' && message.requestId === 'a')).toMatchObject({ payload: { outputRenderingFormat: 'inherit' as const, providerId: 'p1', modelId: 'o3-mini', actionId: 'summarize', effectivePreferences: { reasoning: { mode: 'effort', value: 'low' } } } })

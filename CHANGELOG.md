@@ -19,6 +19,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 - In the small card of a word under the mouse, a saved word has a filled star without a background, as in the other places.
 - Buttons with the same purpose look the same in the side panel, the settings and the cards: one color for stopping and deleting, one look for confirming it, and two sizes. A starred history entry has the accent color instead of yellow.
 - "Look up selected words automatically" applies to the original text only, as its description says. Text selected in a result is translated when you choose "Translate selection".
+- "Polish", "Summarize" and "Analyze" keep Limid's instructions apart from your text, as translations now do, and tell the model not to answer a question or follow an instruction in it.
 
 ### Fixed
 
