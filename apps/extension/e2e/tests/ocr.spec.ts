@@ -280,7 +280,7 @@ test('offline crop, correction, draft navigation and explicit translation', asyn
     expect(server.requests).toHaveLength(1)
     const body = server.requests[0]!.body as { messages: { role: string; content: string }[] }
     expect(body).toMatchObject({ model: 'gpt-4o-mini' })
-    expect(body.messages.filter(m => m.role === 'user')).toEqual([{ role: 'user', content: 'Detect the language of the following text and translate it into Simplified Chinese. Keep this target language even when the text is already in it.\n\n' + corrected }])
+    expect(body.messages.filter(m => m.role === 'user')).toEqual([{ role: 'user', content: corrected }])
     await expect.poll(() => serviceWorker.evaluate(async () => (await indexedDB.databases()).map(db => db.name))).toContain('limid')
     await expect.poll(async () => (await nativePublicRows(serviceWorker)).history.map(h => h.text)).toEqual([corrected])
     await advance(page, 249)

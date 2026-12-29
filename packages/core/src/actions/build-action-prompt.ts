@@ -22,7 +22,7 @@ export function isDictionaryLookup(text: string, action: ActionSettings | undefi
     return options.dictionaryMode === true && (!action || action.kind === 'translate') && isSingleWord(text)
 }
 
-/** Messages for one action. The text always comes last, after a blank line, and never inside the instructions. */
+/** Messages for one action. The text always comes last and never inside the instructions. */
 export function buildActionPrompt(input: TranslationInput, action?: ActionSettings, options: ActionPromptOptions = {}): ChatMessage[] {
     if (input.wordLookup !== undefined) {
         if (!isWordLookupTerm(input.text) || input.contextualLookup !== undefined || (action && (action.kind !== 'translate' || action.id !== 'translate'))

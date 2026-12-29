@@ -348,7 +348,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, requests: Recor
     if (apiKey === 'sk-result-selection' && protocol === 'openai-chat') {
         const messages = (record.body as { messages: { role: string; content: string }[] }).messages
         const user = messages.filter(message => message.role === 'user').at(-1)?.content ?? ''
-        const input = user.startsWith('Look up this word: ') ? user.slice('Look up this word: '.length) : user.includes('\n\n') ? user.slice(user.indexOf('\n\n') + 2) : user
+        const input = user.startsWith('Look up this word: ') ? user.slice('Look up this word: '.length) : user
         if (input === 'Failure phrase' && requests.filter(request => JSON.stringify(request.body) === JSON.stringify(record.body)).length === 1) {
             json(503, { error: { message: 'Controlled first selection failure', type: 'server_error' } }); return
         }

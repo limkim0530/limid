@@ -102,7 +102,7 @@ test.describe('per-site themes', () => {
         await save(options)
         const page = await openFixturePage(); await open(page)
         await colors(quickHost(page), card(page), 'light', 'light')
-        expect(server.requests[0]?.body).toMatchObject({ messages: [expect.any(Object), { content: expect.stringContaining('Japanese') }] })
+        expect(server.requests[0]?.body).toMatchObject({ messages: [{ content: expect.stringContaining('Japanese') }, expect.any(Object)] })
         expect(server.requests[0]?.body).toMatchObject({ messages: [expect.any(Object), { content: expect.stringContaining('The quick brown fox') }] })
         await theme(path, 'system'); await save(options)
         await page.emulateMedia({ colorScheme: 'dark' }); await colors(quickHost(page), card(page), 'system', 'dark')

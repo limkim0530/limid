@@ -2,6 +2,12 @@
 
 All notable changes to Limid are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- With some models, the result of a translation was Limid's own instruction to the model in the target language, instead of the translated text.
+
 ## [0.1.0] - 2026-12-28
 
 First public version.
