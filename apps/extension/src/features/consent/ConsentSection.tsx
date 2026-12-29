@@ -24,7 +24,7 @@ export function ConsentSection({ client, unsaved }: { client: Pick<ConsentClient
         <SettingsRow label={t.t('privacy.consent')} hint={<>{t.t('privacy.consentHint')}{state !== 'idle' && unsaved ? <p role="status">{t.t('privacy.withdrawUnsaved')}</p> : null}</>}>
             {state === 'idle' ? <button type="button" className="quiet danger" onClick={() => { if (scope.canStart()) setState('confirm') }}>{t.t('privacy.withdraw')}</button>
                 : <div className="row">
-                    <button type="button" className="quiet danger" disabled={state === 'saving'} onClick={() => void withdraw()}>{t.t('privacy.withdrawNow')}</button>
+                    <button type="button" className="danger" disabled={state === 'saving'} onClick={() => void withdraw()}>{t.t('privacy.withdrawNow')}</button>
                     <button type="button" disabled={state === 'saving'} onClick={() => setState('idle')}>{common.t('action.keep')}</button>
                 </div>}
         </SettingsRow>

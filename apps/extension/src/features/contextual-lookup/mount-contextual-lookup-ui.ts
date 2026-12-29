@@ -123,7 +123,7 @@ export function mountContextualLookupUi(initial: ContextualLookupUiOptions): Con
         const view = () => options.mode === 'quick' ? options.view : initial.view
         termTools = node('span', actions, 'ai-card__slot')
         const speech = button(actions, () => view().onListen())
-        speech.classList.add('ai-btn--icon')
+        speech.classList.add('ai-btn--icon', 'speak-button')
         const source = node('div', body, 'ai-card__lookup-source')
         body.prepend(source)
         sourceTools = source
@@ -152,9 +152,9 @@ export function mountContextualLookupUi(initial: ContextualLookupUiOptions): Con
         }
         const termLabel = node('span', lookupActions, 'selection-preview')
         const translate = button(lookupActions, () => submit(true))
-        translate.classList.add('lookup-translate')
+        translate.classList.add('accent', 'small', 'lookup-translate')
         const query = button(lookupActions, submit)
-        query.classList.add('lookup-submit')
+        query.classList.add('accent', 'small', 'lookup-submit')
         const clear = button(lookupActions, () => dismissSelection())
         clear.classList.add('ai-btn--icon', 'selection-cancel')
         const boundary = bindLookupCandidateBoundary(sourceField, query, actionSlot, () => !retired && options.owner === owner, () => {

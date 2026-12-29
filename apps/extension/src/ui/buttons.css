@@ -1,0 +1,47 @@
+/* One look for each purpose, on extension pages, on the cards over web pages and in the word lookup card.
+   controls.css and card.css import this file. Section 3.2 of STYLE-GUIDE.md lists the purposes; a feature picks
+   one by its class and does not write the colors or the size again. */
+
+/* The small size, for every color. An icon button already has it. */
+:is(.ui-controls button, .ai-btn, .ai-word-popup button).small:not(.icon-button) {
+    gap: var(--ui-space-1);
+    min-height: calc(28px * var(--ui-font-scale));
+    padding: 3px 6px;
+    border-radius: var(--ui-radius-sm);
+    font-size: var(--ui-text-sm);
+}
+:is(.ui-controls button, .ai-btn).soft { padding-inline: 12px; }
+.save-button[aria-pressed='true'] path { fill: currentColor; }
+
+/* With forced colors every button keeps the plain system look, and only the pressed state below stands out. */
+@media (forced-colors: none) {
+    /* An action that reads like a link */
+    :is(.ui-controls button, .ai-btn, .ai-word-popup button).accent { border-color: transparent; background: transparent; color: var(--ai-accent-hover); }
+    :is(.ui-controls button, .ai-btn, .ai-word-popup button).accent:is(:hover, :active):not(:disabled) { border-color: transparent; background: var(--ai-link-hover); color: var(--ai-accent-hover); }
+    :is(.ui-controls button, .ai-btn, .ai-word-popup button).accent:active:not(:disabled) { background: var(--ai-link-active); }
+
+    /* A recommended or restoring action */
+    :is(.ui-controls button, .ai-btn).soft { border-color: var(--ai-accent-line); background: var(--ai-accent-soft); color: var(--ai-accent-hover); }
+    :is(.ui-controls button, .ai-btn).soft:is(:hover, :active):not(:disabled) { border-color: var(--ai-accent); background: var(--ai-soft-hover); color: var(--ai-accent-hover); }
+    :is(.ui-controls button, .ai-btn).soft:active:not(:disabled) { background: var(--ai-soft-active); }
+
+    /* Deleting and stopping, without a border */
+    :is(.ui-controls button.quiet, .ai-btn).danger { border-color: transparent; color: var(--ai-danger); }
+    :is(.ui-controls button.quiet, .ai-btn).danger:is(:hover, :active):not(:disabled) { border-color: transparent; background: var(--ai-danger-hover); color: var(--ai-danger); }
+    :is(.ui-controls button.quiet, .ai-btn).danger:active:not(:disabled) { background: var(--ai-danger-active); }
+
+    /* Saved: a filled star without a background */
+    :is(.ui-controls button, .ai-btn, .ai-word-popup button).save-button[aria-pressed='true'] { background: transparent; color: var(--ai-accent); }
+    :is(.ui-controls button, .ai-btn, .ai-word-popup button).save-button[aria-pressed='true']:is(:hover, :active):not(:disabled) { background: var(--ai-link-hover); color: var(--ai-accent-hover); }
+    :is(.ui-controls button, .ai-btn, .ai-word-popup button).save-button[aria-pressed='true']:active:not(:disabled) { background: var(--ai-link-active); }
+
+    /* Reading aloud, and every other switch that is on: a soft background */
+    :is(.ui-controls button.quiet, .ai-btn, .speak-button)[aria-pressed='true']:not(.save-button) { background: var(--ai-accent-soft); color: var(--ai-accent); }
+    :is(.ui-controls button.quiet, .ai-btn, .speak-button)[aria-pressed='true']:not(.save-button):is(:hover, :active):not(:disabled) { background: var(--ai-soft-hover); color: var(--ai-accent-hover); }
+    :is(.ui-controls button.quiet, .ai-btn, .speak-button)[aria-pressed='true']:not(.save-button):active:not(:disabled) { background: var(--ai-soft-active); }
+}
+@media (forced-colors: active) {
+    :is(.ui-controls button.quiet, .ai-btn, .save-button, .speak-button)[aria-pressed='true']:not(:disabled),
+    :is(.ui-controls button.quiet, .ai-btn, .save-button, .speak-button)[aria-pressed='true']:is(:hover, :active):not(:disabled) { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+    :is(.ui-controls button.quiet, .ai-btn, .save-button, .speak-button)[aria-pressed='true'] .ui-icon { forced-color-adjust: none; }
+}

@@ -10,7 +10,7 @@
     right: 0;
     bottom: 0;
     width: var(--grip);
-    min-height: var(--grip);
+    min-height: var(--grip); /* ui-style-allow: drag handle */
     padding: 0;
     background: none !important;
     cursor: nwse-resize;

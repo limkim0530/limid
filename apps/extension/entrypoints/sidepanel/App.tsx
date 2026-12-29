@@ -62,7 +62,8 @@ import type { VocabularyClient } from '../../src/platform/chrome/runtime/vocabul
 import type { WorkbenchClient } from '../../src/platform/chrome/runtime/workbench-client'
 import type { SpeechSynthesizer } from '../../src/platform/web-speech/web-speech-synthesizer'
 import { observeInputModality } from '../../src/ui/input-modality'
-import { ChevronRightIcon, CloseIcon, ForwardIcon, GearIcon, ImageIcon, ScanTextIcon, SpeakerIcon, StarIcon, StopIcon } from '../../src/ui/icons'
+import { SaveButton, SpeakButton } from '../../src/ui/buttons'
+import { ChevronRightIcon, CloseIcon, ForwardIcon, GearIcon, ImageIcon, ScanTextIcon } from '../../src/ui/icons'
 import { PageSelect } from '../../src/ui/page-controls/PageSelect'
 
 const EMPTY: WorkbenchSnapshot = { text: '', sourceLanguage: 'auto', targetLanguage: 'auto', autoTargets: { first: 'zh-Hans', second: 'en' }, result: '', outputRenderingFormat: 'inherit', status: 'idle', actionId: 'translate' }
@@ -975,7 +976,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
     const canRunCurrent = !!provider && !!form.text.trim() && count <= MAX_TRANSLATION_TEXT_CODE_POINTS && !taking && !awaitingHandoffTruth && !isComposing
     const retryAvailable = (run.state.status === 'failed' || run.state.status === 'cancelled') && run.state.error?.code !== 'CONTENT_BLOCKED'
     const saveWord = collect.collectable && collect.state.status !== 'unavailable' ? (
-        <button type="button" className="quiet" aria-pressed={collect.state.status === 'saved'} disabled={taking || collect.state.status === 'unknown' || collect.state.status === 'busy'} title={collect.state.status === 'saved' ? common.t('action.removeWordTitle') : common.t('action.saveWordTitle')} onClick={() => void collect.toggle()}><StarIcon filled={collect.state.status === 'saved'} />{collect.state.status === 'saved' ? common.t('action.saved') : collect.state.status === 'busy' ? common.t('action.saving') : common.t('action.saveWord')}</button>
+        <SaveButton saved={collect.state.status === 'saved'} className="quiet small" disabled={taking || collect.state.status === 'unknown' || collect.state.status === 'busy'} title={collect.state.status === 'saved' ? common.t('action.removeWordTitle') : common.t('action.saveWordTitle')} onClick={() => void collect.toggle()}>{collect.state.status === 'saved' ? common.t('action.saved') : collect.state.status === 'busy' ? common.t('action.saving') : common.t('action.saveWord')}</SaveButton>
     ) : null
     const resultOptions = run.state.resolution || run.state.historyId ? <>
         {run.state.historyId ? <p className="hint">{t.t('result.savedToHistory')}</p> : null}
@@ -1006,7 +1007,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
             <div className="workbench-main">
             {ready && backup.reminder ? <BackupReminderNotice reminder={backup.reminder} onOpen={openBackup} onSnooze={() => hideBackup(backup.snooze)} onStop={() => hideBackup(backup.stop)} /> : null}
             {handoff.failure ? <div className="notice handoff" role="alert"><p>{failureText(handoff.failure.reason, common, t.t('error.receiveTask'))}</p>
-                <button type="button" disabled={handoff.taking || !ready} onClick={handoff.retry}>{t.t('handoff.retry')}</button></div> : null}
+                <button type="button" className="small" disabled={handoff.taking || !ready} onClick={handoff.retry}>{t.t('handoff.retry')}</button></div> : null}
             {!ready ? <div className="empty-inline">
                 {configurationErrorText ? <p role="alert">{configurationErrorText}</p> : null}
                 {bootstrapErrorText ? <p role="alert">{bootstrapErrorText}</p> : null}
@@ -1044,7 +1045,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
                         onChange={(targetLanguage) => edit({ targetLanguage, ...(targetLanguage === 'auto' && settingsRef.current ? { autoTargets: { ...settingsRef.current.translation.autoTargets } } : {}) })}
                         options={[{ value: 'auto', label: `${common.t('language.autoTarget')} (${languageName(form.autoTargets?.first ?? settings?.translation.autoTargets.first ?? 'zh-Hans', locale)} ⇄ ${languageName(form.autoTargets?.second ?? settings?.translation.autoTargets.second ?? 'en', locale)})` }, ...languages.map(([id, name]) => ({ value: id, label: name }))]} /></label>
                 </fieldset>
-                 {!settings?.providers.length ? <p className="hint configuration-notice">{t.t('empty.addProvider')} <button type="button" onClick={() => void runtime.openOptions()}>{common.t('action.openSettings')}</button></p> : null}
+                 {!settings?.providers.length ? <p className="hint configuration-notice">{t.t('empty.addProvider')} <button type="button" className="small" onClick={() => void runtime.openOptions()}>{common.t('action.openSettings')}</button></p> : null}
                 {form.wordLookup === 'details' && !provider?.models.some(model => model.id === form.modelId) ? <p className="notice" role="status">{t.t('lookup.selectProvider')}</p> : null}
                 {region.failed ? <p className="hint region-capture-error" role="alert">{failureText(region.failed.reason, common, common.t('error.reason.capture-failed'))}</p> : null}
                 <div className="source-composer">
@@ -1057,7 +1058,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
                         disabled={!ready || region.busy || run.busy || taking || awaitingHandoffTruth || isComposing} onClick={selectRegion}>
                         <ScanTextIcon />
                     </button>
-                    {reader.available ? <button type="button" className="quiet icon-button" disabled={!form.text.trim() || taking} aria-label={speakingSource ? common.t('action.stopReading') : common.t('action.listenToOriginal')} title={speakingSource ? common.t('action.stopReading') : common.t('action.listenToOriginal')} aria-pressed={speakingSource} onClick={() => listen('source')}>{speakingSource ? <StopIcon /> : <SpeakerIcon />}</button> : null}
+                    {reader.available ? <SpeakButton speaking={speakingSource} className="quiet icon-button" disabled={!form.text.trim() || taking} aria-label={speakingSource ? common.t('action.stopReading') : common.t('action.listenToOriginal')} title={speakingSource ? common.t('action.stopReading') : common.t('action.listenToOriginal')} onClick={() => listen('source')} /> : null}
                     <button type="button" className="quiet icon-button" disabled={taking || (!form.text && !run.state.text)} aria-label={t.t('field.clear')} title={t.t('field.clearHint')} onClick={() => clearInput()}><CloseIcon /></button>
                 </span></div><textarea id="workbench-input" ref={input} rows={4} disabled={run.busy || taking || awaitingHandoffTruth} value={form.text} placeholder={t.t('field.placeholder')} onChange={(event) => edit({ text: event.target.value })} onSelect={readLookupCandidate} onPointerUp={readLookupCandidate} onKeyUp={(event) => { if (!event.nativeEvent.isComposing) readLookupCandidate() }} onCompositionStart={() => { composing.current = true; retireDefaults.current?.(); setIsComposing(true); clearLookupCandidate() }} onCompositionEnd={() => { composing.current = false; setIsComposing(false) }} onKeyDown={(event) => {
                     if (event.defaultPrevented || composing.current || event.nativeEvent.isComposing) return
@@ -1067,13 +1068,13 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
                 }} /></div>
                 {isVocabularyGenerationAction(form.actionId ?? '') ? <p className="hint source-generation-hint">{t.t('generation.inputHint')}</p> : null}
                  <ContextualLookupControls count={<span className={count > MAX_TRANSLATION_TEXT_CODE_POINTS ? 'over-limit' : 'hint source-count'}>{t.t('run.count', { count: count.toLocaleString(locale), limit })}</span>} automatic={<>
-                    {automaticUi.retrying || automaticUi.phase > 1 ? <button type="button" aria-busy={automaticUi.retrying} disabled={automaticUi.retrying} onClick={automaticUi.retry}>{t.t(automaticUi.retrying ? 'lookup.controls.loading' : 'lookup.controls.failed')}</button> : null}
+                    {automaticUi.retrying || automaticUi.phase > 1 ? <button type="button" className="small" aria-busy={automaticUi.retrying} disabled={automaticUi.retrying} onClick={automaticUi.retry}>{t.t(automaticUi.retrying ? 'lookup.controls.loading' : 'lookup.controls.failed')}</button> : null}
                      <div ref={autoLookupSlot} />
                  </>} groupRef={lookupGroup} submitRef={lookupSubmit} cancelRef={lookupCancel} onCancel={cancelOriginalSelection} candidateRef={lookupCandidateSlot} candidateTerm={currentCandidate ? currentCandidate.sourceText.slice(currentCandidate.range.start, currentCandidate.range.end) : undefined} currentTerm={form.contextualLookup ? form.text.slice(form.contextualLookup.start, form.contextualLookup.end) : undefined} disabled={!provider || !ready || run.busy || taking || isComposing} taking={taking} canBack={session.canBack} speechAvailable={reader.available} speakingSelected={speakingSelected} onLookup={() => { lookup() }} translateRef={lookupTranslate} onTranslate={() => { lookup('translate') }} onExit={exitLookup} onBack={() => { if (navigateTask(-1)) document.querySelector<HTMLElement>('.workbench-navigation')?.focus() }} onListen={listenSelected} />
                 <div className="run-bar">
                     <TaskOptionsDisclosure open={taskOptionsOpen} onOpenChange={changeTaskOptionsOpen} summary={taskSummary} disabled={run.busy || taking || awaitingHandoffTruth}
                         overlay={workspaceOverlay} boundary={workspaceBody} fallbackFocus={navigationArea} footer={<div className="task-options-manage">
-                            <button type="button" className="quiet" disabled={providerOptionsStatus === 'opening'} aria-busy={providerOptionsStatus === 'opening'} onClick={event => void manageProviders(event.currentTarget)}>{t.t('task.manageProviders')} <ChevronRightIcon /></button>
+                            <button type="button" className="accent small" disabled={providerOptionsStatus === 'opening'} aria-busy={providerOptionsStatus === 'opening'} onClick={event => void manageProviders(event.currentTarget)}>{t.t('task.manageProviders')} <ChevronRightIcon /></button>
                             {providerOptionsStatus && providerOptionsStatus !== 'opening' ? <p className="hint" role="status">{t.t(`task.providers.${providerOptionsStatus}`)}</p> : null}
                         </div>}>
                         <label className="field">{t.t('field.action')}<PageSelect label={t.t('field.action')} value={form.actionId ?? 'translate'}
@@ -1100,7 +1101,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
                 </div>
                 {defaultsNotice || configurationErrorText ? <div className="task-defaults-line">
                     {defaultsNotice ? <p className="hint" id={defaultsStatusId} role="status">{defaultsNotice}</p> : null}
-                    {defaultsDifferent || defaults.busy || configurationErrorText ? <button type="button" className="task-defaults-apply" ref={inlineDefaultsButton}
+                    {defaultsDifferent || defaults.busy || configurationErrorText ? <button type="button" className="soft small" ref={inlineDefaultsButton}
                         disabled={defaultsDisabled} aria-busy={defaults.busy} aria-describedby={defaultsDescription} onClick={event => applySettingsDefaults(event.currentTarget)}>{configurationErrorText ? t.t('task.defaults.retry') : t.t('task.defaults.shortApply')}</button> : null}
                 </div> : null}
                  {configurationErrorText || errorText ? <p className="hint workspace-source-error" id={settingsErrorId} role="alert">{configurationErrorText || errorText}</p> : null}
@@ -1110,11 +1111,11 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
                     meta={<ResultLanguage language={run.state.language} />}>
                     {session.hasUnrunDraft ? <p className="hint" role="status">{t.t('result.previousDraft')}</p> : null}
                     {!session.hasUnrunDraft && run.state.status === 'completed' && run.state.truncated === undefined && !run.state.resolution ? <p className="hint">{t.t('result.restored')}</p> : null}
-                    {run.state.truncated ? <div className="notice truncated-hint" role="status"><p>{t.t('result.truncated')}</p><button type="button" onClick={() => void runtime.openOptions()}>{common.t('action.openSettings')}</button></div> : null}
+                    {run.state.truncated ? <div className="notice truncated-hint" role="status"><p>{t.t('result.truncated')}</p><button type="button" className="small" onClick={() => void runtime.openOptions()}>{common.t('action.openSettings')}</button></div> : null}
                     {run.state.status === 'cancelled' ? <p className="hint">{t.t('result.stoppedHint')}</p> : null}
                     {run.state.status === 'failed' && !run.state.error ? <p className="hint">{t.t('result.failedHint')}</p> : null}
-                    {run.state.error && described ? <div className="alert" role="alert" data-code={run.state.error.code}><strong>{described.title}</strong><p>{described.text}</p>{run.state.error.code === 'CONFIG_INVALID' || run.state.error.code === 'AUTH_INVALID' || run.state.error.code === 'CONTENT_BLOCKED' ? <button type="button" onClick={() => void runtime.openOptions()}>{common.t('action.openSettings')}</button> : null}</div> : null}
-                     {retryAvailable ? <button type="button" disabled={!canRunCurrent} onClick={() => { if (start(!session.hasUnrunDraft)) resultHeading.current?.focus() }}>{common.t('action.retry')}</button> : null}
+                    {run.state.error && described ? <div className="alert" role="alert" data-code={run.state.error.code}><strong>{described.title}</strong><p>{described.text}</p>{run.state.error.code === 'CONFIG_INVALID' || run.state.error.code === 'AUTH_INVALID' || run.state.error.code === 'CONTENT_BLOCKED' ? <button type="button" className="small" onClick={() => void runtime.openOptions()}>{common.t('action.openSettings')}</button> : null}</div> : null}
+                     {retryAvailable ? <button type="button" className="soft" disabled={!canRunCurrent} onClick={() => { if (start(!session.hasUnrunDraft)) resultHeading.current?.focus() }}>{common.t('action.retry')}</button> : null}
                     {run.state.resolution?.warnings.length ? <div className="notice" role="status">{run.state.resolution.warnings.map((warning) => <p key={warning.field + warning.code}>{warningText(warning, common)}</p>)}</div> : null}
                     {reader.state.status === 'failed' && !reader.state.target?.startsWith('word:') && (!reader.state.target?.startsWith('inline:') || inlineSpeech.failureReason) ? <div className="notice" role="status">{common.t(`speech.${reader.state.reason ?? 'unknown'}`)}</div> : null}
                     {collect.state.error !== undefined ? <div className="alert" role="alert">{failureText(collect.state.error, common, common.t('collect.failed'))}</div> : null}

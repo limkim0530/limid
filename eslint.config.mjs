@@ -230,6 +230,7 @@ export default tseslint.config(
             { selector: "JSXOpeningElement[name.name='select']", message: 'Use PageSelect or SegmentedControl from src/ui.' },
             { selector: "JSXOpeningElement[name.name='svg']", message: 'Add the icon to src/ui/icons.tsx.' },
             { selector: "JSXOpeningElement[name.name='input']:has(JSXAttribute[name.name='type'][value.value='range'], JSXAttribute[name.name='type'] > JSXExpressionContainer > Literal[value='range'])", message: 'Use RangeSlider from src/ui/RangeSlider.tsx.' },
+            { selector: "JSXOpeningElement[name.name=/^(Star|Speaker)Icon$/]", message: 'Use SaveButton or SpeakButton from src/ui/buttons.tsx.' },
         ] },
     },
     {

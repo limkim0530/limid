@@ -1,7 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { checkCssSource, checkUiStyles, STYLE_GUIDE_PATH } from './check-ui-style.mjs'
+import { buttonClassNames, checkCssSource, checkUiStyles, STYLE_GUIDE_PATH } from './check-ui-style.mjs'
 
 const SAMPLE = 'apps/extension/src/features/example/sample.css'
 
@@ -106,6 +106,55 @@ describe('check-ui-style', () => {
             violations.map((v) => v.property),
             ['ui-style-allow', 'ui-style-allow', 'box-shadow', 'border-radius'],
         )
+    })
+
+    it('finds the classes that TSX puts on buttons', () => {
+        const source = `
+            <button type="button" onClick={() => { if (count > 1) run('not-a-class') }} className="quiet small first">text</button>
+            <button className={open ? 'second open' : 'second'} title="a > b"><span className="inner" /></button>
+            <SaveButton saved={saved} className="third" /><SpeakButton speaking={speaking} />
+            <ButtonGroup className="group" /><div className="box" />
+        `
+        assert.deepEqual([...new Set(buttonClassNames(source))].sort(), ['first', 'open', 'quiet', 'second', 'small', 'third'])
+    })
+
+    it('keeps the size of buttons in src/ui', () => {
+        const css = [
+            '.toolbar button { min-height: 30px; }',
+            '.panel > .ai-btn:hover { font-size: var(--ui-text-sm); }',
+            '.record .entry { height: 24px; }',
+            '.panel :is(.title, button.quiet) { font: inherit; }',
+            '.panel button:not(.quiet) { min-block-size: 30px; }',
+            '.a, .b .ai-btn--icon { min-height: 0; }',
+        ].join('\n')
+        const violations = checkCssSource(css, SAMPLE, new Set(['entry']))
+        assert.deepEqual(violations.map(v => [v.line, v.property]), [[1, 'min-height'], [2, 'font-size'], [3, 'height'], [4, 'font'], [5, 'min-block-size'], [6, 'min-height']])
+        for (const { message } of violations) assert.match(message, /section 3\.2/)
+        assert.deepEqual(checkCssSource(css, 'apps/extension/src/ui/buttons.css', new Set(['entry'])), [])
+    })
+
+    it('leaves the layout of buttons and everything inside or beside them alone', () => {
+        const css = `
+            .toolbar button { flex: none; margin: 4px; padding: 2px; width: 100%; font-weight: 400; }
+            .toolbar button > .label, .toolbar button svg { height: 12px; font-size: var(--ui-text-xs); }
+            .toolbar button::before { height: 2px; }
+            .toolbar:has(button) { min-height: 40px; }
+            .button-row, .entry-list { min-height: 40px; }
+            /* ui-style-allow: drag handle */
+            .handle button { height: 14px; }
+        `
+        assert.deepEqual(checkCssSource(css, SAMPLE, new Set(['entry'])), [])
+    })
+
+    it('keeps the colors of buttons in src/ui', () => {
+        const css = [
+            '.stop:hover { background: var(--ai-danger-hover); }',
+            '.entry { color: var(--ai-link-active); }',
+            ".entry[aria-pressed='true'] { background: var(--accent-soft); }",
+            ".entry[aria-pressed='true']:hover { color: red; opacity: 1; }",
+        ].join('\n')
+        assert.deepEqual(checkCssSource(css, SAMPLE, new Set(['entry'])).map(v => [v.line, v.property]), [[1, 'background'], [2, 'color'], [3, 'background'], [4, 'color']])
+        assert.deepEqual(checkCssSource(".entry[aria-pressed='true'] .label { color: var(--accent); } .entry { color: var(--muted); }", SAMPLE, new Set(['entry'])), [])
     })
 
     it('passes on the real repository stylesheets', () => {

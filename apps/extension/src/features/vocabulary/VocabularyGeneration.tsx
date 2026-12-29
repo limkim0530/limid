@@ -73,13 +73,13 @@ export function VocabularyGeneration(props: VocabularyGenerationProps) {
         current.onGenerate(selection)
     }
     return <div className="generation-entry">
-        <button ref={trigger} type="button" className="quiet generation-trigger" hidden={!!view} aria-expanded={!!view} aria-controls={view ? 'generation-preview' : undefined} onClick={view ? close : open}><RecordIcon name="write" />{t.t('generation.open')}</button>
+        <button ref={trigger} type="button" className="quiet small generation-trigger" hidden={!!view} aria-expanded={!!view} aria-controls={view ? 'generation-preview' : undefined} onClick={view ? close : open}><RecordIcon name="write" />{t.t('generation.open')}</button>
         {view ? <section ref={region} id="generation-preview" className="vocabulary-generation stack" aria-labelledby="generation-heading" aria-busy={view.phase === 'loading'} onKeyDown={event => {
             if (event.key !== 'Escape' || event.defaultPrevented) return
             event.preventDefault()
             close()
         }}>
-            <div className="section-heading"><h3 ref={heading} id="generation-heading" tabIndex={-1}>{t.t('generation.title')}</h3><button type="button" className="quiet generation-close" onClick={close}><CloseIcon />{t.t('generation.close')}</button></div>
+            <div className="section-heading"><h3 ref={heading} id="generation-heading" tabIndex={-1}>{t.t('generation.title')}</h3><button type="button" className="quiet small generation-close" onClick={close}><CloseIcon />{t.t('generation.close')}</button></div>
             <div className="generation-fields">
                 <div className="field"><span>{t.t('generation.mode')}</span><SegmentedControl name={modeName} label={t.t('generation.mode')} value={view.mode}
                     options={[{ value: 'big-bang', label: t.t('generation.story') }, { value: 'make-sentences', label: t.t('generation.sentences') }]} onChange={value => generation.mode(value)} /></div>
@@ -98,7 +98,7 @@ export function VocabularyGeneration(props: VocabularyGenerationProps) {
             </ul> : null}
             <p className="hint" role="status">{t.t('generation.selected', { count: view.selected.size, limit: MAX_VOCABULARY_GENERATION_WORDS })}{view.loaded && view.items.length > 0 && !view.selected.size ? ` ${t.t('generation.choose')}` : ''}</p>
             <p className="generation-provider hint">{props.providerName && props.modelId ? t.t('generation.provider', { provider: props.providerName, model: props.modelId }) : t.t('generation.noProvider')}</p>
-            {action ? <p className="hint">{t.t('generation.action', { name: displayActionName(action, t.locale) })}</p> : <div className="notice" role="status"><p>{t.t('generation.missing')}</p><button type="button" onClick={props.onOpenSettings}>{common.t('action.openSettings')}</button></div>}
+            {action ? <p className="hint">{t.t('generation.action', { name: displayActionName(action, t.locale) })}</p> : <div className="notice" role="status"><p>{t.t('generation.missing')}</p><button type="button" className="small" onClick={props.onOpenSettings}>{common.t('action.openSettings')}</button></div>}
             <p className="hint">{t.t('generation.scope')}</p>
             {props.disabled ? <p className="hint">{t.t('generation.unavailable')}</p> : null}
             <div className="row generation-actions">

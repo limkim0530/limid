@@ -4,8 +4,8 @@
     justify-content: center;
     min-width: calc(28px * var(--ui-font-scale, 1));
     width: calc(28px * var(--ui-font-scale, 1));
-    min-height: calc(28px * var(--ui-font-scale, 1));
-    height: calc(28px * var(--ui-font-scale, 1));
+    min-height: calc(28px * var(--ui-font-scale, 1)); /* ui-style-allow: icon button inside running text */
+    height: calc(28px * var(--ui-font-scale, 1)); /* ui-style-allow: icon button inside running text */
     flex-shrink: 0;
     padding: 0;
     margin: 0 0 0 4px;
@@ -13,21 +13,18 @@
     border: 1px solid transparent;
     border-radius: var(--ui-radius-sm);
     background: transparent;
-    color: var(--ai-accent, var(--accent));
+    color: var(--ai-accent);
     cursor: pointer;
     white-space: nowrap;
     transition: background-color var(--ui-motion-fast), color var(--ui-motion-fast);
 }
 .inline-speech svg, .ui-controls button.inline-speech svg { width: calc(16px * var(--ui-font-scale, 1)); height: calc(16px * var(--ui-font-scale, 1)); flex: 0 0 calc(16px * var(--ui-font-scale, 1)); pointer-events: none; }
-.inline-speech:hover:not(:disabled), .ui-controls button.inline-speech:hover:not(:disabled) { background: var(--btn-link-hover, var(--ai-link-hover, color-mix(in srgb, var(--ai-accent, var(--accent)) 10%, transparent))); }
-.inline-speech:active:not(:disabled), .ui-controls button.inline-speech:active:not(:disabled) { background: var(--btn-link-active, var(--ai-link-active, color-mix(in srgb, var(--ai-accent, var(--accent)) 16%, transparent))); }
-.inline-speech[aria-pressed='true'], .ui-controls button.inline-speech[aria-pressed='true'] { background: var(--accent-soft, color-mix(in srgb, var(--ai-accent, var(--accent)) 14%, transparent)); }
-.inline-speech:focus-visible { outline: 2px solid var(--ai-focus, var(--focus)); outline-offset: 2px; }
+.inline-speech:hover:not(:disabled), .ui-controls button.inline-speech:hover:not(:disabled) { background: var(--ai-link-hover); } /* ui-style-allow: icon button inside running text */
+.inline-speech:active:not(:disabled), .ui-controls button.inline-speech:active:not(:disabled) { background: var(--ai-link-active); } /* ui-style-allow: icon button inside running text */
+.inline-speech:focus-visible { outline: 2px solid var(--ai-focus); outline-offset: 2px; }
 .inline-speech:disabled { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .inline-speech, .ui-controls button.inline-speech { transition: none; } }
 @media (forced-colors: active) {
     .inline-speech, .ui-controls button.inline-speech { color: ButtonText; border-color: ButtonText; transition: none; }
-    .inline-speech[aria-pressed='true'], .inline-speech[aria-pressed='true']:hover:not(:disabled), .ui-controls button.inline-speech[aria-pressed='true'], .ui-controls button.inline-speech[aria-pressed='true']:hover:not(:disabled) { color: HighlightText; background: Highlight; forced-color-adjust: none; }
-    .inline-speech[aria-pressed='true'] svg, .ui-controls button.inline-speech[aria-pressed='true'] svg { forced-color-adjust: none; }
     .inline-speech:focus-visible { outline-color: Highlight; }
 }

@@ -288,6 +288,7 @@ test('CSS selects both custom theme groups on system changes, and explicit light
         await expect(panel.locator('.run-bar .primary')).toHaveCSS('background-color', expected)
         await expect(trigger(selected)).toHaveCSS('color', expected)
         await card(page).getByRole('button', { name: quickMessages.en['card.pin'], exact: true }).click()
+        await page.mouse.move(1, 1) // Under the pointer the button has the stronger accent.
         await expect(card(page).locator('.ai-card__pin')).toHaveCSS('color', expected)
         await card(page).getByRole('button', { name: quickMessages.en['card.unpin'], exact: true }).click()
         groups.push({ colorScheme, accent: expected })

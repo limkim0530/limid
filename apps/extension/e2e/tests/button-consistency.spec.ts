@@ -1,8 +1,13 @@
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
+import type { Locator, Page } from '@playwright/test'
+import { CONFIGURATION_DESTINATIONS, GENERAL_GROUPS } from '../../src/features/settings/general-groups'
 import { expect, test, card } from '../fixtures/extension'
+import { recordContentSpeech, recordPageSpeech } from '../fixtures/inline-speech'
 import { chooseQuickSource } from '../fixtures/navigation'
 import { openGeneralGroup } from '../fixtures/options-navigation'
+import { selectQuickOriginal } from '../fixtures/quick-contextual-lookup'
+import { configureWordHover, hoverWord, wordPopup } from '../fixtures/word-hover'
 
 const ocrSample = resolve(import.meta.dirname, '../fixtures/ocr.png')
 const screenshotDir = resolve(import.meta.dirname, '../../.output/e2e/button-consistency')
@@ -131,3 +136,207 @@ for (const variant of [
         await page.screenshot({ path: resolve(screenshotDir, `quick-${variant.locale}-${variant.theme}-${variant.fontSize}.png`) })
     })
 }
+
+// Section 3.2 of STYLE-GUIDE.md: one look for each purpose, wherever the button is.
+const CLEAR = 'rgba(0, 0, 0, 0)'
+const COLORS = {
+    light: { accent: 'rgb(37, 99, 235)', strong: 'rgb(29, 78, 216)', soft: 'rgb(236, 242, 254)', line: 'rgb(191, 212, 252)', danger: 'rgb(163, 42, 53)' },
+    dark: { accent: 'rgb(122, 174, 255)', strong: 'rgb(149, 191, 255)', soft: 'rgb(33, 49, 79)', line: 'rgb(77, 111, 166)', danger: 'rgb(255, 159, 165)' },
+} as const
+// Not buttons to the eye: drop-downs, tabs, navigation, rows of a list, links in a sentence, handles and the speaker inside running text.
+const OTHER_CONTROLS = '.page-select-trigger, .task-options-trigger, .workspace-tabs button, .settings-nav-group button, .model-select, .record-disclosure, .link, .inline-speech, .ocr-move, .ocr-corner, .ai-card__picker, .ai-card__target, .ai-card__size'
+
+/** Every visible button that is neither 32px with 13px text, 28px with 12px text nor a 28px icon, times the text size. */
+const oddSizes = (root: Page | Locator, scale: number): Promise<string[]> => root.locator('button:visible').evaluateAll((buttons, { scale, others }) => buttons.flatMap(button => {
+    if (button.matches(others)) return []
+    const style = getComputedStyle(button), box = button.getBoundingClientRect(), text = button.textContent.trim()
+    const near = (value: number, wanted: number) => Math.abs(value - wanted * scale) < .6
+    const least = Number.parseFloat(style.minHeight), font = Number.parseFloat(style.fontSize)
+    const wrapped = box.height > least + font
+    const fits = text ? (near(least, 32) && near(font, 13) || near(least, 28) && near(font, 12)) && (wrapped || Math.abs(box.height - least) < .6) : near(box.height, 28) && near(box.width, 28)
+    return fits ? [] : [`${button.getAttribute('class') ?? `in ${button.parentElement?.getAttribute('class')}`} "${text || button.getAttribute('aria-label')}": ${box.width}x${box.height}, ${style.fontSize}`]
+}), { scale, others: OTHER_CONTROLS })
+
+for (const variant of [
+    { name: 'zh-CN light default', language: 'zh-CN', theme: 'light', fontSize: 'default', scale: 1 },
+    { name: 'en dark large', language: 'en', theme: 'dark', fontSize: 'large', scale: 1.25 },
+] as const) {
+    const { language, theme, fontSize, scale } = variant, colors = COLORS[theme]
+    const saved = async (button: Locator) => {
+        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect(button).toHaveCSS('color', colors.accent); await expect(button).toHaveCSS('background-color', CLEAR)
+        await expect(button.locator('path')).toHaveCSS('fill', colors.accent)
+    }
+    const switchedOn = async (button: Locator) => {
+        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect(button).toHaveCSS('color', colors.accent); await expect(button).toHaveCSS('background-color', colors.soft)
+    }
+    const accentText = async (button: Locator) => {
+        await expect(button).toHaveCSS('color', colors.strong); await expect(button).toHaveCSS('background-color', CLEAR)
+        await expect(button).toHaveCSS('font-size', `${12 * scale}px`); await expect(button).toHaveCSS('border-top-color', CLEAR)
+    }
+    const danger = async (button: Locator, bordered: boolean) => {
+        await expect(button).toHaveCSS('color', colors.danger)
+        if (bordered) await expect(button).not.toHaveCSS('border-top-color', CLEAR)
+        else await expect(button).toHaveCSS('border-top-color', CLEAR)
+    }
+    const soft = async (button: Locator) => {
+        await expect(button).toHaveCSS('color', colors.strong); await expect(button).toHaveCSS('background-color', colors.soft); await expect(button).toHaveCSS('border-top-color', colors.line)
+    }
+    const sizes = async (root: Page | Locator) => { expect(await oddSizes(root, scale)).toEqual([]) }
+
+    test(`one look for each purpose in the side panel (${variant.name})`, async ({ configureProvider, context, extensionId, server }) => {
+        await recordPageSpeech(context)
+        await configureProvider({ apiKey: 'sk-context', language, theme, fontSize })
+        const panel = await context.newPage()
+        await panel.setViewportSize({ width: 400, height: 760 })
+        await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`)
+        const tabs = panel.locator('.workspace-tabs button'), input = panel.locator('#workbench-input'), main = panel.locator('main')
+        const run = async (text: string) => { await input.fill(text); await input.press('Control+Enter') }
+        const away = () => panel.mouse.move(1, 1)
+
+        await tabs.nth(2).click()
+        await expect(panel.locator('.empty-inline button.link, .hint button.link')).toHaveCSS('text-decoration-line', 'underline')
+        await sizes(panel)
+
+        // The result: saved, reading aloud, stopping and trying again
+        await tabs.nth(0).click(); await run('bank')
+        await expect(main).toHaveAttribute('data-status', 'completed')
+        await panel.locator('.result-actions .save-button').click(); await away()
+        await saved(panel.locator('.result-actions .save-button'))
+        await panel.locator('.result-actions .speak-button').click(); await away()
+        await switchedOn(panel.locator('.result-actions .speak-button'))
+        await panel.locator('.result-actions .speak-button').click()
+        await sizes(panel)
+        const release = server.holdNextStream()
+        try {
+            await run('The bank lends money beside the river bank.')
+            await danger(panel.locator('.result-stop'), false); await sizes(panel)
+            await panel.locator('.result-stop').click(); await away()
+            await expect(main).toHaveAttribute('data-status', 'cancelled')
+            await soft(panel.locator('.result-panel button.soft')); await sizes(panel)
+        } finally { release() }
+        await panel.locator('.result-panel button.soft').click()
+        await expect(main).toHaveAttribute('data-status', 'completed')
+
+        // The selection bar and the lookup it opens
+        await input.focus(); await panel.keyboard.press('Control+Home')
+        for (let index = 0; index < 3; index++) await panel.keyboard.press('Shift+ArrowRight')
+        await expect(panel.locator('.lookup-submit')).toBeEnabled()
+        for (const button of [panel.locator('.lookup-translate'), panel.locator('.lookup-submit')]) await accentText(button)
+        await sizes(panel)
+        await panel.locator('.lookup-submit').click()
+        await expect(panel.locator('.lookup-actions')).toBeVisible(); await expect(main).toHaveAttribute('data-status', 'completed')
+        await sizes(panel)
+
+        // The records
+        for (const [tab, star] of [[1, true], [2, false]] as const) {
+            await tabs.nth(tab).click(); await expect(panel.locator('.record-item')).not.toHaveCount(0)
+            if (star) { await panel.locator('.history-star').first().click(); await away(); await saved(panel.locator('.history-star').first()) }
+            else { await panel.locator('.record-item .speak-button').first().click(); await away(); await switchedOn(panel.locator('.record-item .speak-button').first()); await panel.locator('.record-item .speak-button').first().click() }
+            await panel.locator('.record-disclosure').first().click()
+            await danger(panel.locator('.record-item button.danger').first(), false)
+            await danger(panel.locator('.record-management button.danger'), false)
+            await panel.locator('.record-management button.danger').click(); await away()
+            const confirm = panel.locator('.record-management button.danger, .history-clear-confirm button.danger')
+            await danger(confirm, true); await expect(confirm.locator('svg')).toBeVisible()
+            await sizes(panel)
+        }
+        await panel.locator('.generation-trigger').click(); await expect(panel.locator('.vocabulary-generation')).toHaveAttribute('aria-busy', 'false')
+        await sizes(panel)
+        await panel.locator('.generation-close').click(); await panel.locator('.review-entry').click(); await expect(panel.locator('.review-word')).toBeVisible()
+        await sizes(panel)
+
+        // Recognition
+        await tabs.nth(0).click(); await panel.locator('.source-heading button').first().click()
+        await panel.locator('dialog.ocr-reader input[type=file]').setInputFiles(ocrSample)
+        await accentText(panel.locator('button.ocr-link')); await sizes(panel.locator('dialog.ocr-reader'))
+    })
+
+    test(`one look for each purpose in the cards (${variant.name})`, async ({ configureProvider, context, extensionId, openFixturePage, server }) => {
+        await configureProvider({ apiKey: 'sk-context', language, theme, fontSize, quickCard: { startPinned: true } })
+        const page = await openFixturePage('quick-contextual')
+        await page.setViewportSize({ width: 700, height: 760 })
+        const speech = await recordContentSpeech(context, page, extensionId)
+        const quick = card(page), away = () => page.mouse.move(1, 1), release = server.holdNextStream()
+        try {
+            await chooseQuickSource(page, '#source')
+            const stop = quick.locator('.ai-btn.danger')
+            await danger(stop, false); await sizes(quick)
+            await stop.click(); await away()
+            await expect(quick).toHaveAttribute('data-status', 'cancelled')
+            await soft(quick.locator('.ai-btn.soft')); await sizes(quick)
+        } finally { release() }
+        await quick.locator('.ai-btn.soft').click()
+        await expect(quick).toHaveAttribute('data-status', 'completed')
+        await away(); await switchedOn(quick.locator('.ai-card__pin'))
+        const listen = quick.locator('.ai-card__primary-actions .speak-button')
+        await listen.click(); await away(); await switchedOn(listen); await listen.click(); await speech.dispose()
+        await selectQuickOriginal(page, 4, 8)
+        await expect(quick.locator('.lookup-submit')).toBeEnabled()
+        for (const button of [quick.locator('.lookup-translate'), quick.locator('.lookup-submit')]) await accentText(button)
+        await sizes(quick)
+        await quick.locator('.lookup-submit').click()
+        await expect(quick.locator('.ai-card__lookup-identity')).toBeVisible(); await expect(quick).toHaveAttribute('data-status', 'completed')
+        const save = quick.locator('.ai-card__primary-actions .save-button')
+        await expect(save).toBeEnabled()
+        if (await save.getAttribute('aria-pressed') === 'false') await save.click()
+        await away(); await saved(save); await sizes(quick)
+    })
+
+    test(`one look for each purpose in the word card and the settings (${variant.name})`, async ({ configureProvider, context, extensionId }) => {
+        await recordPageSpeech(context)
+        await configureProvider({ apiKey: 'sk-hover', language, theme, fontSize })
+        const options = await configureWordHover(context, extensionId), panel = await context.newPage()
+        await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`)
+        await panel.locator('#workbench-input').fill('Original parent passage with careful readers.')
+        await panel.locator('#workbench-input').press('Control+Enter')
+        await expect(panel.locator('main')).toHaveAttribute('data-status', 'completed')
+        await hoverWord(panel, panel.locator('.translation-result'))
+        const popup = wordPopup(panel), title = popup.locator('h3')
+        await expect(popup).toContainText('attentive and thoughtful')
+        await popup.locator('.save-button').click(); await popup.locator('.speak-button').click(); await title.hover()
+        await saved(popup.locator('.save-button')); await switchedOn(popup.locator('.speak-button')); await accentText(popup.locator('button.accent:visible'))
+        await sizes(popup); await panel.close()
+
+        await options.reload(); await options.setViewportSize({ width: 1000, height: 760 })
+        for (const destination of [...CONFIGURATION_DESTINATIONS, ...GENERAL_GROUPS]) {
+            await openGeneralGroup(options, destination)
+            const page = options.locator(`[data-settings-panel="${destination}"]`)
+            for (const button of await page.locator('button.quiet.danger:visible').all()) await danger(button, false)
+            for (const button of await page.locator('button.accent:visible').all()) await accentText(button)
+            await sizes(page)
+        }
+        await openGeneralGroup(options, 'reset')
+        await options.locator('[data-settings-panel=reset] button.quiet.danger').first().click(); await options.mouse.move(1, 1)
+        await danger(options.locator('[data-settings-panel=reset] button.danger:not(.quiet)'), true)
+        await sizes(options)
+    })
+}
+
+test('with forced colors a button that is on uses the system highlight everywhere', async ({ configureProvider, context, extensionId, openFixturePage }) => {
+    await configureProvider({ apiKey: 'sk-context', language: 'en', theme: 'light', quickCard: { startPinned: true } })
+    const highlighted = async (button: Locator) => {
+        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        const system = await button.evaluate(node => { const probe = node.cloneNode() as HTMLElement; probe.removeAttribute('class'); probe.style.cssText = 'all: initial; forced-color-adjust: none; color: HighlightText; background: Highlight'; node.after(probe); const { color, backgroundColor } = getComputedStyle(probe); probe.remove(); return { color, backgroundColor } })
+        await expect(button).toHaveCSS('background-color', system.backgroundColor); await expect(button).toHaveCSS('color', system.color)
+    }
+    const page = await openFixturePage('quick-contextual')
+    await page.emulateMedia({ forcedColors: 'active' })
+    await chooseQuickSource(page, '#source')
+    await expect(card(page)).toHaveAttribute('data-status', 'completed')
+    await highlighted(card(page).locator('.ai-card__pin'))
+    await page.screenshot({ path: resolve(screenshotDir, 'forced-card.png') })
+    const panel = await context.newPage()
+    await panel.emulateMedia({ forcedColors: 'active' })
+    await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`)
+    await panel.locator('#workbench-input').fill('bank'); await panel.locator('#workbench-input').press('Control+Enter')
+    await expect(panel.locator('main')).toHaveAttribute('data-status', 'completed')
+    await panel.locator('.result-actions .save-button').click()
+    await highlighted(panel.locator('.result-actions .save-button'))
+    await panel.screenshot({ path: resolve(screenshotDir, 'forced-panel.png') })
+    await panel.locator('.workspace-tabs button').nth(1).click()
+    await panel.locator('.history-star').first().click()
+    await highlighted(panel.locator('.history-star').first())
+    await panel.screenshot({ path: resolve(screenshotDir, 'forced-history.png') })
+})

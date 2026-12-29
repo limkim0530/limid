@@ -1,5 +1,6 @@
 @import './palette.css';
 @import './tokens.css';
+@import './buttons.css';
 
 /* The floating card: title bar, sections and buttons shared by the selection card (shadow :host) and the area
    recognition overlay (:root). Surfaces add only their own position and parts. */
@@ -10,12 +11,6 @@
     --ai-glass-subtle: rgba(0, 0, 0, .035);
     --ai-button-border: #8b96a5;
     --ai-hover: #f3f4f6;
-    --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 6%, transparent);
-    --ai-btn-active: color-mix(in srgb, var(--ai-fg) 11%, transparent);
-    --ai-link-hover: color-mix(in srgb, var(--ai-accent) 9%, transparent);
-    --ai-link-active: color-mix(in srgb, var(--ai-accent) 15%, transparent);
-    --ai-danger-soft: color-mix(in srgb, var(--ai-error-fg) 10%, transparent);
-    --ai-danger-active: color-mix(in srgb, var(--ai-error-fg) 16%, transparent);
     --ai-error-bg: #fef2f2;
     --ai-error-fg: #991b1b;
     --ai-tag-bg: #e0e7ff;
@@ -32,12 +27,6 @@
     --ai-glass-subtle: rgba(255, 255, 255, .045);
     --ai-button-border: #6d788a;
     --ai-hover: #374151;
-    --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 8%, transparent);
-    --ai-btn-active: color-mix(in srgb, var(--ai-fg) 14%, transparent);
-    --ai-link-hover: color-mix(in srgb, var(--ai-accent) 13%, transparent);
-    --ai-link-active: color-mix(in srgb, var(--ai-accent) 21%, transparent);
-    --ai-danger-soft: color-mix(in srgb, var(--ai-error-fg) 14%, transparent);
-    --ai-danger-active: color-mix(in srgb, var(--ai-error-fg) 22%, transparent);
     --ai-error-bg: #3f1d1d;
     --ai-error-fg: #fecaca;
     --ai-tag-bg: #312e81;
@@ -54,12 +43,6 @@
         --ai-glass-subtle: rgba(255, 255, 255, .045);
         --ai-button-border: #6d788a;
         --ai-hover: #374151;
-        --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 8%, transparent);
-        --ai-btn-active: color-mix(in srgb, var(--ai-fg) 14%, transparent);
-        --ai-link-hover: color-mix(in srgb, var(--ai-accent) 13%, transparent);
-        --ai-link-active: color-mix(in srgb, var(--ai-accent) 21%, transparent);
-        --ai-danger-soft: color-mix(in srgb, var(--ai-error-fg) 14%, transparent);
-        --ai-danger-active: color-mix(in srgb, var(--ai-error-fg) 22%, transparent);
         --ai-error-bg: #3f1d1d;
         --ai-error-fg: #fecaca;
         --ai-tag-bg: #312e81;
@@ -219,15 +202,11 @@
 .ai-card__tools { flex: none; padding: var(--reading-tools-gap) 10px calc(10px * var(--ui-spacing-scale)) 10px; }
 .ai-card__actions { gap: var(--ui-space-1); flex-wrap: wrap; }
 .ai-card__original-tools, .ai-card__primary-actions { gap: var(--ui-space-0-5); }
-.ai-card__original-tools > .ai-btn--icon { --hit: calc(28px * var(--ui-font-scale)); align-self: flex-start; }
-.ai-card__primary-actions > .ai-btn--icon { --hit: calc(28px * var(--ui-font-scale)); }
+.ai-card__original-tools > .ai-btn--icon { align-self: flex-start; }
 .ai-card__primary-actions > .ai-btn--icon + .ai-card__recovery { margin-inline-start: var(--ui-space-1); }
 .ai-card__spacer { flex: 1; }
 .ai-card__tools:has(.ai-card__recovery) { padding: 10px 16px 14px 10px; }
 .ai-card__recovery { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-space-2); }
-.ai-btn.ai-card__stop { color: var(--ai-error-fg); }
-.ai-btn.ai-card__stop:not(:disabled):hover { background: var(--ai-danger-soft); color: var(--ai-error-fg); }
-.ai-btn.ai-card__stop:not(:disabled):active { background: var(--ai-danger-active); color: var(--ai-error-fg); }
 .ai-card__primary-actions p { flex-basis: 100%; }
 .ai-btn {
     all: initial;
@@ -254,10 +233,7 @@
 .ai-btn--primary { background: var(--ai-accent); border-color: transparent; color: var(--ai-on-accent); padding: 4px 12px; font-weight: 550; }
 .ai-btn--primary:not(:disabled):hover { background: var(--ai-accent-hover); color: var(--ai-on-accent); }
 .ai-btn--primary:not(:disabled):active { background: color-mix(in srgb, var(--ai-accent-hover) 88%, var(--ai-fg)); color: var(--ai-on-accent); }
-.ai-btn--icon { flex: none; width: var(--hit); padding: 0; border-radius: var(--ui-radius-sm); }
-.ai-card__soft { min-width: 5.3em; background: color-mix(in srgb, var(--ai-accent) 10%, var(--ai-bg)); border-color: color-mix(in srgb, var(--ai-accent) 28%, var(--ai-border)); color: var(--ai-accent-hover); font-weight: 550; }
-.ai-card__soft:not(:disabled):hover { background: color-mix(in srgb, var(--ai-accent) 16%, var(--ai-bg)); border-color: var(--ai-accent); color: var(--ai-accent-hover); }
-.ai-card__soft:not(:disabled):active { background: color-mix(in srgb, var(--ai-accent) 22%, var(--ai-bg)); border-color: var(--ai-accent); color: var(--ai-accent-hover); }
+.ai-btn--icon { --hit: calc(28px * var(--ui-font-scale)); flex: none; width: var(--hit); padding: 0; border-radius: var(--ui-radius-sm); }
 @media (prefers-reduced-motion: reduce) { .ai-btn { transition: none; } }
 @media (max-height: 480px) {
     .ai-card__body { --pad: 7px; }
@@ -290,8 +266,6 @@
     .ai-card__error { background: Canvas; color: CanvasText; border-color: CanvasText; }
     .ai-btn--primary { background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none; }
     .ai-btn--primary .ui-icon { forced-color-adjust: none; }
-    .ai-btn.ai-card__stop { color: CanvasText; }
-    .ai-card__soft { background: Canvas; color: CanvasText; border-color: ButtonText; }
     .ai-btn:disabled { color: GrayText; opacity: 1; }
     .ai-btn--primary:disabled { color: GrayText; background: Canvas; border-color: GrayText; }
 }

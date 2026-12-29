@@ -1,7 +1,6 @@
-const paths = {
-    speaker: 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14',
-    stop: 'M6 6h12v12H6z',
-}
+import { SPEAKER_PATH, STOP_PATH } from '../../ui/icon-paths'
+
+const paths = { speaker: SPEAKER_PATH, stop: STOP_PATH }
 
 /** Native DOM decoration for the independent, React-free lookup script. */
 export function labelLookupButton(button: HTMLButtonElement, label: string, kind: keyof typeof paths): void {

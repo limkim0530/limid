@@ -301,7 +301,8 @@ test.describe('stable shared dictionary and original presentation', () => {
                 await row.locator('.record-disclosure').click()
                 await expect(row.locator(kind === 'history' ? '.history-result-full' : '.vocabulary-explanation')).toContainText(prefix)
                 const gap = await row.evaluate(element => element.querySelector('.record-meta')!.getBoundingClientRect().top - element.querySelector('.record-preview')!.getBoundingClientRect().bottom)
-                expect(gap).toBeGreaterThanOrEqual(8); expect(gap).toBeLessThanOrEqual(12)
+                // 8px below the row, and the space that its first line leaves in the height of the icon button, which grows with the text.
+                expect(gap).toBeGreaterThanOrEqual(8); expect(gap).toBeLessThanOrEqual(8 + 4 * variant.scale)
             }
             await page.screenshot({ path: info.outputPath(kind + '-details.png') })
         }

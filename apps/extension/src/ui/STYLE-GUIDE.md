@@ -38,16 +38,18 @@ Extension pages read the palette on `:root` and give it short names. Cards on we
 | `--ai-accent` | `--accent` | `#2563eb` | `#7aaeff` | Accent, selected text, switches that are on |
 | `--ai-accent-hover` | `--accent-hover` | `#1d4ed8` | `#95bfff` | Accent on hover; accent text on a soft accent or recessed background |
 | `--ai-on-accent` | `--on-accent` | `#ffffff` | `#0c1930` | Text and icons on solid accent |
+| `--ai-accent-soft` | `--accent-soft` | `#ecf2fe` | `#21314f` | Opaque soft accent: selected navigation item, soft button, switch that is on, highlighted option |
+| `--ai-accent-line` | `--accent-line` | `#bfd4fc` | `#4d6fa6` | Border of soft buttons, notices and accents |
+| `--ai-danger` | `--danger` | `#a32a35` | `#ff9fa5` | Deleting and stopping everywhere; errors in the settings and the side panel |
 | `--ai-focus` | `--focus` | `var(--ai-accent)` | `var(--ai-accent)` | Keyboard focus ring |
+
+The palette also has the backgrounds of buttons under the pointer and pressed: `--ai-btn-*`, `--ai-link-*`, `--ai-soft-*` and `--ai-danger-*`, each with `-hover` and `-active`. Only the shared button styles use the last three.
 
 ### 2.2 More colors and glass for extension pages (`apps/extension/src/features/translation/surface.css`)
 
 | Variable | Light | Dark | Use |
 | --- | --- | --- | --- |
 | `--bg` | `#edf1f8` | `#10131a` | Default page background |
-| `--accent-soft` | `#ecf2fe` | `#21314f` | Opaque soft accent: selected navigation item, soft button, highlighted option |
-| `--accent-line` | `#bfd4fc` | `#4d6fa6` | Border of soft buttons, notices and accents |
-| `--danger` | `#ad303b` | `#ff9fa5` | Destructive actions and errors |
 | `--ui-glass-surface` | `rgba(255, 255, 255, .74)` | `rgba(24, 30, 44, .68)` | Group card (`.ui-card`) |
 | `--ui-glass-sidebar` | `rgba(255, 255, 255, .56)` | `rgba(18, 23, 35, .58)` | Navigation sidebar |
 | `--ui-glass-topbar` | `rgba(255, 255, 255, .68)` | `rgba(20, 25, 37, .70)` | Top and bottom bars |
@@ -119,16 +121,35 @@ All controls and icons are in `apps/extension/src/ui/`. Do not write a native `<
 
 For problems found when saving, use `useFieldIssue(field)` ([field-issue.tsx](../features/settings/field-issue.tsx)). Spread `mark` on the input, point `aria-describedby` to `noteId`, and put `note` below the input. The red border comes from `[aria-invalid='true']` in `controls.css` and the text uses `.field-error`; do not write another border color. When you add a settings field, put the text for missing content into the `issue.*` messages. Never show the original zod message.
 
-### 3.2 Buttons (`src/ui/controls.css`)
+### 3.2 Buttons (`src/ui/buttons.css`, `src/ui/buttons.tsx`)
 
-Inside `.ui-controls`, buttons get their style automatically (radius `8px`, weight `500`, at least `32px` high):
+**Choose by purpose.** The same purpose has the same look everywhere: on extension pages, on cards over web pages and in the small word card. If no purpose fits, extend this table first; do not write a new look in a feature.
 
-- **Default** (`<button>`): ordinary secondary actions, with a border
-- **Primary** (`button.primary`): the one main action of an area, such as Save or Translate
-- **Soft** (`button.soft`): a recommended or restoring action, less prominent than the primary one (`--accent-soft` background, `--accent-line` border, `--accent` text)
-- **Quiet** (`button.quiet`): toolbars and actions that look like links; `aria-pressed="true"` shows it as active
-- **Danger** (`button.danger` / `button.quiet.danger`): deleting, clearing, stopping
-- **Sizes:** `button.small` (28px, works with `primary` / `soft` / `quiet` / `danger`) and `button.icon-button` (`28px × 28px`, icon only, radius `6px`)
+| Purpose | On extension pages (`.ui-controls`) | On cards (`.ai-btn`) | Look |
+| --- | --- | --- | --- |
+| Save a word, star a record | `<SaveButton saved>` | `<SaveButton saved>` | Star. When saved: filled, `--ai-accent`, no background |
+| Read text aloud | `<SpeakButton speaking>` | `<SpeakButton speaking>` | Speaker. While reading: stop icon on `--ai-accent-soft` |
+| Main action of an area, only one | `primary` | `ai-btn--primary` | Solid accent |
+| Ordinary action | no class | – | Border |
+| Recommended or restoring action, such as "Retry" for a result | `soft` | `soft` | `--ai-accent-soft` with a border in `--ai-accent-line` |
+| Action beside text that reads like a link, such as "Look up" or "Change image" | `accent small` | `accent small` | Accent text without a border |
+| Link inside a sentence | `link` (an address: `<a class="text-link">`) | – | Underlined, as large as the sentence |
+| Tool in a toolbar or a list | `quiet` | no class | Secondary text without a border |
+| Switch that is on, such as a pinned card | `quiet` with `aria-pressed` | `aria-pressed` | `--ai-accent-soft` |
+| Delete, clear or stop | `quiet danger` | `danger` | `--ai-danger` without a border |
+| Confirm deleting, after the first click | `danger` | – | `--ai-danger` with a border, and the same icon as the first button if it has one |
+| Icon without text | `quiet icon-button` | `ai-btn--icon` | `28px × 28px`, radius `6px`; needs `aria-label` and `title` |
+
+In the word card (`.ai-word-popup`) every button is an icon button unless it has `accent small`. Plain DOM modules cannot use the React components. They set the same classes (`save-button`, `speak-button`) with `aria-pressed`, and take the icons from `src/ui/icon-paths.ts`.
+
+**Size is separate from color.** There are two sizes, and both grow with `--ui-font-scale`:
+
+| Size | Height and text | Use |
+| --- | --- | --- |
+| Standard | `32px`, `13px` | Forms, dialogs and main actions |
+| Small (`small`) | `28px`, `12px` | Toolbars, actions in a list, notices, the bar for a selection |
+
+`small` works with every color. Do not write `height`, `min-height` or `font-size` for a button in a feature. Drop-downs, tabs, navigation, list rows and handles are not buttons in this sense and keep their own size, with a reason in the CSS.
 
 ### 3.3 Group cards (`src/ui/controls.css`)
 
@@ -157,9 +178,9 @@ Inside `.ui-controls`, use these classes instead of writing borders, corners and
 
 1. **Import the base styles.**
    - Extension page (settings, side panel or a new page): import `src/features/translation/surface.css`, `src/ui/controls.css` and `src/ui/page-controls/page-controls.css` in this order. Put `.ui-controls` on the root element and connect `src/ui/input-modality.ts` to it.
-   - Card on a web page (shadow DOM): import `src/ui/card.css`, which includes `palette.css` and `tokens.css`. **Do not** bring `page-controls` or Radix into content scripts; the boundary and size checks fail.
+   - Card on a web page (shadow DOM): import `src/ui/card.css`, which includes `palette.css`, `tokens.css` and `buttons.css`. **Do not** bring `page-controls` or Radix into content scripts; the boundary and size checks fail.
 2. **Write the styles.** Colors come only from `palette.css` and `surface.css`; corner radius, spacing, font size, shadow and motion only from the `var(--ui-*)` variables in `tokens.css`.
-3. **Use the shared controls.** `PageSelect` for dropdowns (`CardMenu` on web pages), `SegmentedControl` for a few options, `CheckboxSwitch` for on and off, `RangeSlider` for ranges, `FilePicker` for files, and icons imported by name from `src/ui/icons.tsx`.
+3. **Use the shared controls.** Buttons by purpose from section 3.2, `PageSelect` for dropdowns (`CardMenu` on web pages), `SegmentedControl` for a few options, `CheckboxSwitch` for on and off, `RangeSlider` for ranges, `FilePicker` for files, and icons imported by name from `src/ui/icons.tsx`.
 4. **Check all states.** Light and dark, English and Chinese, wide and narrow (360px), large text (125%), compact density and forced colors. Look at contrast, focus rings and horizontal overflow.
 
 ---
@@ -175,7 +196,9 @@ Inside `.ui-controls`, use these classes instead of writing borders, corners and
    - `gap` / `row-gap` / `column-gap` is `var(--ui-space-*)`, `0` or `var(--reading-tools-gap)`.
    - `font-size` is `var(--ui-text-*)`, `inherit` or relative in `em`, for Markdown and inline text.
    - `transition` contains no fixed times (`ms` / `s`). Use `var(--ui-motion-*)`, `var(--btn-transition)` or `none`.
-2. **TSX (`eslint.config.mjs`):** no `<select>`, `<svg>` or `<input type="range">` outside `apps/extension/src/ui/`.
+   - Outside `src/ui/`, no rule for a button sets its height or font size, sets the color of a pressed button, or uses `--ai-link-*`, `--ai-soft-*` or `--ai-danger-*` backgrounds. The check knows a button by its tag, by `.ai-btn` and by the classes that TSX puts on buttons.
+2. **TSX (`eslint.config.mjs`):** no `<select>`, `<svg>`, `<input type="range">`, `<StarIcon>` or `<SpeakerIcon>` outside `apps/extension/src/ui/`.
+3. **Real pages (`e2e/tests/button-consistency.spec.ts`):** the same purpose has the same colors in the side panel, the settings and the cards, and every visible button there has one of the two sizes. Add new places to this test.
 
 ### Exceptions
 

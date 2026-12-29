@@ -38,7 +38,7 @@ export function UploadIcon(props: IconProps) { return <Icon {...props}><path d="
 export function CopyIcon(props: IconProps) { return <Icon {...props}><path d="M9 5H5v14h10v-4M9 3h10v12H9z" /></Icon> }
 export function CompareIcon(props: IconProps) { return <Icon {...props}><path d="M3 4h18v16H3zM12 4v16" /></Icon> }
 export function MoreIcon(props: IconProps) { return <Icon {...props}><circle cx="5" cy="12" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /><circle cx="19" cy="12" r="1" fill="currentColor" /></Icon> }
-export function StarIcon({ filled = false, ...props }: IconProps & { readonly filled?: boolean }) { return <Icon {...props}><path d={STAR_PATH} fill={filled ? 'currentColor' : 'none'} /></Icon> }
+export function StarIcon(props: IconProps) { return <Icon {...props}><path d={STAR_PATH} /></Icon> }
 export function BookIcon(props: IconProps) { return <Icon {...props}><path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4zM12 6v15" /></Icon> }
 export function WriteIcon(props: IconProps) { return <Icon {...props}><path d="m15 4 5 5-10 10H5v-5zM13 6l5 5" /></Icon> }
 export function WriteBackIcon(props: IconProps) { return <Icon {...props}><path d="M20 9V4H4v16h6M15 9H8l3-3M18.5 11.5l3 3-6.5 6.5h-3v-3z" /></Icon> }

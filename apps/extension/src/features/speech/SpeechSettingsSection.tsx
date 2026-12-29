@@ -12,7 +12,8 @@ import { speechSampleText } from './speech-language'
 import { useSpeech, type SpeechOperation } from './use-speech'
 import { useGeneralExit, useGeneralSection } from '../settings/general-section-context'
 import { SettingsRow } from '../settings/SettingsRow'
-import { PlusIcon, SpeakerIcon, StopIcon, TrashIcon } from '../../ui/icons'
+import { SpeakButton } from '../../ui/buttons'
+import { PlusIcon, TrashIcon } from '../../ui/icons'
 import { RangeSlider } from '../../ui/RangeSlider'
 
 interface VoiceOption {
@@ -122,12 +123,12 @@ export function SpeechSettingsSection({ value, onChange, synthesizer, disabled =
                                 disabled={disabled} scope={[scope.identity, index, preference.language, preference.voiceURI]} canStart={() => scope.canStart()}
                                 onChange={(selectedValue) => update(index, { voiceURI: selectedValue })}
                                 options={optionsFor(preference.language, preference.voiceURI).map(voice => ({ value: voice.voiceURI, label: voiceLabel(voice) }))} /></label>
-                            <div className="row voice-actions"><button type="button" className="quiet" aria-pressed={speaking} disabled={!synthesizer.available} onClick={() => {
+                            <div className="row voice-actions"><SpeakButton speaking={speaking} className="quiet" disabled={!synthesizer.available} onClick={() => {
                                 if (!scope.canStart()) return
                                 const current = reader.getState(), preview = active.current
                                 if (preview?.preference === preference && current.status === 'speaking' && current.operation === preview.operation) stopPreview()
                                 else active.current = { preference, operation: reader.speak('result', speechSampleText(preference.language), preference.language) }
-                            }}>{speaking ? <StopIcon /> : <SpeakerIcon />}{speaking ? common.t('action.stop') : t.t('speech.preview')}</button>
+                            }}>{speaking ? common.t('action.stop') : t.t('speech.preview')}</SpeakButton>
                             <button type="button" className="quiet danger" onClick={() => {
                                 if (!scope.canStart()) return
                                 if (preference === active.current?.preference) stopPreview()

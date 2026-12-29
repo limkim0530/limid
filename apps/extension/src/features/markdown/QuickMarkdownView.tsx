@@ -27,6 +27,6 @@ export default function QuickMarkdownView(props: MarkdownViewProps) {
     if (view?.text === props.text && view.tokens) return <MarkdownTokensView {...props} tokens={view.tokens} />
     return <>
         <PlainResultText text={props.text} controls={props.controls} wordHover={props.wordHover ?? false} />
-        {view?.text === props.text && view.failed ? <p className="ai-card__muted" role="status">{quick.t('card.markdownUnavailable')} <button type="button" className="ai-btn" onClick={() => { setView(undefined); setRetry(value => value + 1) }}>{quick.t('card.retryDisplay')}</button></p> : null}
+        {view?.text === props.text && view.failed ? <p className="ai-card__muted" role="status">{quick.t('card.markdownUnavailable')} <button type="button" className="ai-btn small" onClick={() => { setView(undefined); setRetry(value => value + 1) }}>{quick.t('card.retryDisplay')}</button></p> : null}
     </>
 }

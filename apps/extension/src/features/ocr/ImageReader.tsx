@@ -71,10 +71,10 @@ export function ImageReader({ ocr, connect, accept, cancel, openOptions }: Image
                         onCompositionStart={() => { composition.current = true; setComposing(true) }} onCompositionEnd={() => { composition.current = false; setComposing(false) }} />
                     <div className="ocr-review-meta"><p id={hintId}>{t.t(truncated ? 'review.hintLimited' : 'review.hint')}</p><span className={count > limit ? 'over-limit' : ''}>{t.t('review.count', { count: count.toLocaleString(t.locale), limit: limit.toLocaleString(t.locale) })}</span></div>
                 </div>
-                <button className="quiet ocr-back" onClick={reader.back}><ChevronLeftIcon />{t.t('review.back')}</button>
+                <button className="accent small ocr-back" onClick={reader.back}><ChevronLeftIcon />{t.t('review.back')}</button>
             </> : image && <>
                 <div className="ocr-file"><div className="ocr-file-info"><ImageIcon /><span className="ocr-filename" title={name}>{name}</span><span className="ocr-dimensions">{t.t('preview.size', { width: image.width, height: image.height })}</span></div>
-                    <button className="quiet ocr-link" disabled={busy} onClick={reader.beginImport}>{t.t('import.change')}</button>
+                    <button className="accent small ocr-link" disabled={busy} onClick={reader.beginImport}>{t.t('import.change')}</button>
                 </div>
                 {preview}
                 {selected && selected.width * selected.height > 4_000_000 && <p>{t.t('notice.large')}</p>}
@@ -86,7 +86,7 @@ export function ImageReader({ ocr, connect, accept, cancel, openOptions }: Image
                     options={[{ value: 'zh-Hans+en', label: t.t('language.mixed') }, { value: 'en', label: t.t('language.english') }]} /></div>}
             </>}
             {notice && notice !== 'running' && <div className="ocr-notice" role="status">{typeof notice === 'string' ? t.t(`notice.${notice}`) : <>{errorText(notice.error, common)}
-                {notice.error.code === 'CONFIG_INVALID' ? <button className="quiet ocr-link" onClick={openOptions}>{common.t('action.openSettings')}</button> : null}</>}</div>}
+                {notice.error.code === 'CONFIG_INVALID' ? <button className="accent small ocr-link" onClick={openOptions}>{common.t('action.openSettings')}</button> : null}</>}</div>}
         </div>
         <div className="ocr-footer">
             {busy && <p role="status">{byModel ? t.t('notice.runningModel', receiver) : t.t('notice.running')}</p>}

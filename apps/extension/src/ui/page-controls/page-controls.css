@@ -1,7 +1,8 @@
-/* Page-only styles: portals stay in the adopting surface or its nearest Panel popover. */
+/* Page-only styles: portals stay in the adopting surface or its nearest Panel popover.
+   A drop-down is a form field, so its text is as large as in the inputs around it. */
 .ui-controls button.page-select-trigger {
     width: 100%; min-width: 0; max-width: 100%; justify-content: space-between;
-    padding: 5px 9px; border-color: var(--control-line); border-radius: var(--ui-radius-md); color: var(--text); font-weight: var(--ui-weight-regular); text-align: left;
+    padding: 5px 9px; border-color: var(--control-line); border-radius: var(--ui-radius-md); color: var(--text); font-size: inherit; font-weight: var(--ui-weight-regular); text-align: left;
 }
 .ui-controls button.page-select-trigger:hover:not(:disabled) { border-color: var(--control-line-hover); }
 .ui-controls button.page-select-trigger:disabled { background: var(--inset); color: var(--muted); }

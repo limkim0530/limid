@@ -55,7 +55,7 @@ for (const variant of [
     await page.mouse.move(start.x, start.y)
     expect(await handle.evaluate(node => node.matches(':hover'))).toBe(true)
     await expect(handle).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-    await expect(dialog.locator('.ocr-link')).toHaveCSS('color', await handle.evaluate(node => getComputedStyle(node, '::after').backgroundColor))
+    expect(await dialog.evaluate(node => { const probe = document.createElement('i'); probe.style.color = 'var(--accent)'; node.append(probe); const { color } = getComputedStyle(probe); probe.remove(); return color })).toBe(await handle.evaluate(node => getComputedStyle(node, '::after').backgroundColor))
     await page.mouse.down()
     await page.mouse.move(start.x + bounds.width * .1, start.y + bounds.height * .1); await page.mouse.up()
     await expect.poll(async () => (await area.boundingBox())!.width).toBeLessThan(before!.width)

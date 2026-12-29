@@ -68,7 +68,7 @@ describe('card activity is separate from its actual task and translation owner',
         await click('Retry')
         expect(reads).toHaveLength(2)
         await act(async () => reads[0]!.resolve(envelope()))
-        expect(inputs).toHaveLength(0); expect(element.querySelector('.ai-card__stop')).not.toBeNull()
+        expect(inputs).toHaveLength(0); expect(element.querySelector('.ai-btn.danger')).not.toBeNull()
         await act(async () => reads[1]!.resolve(envelope()))
         expect(inputs).toHaveLength(1); expect(element.textContent).not.toContain('Request was not sent.')
     })

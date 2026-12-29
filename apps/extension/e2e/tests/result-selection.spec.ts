@@ -347,7 +347,7 @@ for (const surface of ['quick', 'panel'] as const) test.describe(`${surface} sel
             const actions = ui.root.locator('.ai-card__primary-actions button')
             await expect(actions.nth(0)).toHaveAccessibleName('Copy')
             await expect(actions.nth(1)).toHaveAccessibleName('Listen')
-            await expect(actions.nth(2)).toHaveClass(/ai-card__collect/)
+            await expect(actions.nth(2)).toHaveClass(/save-button/)
             await expect(actions.nth(0)).toHaveText('')
             await expect(actions.nth(1)).toHaveText('')
         }

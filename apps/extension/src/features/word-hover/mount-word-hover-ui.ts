@@ -200,6 +200,7 @@ export function mountWordHoverUi(initial: WordHoverOptions): WordHoverHandle {
         const save = makeButton(() => { void updateVocabulary(vocabularyError !== 'checkFailed') })
         const details = makeButton(openDetails), close = makeButton(dismiss)
         const head = document.createElement('div'), word = document.createElement('div'), actions = document.createElement('div')
+        pronounce.className = 'speak-button'; save.className = 'save-button'; retry.className = details.className = 'accent small'
         head.className = 'ai-word-head'; word.className = 'ai-word-term'; actions.className = 'ai-word-actions'
         word.append(title, phonetic); actions.append(pronounce, save, close); head.append(word, actions)
         const footer = document.createElement('div'); footer.className = 'ai-word-footer'; footer.append(details)

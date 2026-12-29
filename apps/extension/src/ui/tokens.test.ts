@@ -50,6 +50,30 @@ describe.each([['light', 'white'], ['light', 'black'], ['dark', 'white'], ['dark
     })
 })
 
+describe.each(['light', 'dark'] as const)('%s button colors', (theme) => {
+    const color = (name: string): Color => hex(themed(palette, name, theme))
+    // The word card and the cards are translucent, so the page behind them counts as well.
+    const glass = rgba(themed(tokens, '--ui-glass-float', theme)), surfaces = [color('--ai-bg'), ...[WHITE, BLACK].map(page => over(glass.color, glass.alpha, page))]
+    const share = (name: string): number => Number(/^color-mix\(in srgb, var\(--ai-[a-z]+\) ([\d.]+)%, (?:transparent|var\(--ai-bg\))\)$/.exec(themed(palette, name, theme))![1]) / 100
+
+    it('keeps deleting and stopping readable at rest and under the pointer', () => {
+        for (const surface of surfaces) for (const alpha of [0, share('--ai-danger-hover')]) expect(contrast(color('--ai-danger'), over(color('--ai-danger'), alpha, surface))).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it('keeps accent text readable without a background, under the pointer and on the soft accent', () => {
+        for (const surface of surfaces) for (const alpha of [0, share('--ai-link-hover')]) expect(contrast(color('--ai-accent-hover'), over(color('--ai-accent'), alpha, surface))).toBeGreaterThanOrEqual(4.5)
+        for (const background of [color('--ai-accent-soft'), ...['--ai-soft-hover', '--ai-soft-active'].map(name => over(color('--ai-accent'), share(name), color('--ai-bg')))]) expect(contrast(color('--ai-accent-hover'), background)).toBeGreaterThanOrEqual(4.5)
+        // A switch that is on has the plain accent at rest and the stronger one under the pointer.
+        expect(contrast(color('--ai-accent'), color('--ai-accent-soft'))).toBeGreaterThanOrEqual(4.5)
+    })
+})
+
+it('writes both dark palettes the same, name by name', () => {
+    const blocks = [...palette.matchAll(/\{\s*--ai-scheme: dark;([^}]*)\}/g)].map(match => match[1]!.trim().split(/;\s*/))
+    expect(blocks).toHaveLength(2)
+    expect(blocks[0]).toEqual(blocks[1])
+})
+
 it('lets every floating background reach under its translucent border', () => {
     for (const path of ['./card.css', '../features/selection/trigger.css', '../features/word-hover/word-hover.css', '../features/quick-translation/card-sizing.css', '../features/region-capture/region-capture.css']) expect(read(path)).not.toContain('padding-box')
 })
@@ -87,7 +111,7 @@ function worstPoint(paint: ReturnType<typeof readBackground>, height: number, te
 
 describe('extension page frosted mist canvas and surfaces', () => {
     const surfaceDarkTokens = [
-        '--bg', '--accent-soft', '--accent-line', '--danger', '--eyebrow',
+        '--bg', '--eyebrow',
         '--md-code-bg', '--md-pre-bg', '--md-pre-border', '--md-th-bg',
         '--ui-glass-surface', '--ui-glass-sidebar', '--ui-glass-topbar',
         '--ui-glass-border', '--ui-glass-divider', '--ui-glass-subtle', '--tint', '--canvas-top', '--canvas-bottom', '--mist-top', '--mist-middle', '--ui-ambient-bg', '--ui-glass-seamless',

@@ -175,18 +175,18 @@ for (const surface of ['Panel', 'Quick'] as const) {
             await clock.runFor(1)
             await expect(popup).toContainText('attentive and thoughtful')
             await expect(popup.locator('input,form')).toHaveCount(0)
-            const { pressed, hovered, plainHovered } = await popup.evaluate(element => {
+            const { pressed, hovered, savedHovered } = await popup.evaluate(element => {
                 const probe = document.createElement('span')
                 element.append(probe)
                 const mix = (percent: number) => {
                     probe.style.backgroundColor = `color-mix(in srgb, #2563eb ${percent}%, white)`
                     return getComputedStyle(probe).backgroundColor
                 }
-                const colors = { pressed: mix(12), hovered: mix(18) }
-                probe.style.color = '#2563eb'; probe.style.backgroundColor = 'var(--ai-btn-hover, color-mix(in srgb, currentColor 8%, transparent))'
-                const plainHovered = getComputedStyle(probe).backgroundColor
+                const colors = { pressed: 'rgb(236, 242, 254)', hovered: mix(14) }
+                probe.style.backgroundColor = 'color-mix(in srgb, #2563eb 9%, transparent)'
+                const savedHovered = getComputedStyle(probe).backgroundColor
                 probe.remove()
-                return { ...colors, plainHovered }
+                return { ...colors, savedHovered }
             })
             if (surface === 'Quick') await expect(card(page).locator('.ai-card__pin')).toHaveCSS('background-color', pressed)
             await page.screenshot({ path: info.outputPath('repeat.png') })
@@ -201,9 +201,9 @@ for (const surface of ['Panel', 'Quick'] as const) {
             const saved = popup.getByRole('button', { name: 'Remove word', exact: true })
             await expect(saved).toHaveAttribute('aria-pressed', 'true')
             await expect(saved).toHaveCSS('opacity', '1')
-            await expect(saved).toHaveCSS('background-color', plainHovered)
+            await expect(saved).toHaveCSS('background-color', savedHovered)
             await expect(saved.locator('svg path')).toHaveAttribute('d', STAR_PATH)
-            await expect(saved.locator('svg path')).toHaveCSS('fill', style.color)
+            await expect(saved.locator('svg path')).toHaveCSS('fill', 'rgb(29, 78, 216)')
             expect((await wordData(options)).vocabulary[0]?.term).toBe('careful')
             const pronounce = popup.getByRole('button', { name: 'Pronounce', exact: true })
             await pronounce.click()
@@ -212,6 +212,7 @@ for (const surface of ['Panel', 'Quick'] as const) {
             await expect(stop).toHaveCSS('background-color', hovered)
             // As in the card and the side panel, a saved word is a filled star without a background.
             await expect(saved).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+            await expect(saved.locator('svg path')).toHaveCSS('fill', style.color)
             await expect(stop).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
             await expect(stop.locator('svg path')).toHaveAttribute('d', STOP_PATH)
             await expect(stop.locator('svg path')).toHaveCSS('stroke-width', '1.5px')

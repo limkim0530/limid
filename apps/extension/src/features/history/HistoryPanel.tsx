@@ -6,6 +6,7 @@ import { languageName } from '../../i18n/language-names'
 import { commonMessages } from '../../i18n/messages/common'
 import { sidepanelMessages } from '../../i18n/messages/sidepanel'
 import { useMessages } from '../../i18n/react'
+import { SaveButton } from '../../ui/buttons'
 import { BookIcon, ChevronDownIcon, ChevronRightIcon, CopyIcon, TrashIcon } from '../../ui/icons'
 import type { HistoryClient } from '../../platform/chrome/runtime/history-client'
 import { sameTask } from '../workbench/navigation'
@@ -101,9 +102,9 @@ export function HistoryPanel({ client, enabled, markdown, canOpen, onOpen, onOpe
                 </div>
             </div>
             <div className="record-scroll" tabIndex={0} role="region" aria-label={panel.t('history.label')}>
-            {!enabled ? <p className="hint">{panel.t('history.off')} <button type="button" onClick={onOpenSettings}>{common.t('action.openSettings')}</button></p> : null}
+            {!enabled ? <p className="hint">{panel.t('history.off')} <button type="button" className="link" onClick={onOpenSettings}>{common.t('action.openSettings')}</button></p> : null}
             {state.operationError !== undefined ? <div className="alert" role="alert">{failureText(state.operationError, common, panel.t('history.updateFailed'))}</div> : null}
-            {state.error !== undefined ? <div className="alert" role="alert">{failureText(state.error, common, panel.t('history.loadFailed'))} <button ref={actions.retryButton} type="button" onClick={() => void history.reload()}>{common.t('action.retry')}</button></div> : null}
+            {state.error !== undefined ? <div className="alert" role="alert">{failureText(state.error, common, panel.t('history.loadFailed'))} <button ref={actions.retryButton} type="button" className="small" onClick={() => void history.reload()}>{common.t('action.retry')}</button></div> : null}
             {state.loading ? <p className="hint record-status" role="status">{common.t('action.loading')}</p> : null}
             {!state.loading && !state.writing && !state.truncated && !state.items.length && state.error === undefined ? <p className="empty-inline">{empty}</p> : null}
             {[...historyCalendar(state.items, now())].map(group => (
@@ -125,7 +126,7 @@ export function HistoryPanel({ client, enabled, markdown, canOpen, onOpen, onOpe
                                     <button type="button" className="quiet record-toggle record-disclosure" aria-expanded={open} aria-controls={id} aria-label={disclosureLabel} title={disclosureLabel} onClick={event => details.toggle(event, item)}>
                                         {open ? <ChevronDownIcon /> : <ChevronRightIcon />}<span className="record-preview"><span className="history-text">{recordPreview(item.text, 240)}</span><span className="history-result">{recordPreview(displayResult, 240)}</span></span>
                                     </button>
-                                    <button type="button" className="record-icon-button history-star" aria-pressed={item.favorite} aria-label={starLabel} title={starLabel} disabled={disabled} onClick={event => modify(event, item, 'star')}><RecordIcon name="star" filled={item.favorite} /></button>
+                                    <SaveButton saved={item.favorite} className="quiet icon-button history-star" aria-label={starLabel} title={starLabel} disabled={disabled} onClick={event => modify(event, item, 'star')} />
                                 </div>
                                 <div id={id} className="record-details" hidden={!open} onFocus={details.focusEntered} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) details.focusLeft() }}>
                                     {open ? <>
@@ -147,13 +148,13 @@ export function HistoryPanel({ client, enabled, markdown, canOpen, onOpen, onOpe
                                                 : <p className="history-result-full">{displayResult}</p>}
                                         </div>
                                         <div className="row record-actions">
-                                            <button type="button" className="quiet" onClick={event => { const scope = details.capture(item, event.currentTarget); if (scope) void copy(scope, item.result) }}><CopyIcon />{panel.t('history.copyResult')}</button>
-                                            <button type="button" className="quiet record-open" disabled={!canOpen || state.writing || actions.operating} onClick={event => {
+                                            <button type="button" className="quiet small" onClick={event => { const scope = details.capture(item, event.currentTarget); if (scope) void copy(scope, item.result) }}><CopyIcon />{panel.t('history.copyResult')}</button>
+                                            <button type="button" className="quiet small record-open" disabled={!canOpen || state.writing || actions.operating} onClick={event => {
                                                 if (!canOpen || actions.isBusy()) return
                                                 const scope = details.capture(item, event.currentTarget)
                                                 if (scope) { actions.dismiss(); onOpen(item, scope) }
                                             }}><BookIcon />{panel.t('record.open')}</button>
-                                            <button type="button" className="quiet danger" disabled={disabled} onClick={event => modify(event, item, 'delete')}><TrashIcon />{common.t('action.delete')}</button>
+                                            <button type="button" className="quiet small danger" disabled={disabled} onClick={event => modify(event, item, 'delete')}><TrashIcon />{common.t('action.delete')}</button>
                                         </div>
                                         {copyStatus === 'copied' ? <p className="hint" role="status">{common.t('action.copied')}</p> : null}
                                         {copyStatus === 'failed' ? <p className="alert" role="alert">{panel.t('history.copyUnavailable')}</p> : null}
@@ -171,8 +172,8 @@ export function HistoryPanel({ client, enabled, markdown, canOpen, onOpen, onOpe
                 {actions.confirmClear ? <div ref={actions.clearGroup} className="history-clear-confirm" role="group" aria-label={panel.t('history.confirmClear')}>
                     <p>{panel.t('history.confirmClear')}</p>
                     <div className="row">
-                        <button ref={actions.confirmButton} type="button" className="danger" disabled={disabled || !state.count} onClick={event => { details.invalidate(); void actions.run(event.currentTarget, history.clear, success => success ? searchInput.current : actions.confirmButton.current, true) }}>{panel.t('history.deleteAll')}</button>
-                        <button type="button" disabled={state.writing || actions.operating} onClick={actions.cancelClear}>{common.t('action.keep')}</button>
+                        <button ref={actions.confirmButton} type="button" className="small danger" disabled={disabled || !state.count} onClick={event => { details.invalidate(); void actions.run(event.currentTarget, history.clear, success => success ? searchInput.current : actions.confirmButton.current, true) }}><TrashIcon />{panel.t('history.deleteAll')}</button>
+                        <button type="button" className="small" disabled={state.writing || actions.operating} onClick={actions.cancelClear}>{common.t('action.keep')}</button>
                     </div>
                 </div> : <button ref={actions.clearButton} type="button" className="quiet danger" disabled={disabled || !state.count} onClick={() => { details.invalidate(); actions.showClear() }}><TrashIcon />{panel.t('history.clearAll')}</button>}
             </div>

@@ -15,9 +15,9 @@
     --accent-hover: var(--ai-accent-hover);
     --on-accent: var(--ai-on-accent);
     --focus: var(--ai-focus);
-    --accent-soft: #ecf2fe;
-    --accent-line: #bfd4fc;
-    --danger: #ad303b;
+    --accent-soft: var(--ai-accent-soft);
+    --accent-line: var(--ai-accent-line);
+    --danger: var(--ai-danger);
     --eyebrow: var(--accent);
     --md-code-bg: rgba(127, 127, 127, 0.16);
     --md-pre-bg: rgba(127, 127, 127, 0.12);
@@ -46,9 +46,6 @@
 :root[data-theme='dark'] {
     color-scheme: dark;
     --bg: #10131a;
-    --accent-soft: #21314f;
-    --accent-line: #4d6fa6;
-    --danger: #ff9fa5;
     --eyebrow: #9fd5c0;
     --md-code-bg: rgba(255, 255, 255, 0.12);
     --md-pre-bg: rgba(255, 255, 255, 0.07);
@@ -72,9 +69,6 @@
     :root:not([data-theme='light']) {
         color-scheme: dark;
         --bg: #10131a;
-        --accent-soft: #21314f;
-        --accent-line: #4d6fa6;
-        --danger: #ff9fa5;
         --eyebrow: #9fd5c0;
         --md-code-bg: rgba(255, 255, 255, 0.12);
         --md-pre-bg: rgba(255, 255, 255, 0.07);
@@ -95,9 +89,7 @@
         --ui-glass-seamless: radial-gradient(ellipse 95% 72% at 14% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%), radial-gradient(ellipse 80% 68% at 90% 16%, color-mix(in srgb, var(--tint) 11%, transparent), transparent 74%), linear-gradient(180deg, var(--mist-top) 0%, var(--mist-middle) 50%, var(--surface) 100%);
     }
 }
-:root[data-accent='custom'] { --accent-soft: var(--ui-accent-light-soft); --accent-line: var(--ui-accent-light-line); --eyebrow: var(--accent); }
-:root[data-accent='custom'][data-theme='dark'] { --accent-soft: var(--ui-accent-dark-soft); --accent-line: var(--ui-accent-dark-line); }
-@media (prefers-color-scheme: dark) { :root[data-accent='custom']:not([data-theme='light']) { --accent-soft: var(--ui-accent-dark-soft); --accent-line: var(--ui-accent-dark-line); } }
+:root[data-accent='custom'] { --eyebrow: var(--accent); }
 /* A custom accent or tint recolors the whole page background through these variables only, so the
    reduced transparency and forced color rules below still replace the finished backgrounds. */
 :root[data-tint] { --tint: var(--ui-tint-light); --tint-soft: var(--ui-tint-light); --canvas-top: color-mix(in srgb, var(--tint) 5%, #f1f3f6); --canvas-bottom: color-mix(in srgb, var(--tint) 7%, #ebedf2); --mist-top: color-mix(in srgb, var(--tint) 7%, #eff1f5); --mist-middle: color-mix(in srgb, var(--tint) 4%, #f5f6f9); --mist-low: color-mix(in srgb, var(--tint) 2%, #fbfbfd); }
@@ -105,7 +97,7 @@
 @media (prefers-color-scheme: dark) { :root[data-tint]:not([data-theme='light']) { --tint: var(--ui-tint-dark); --canvas-top: #13161f; --canvas-bottom: #0c0f16; --mist-top: #12151e; --mist-middle: #141822; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); }
-button, input, textarea, select { font: inherit; }
+button, input, textarea, select { font: inherit; } /* ui-style-allow: reset */
 button { cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: var(--ui-radius-md); padding: calc(8px * var(--ui-spacing-scale, 1)) calc(12px * var(--ui-spacing-scale, 1)); font-weight: var(--ui-weight-medium); transition: background-color var(--ui-motion-fast), border-color var(--ui-motion-fast), color var(--ui-motion-fast); }
 button:hover:not(:disabled) { background: var(--inset); border-color: var(--accent-line); }
 button:disabled { opacity: .5; cursor: default; }
@@ -113,9 +105,9 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
 :root[data-accent='custom'] button.primary:hover:not(:disabled) { filter: none; background: var(--accent-hover); }
 :root[data-accent='custom'] button.primary { transition: none; }
-:root[data-accent='custom'] :is(button[aria-pressed='true'], .radio:has(input:checked)) { color: var(--accent); }
+:root[data-accent='custom'] .radio:has(input:checked) { color: var(--accent); }
 :root[data-accent='custom'] :is(input[type='checkbox'], input[type='radio']) { accent-color: var(--accent); }
-button, input:not([type='checkbox']):not([type='radio']), textarea, select, .checkbox, .radio, summary { min-height: 28px; }
+button, input:not([type='checkbox']):not([type='radio']), textarea, select, .checkbox, .radio, summary { min-height: 28px; } /* ui-style-allow: the smallest height of any control */
 button.danger { color: var(--danger); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 input, textarea, select { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: var(--ui-radius-md); padding: calc(10px * var(--ui-spacing-scale, 1)) calc(12px * var(--ui-spacing-scale, 1)); min-width: 0; }
@@ -179,7 +171,7 @@ p { margin: 0 0 calc(12px * var(--ui-spacing-scale, 1)); }
 @media (prefers-contrast: more) { button, input:not([type='checkbox']):not([type='radio']), textarea, select, .inset, .alert, .notice { border-width: 2px; } }
 /* System colors win over both custom theme groups, including an explicit dark theme. */
 @media (forced-colors: active) {
-    :root, :root[data-theme='dark'], :root:not([data-theme='light']), :root[data-accent='custom'], :root[data-accent='custom'][data-theme='dark'], :root[data-accent='custom']:not([data-theme='light']) { --bg: Canvas; --surface: Canvas; --text: CanvasText; --muted: CanvasText; --line: CanvasText; --inset: Canvas; --accent: Highlight; --accent-hover: Highlight; --on-accent: HighlightText; --accent-soft: Canvas; --accent-line: Highlight; --focus: Highlight; --eyebrow: CanvasText; --ui-glass-surface: Canvas; --ui-glass-sidebar: Canvas; --ui-glass-topbar: Canvas; --ui-glass-border: CanvasText; --ui-glass-divider: CanvasText; --ui-glass-subtle: Canvas; --ui-glass-blur-card: none; --ui-ambient-bg: Canvas; --ui-glass-seamless: Canvas; }
+    :root, :root[data-theme='dark'], :root:not([data-theme='light']), :root[data-accent='custom'], :root[data-accent='custom'][data-theme='dark'], :root[data-accent='custom']:not([data-theme='light']) { --bg: Canvas; --surface: Canvas; --text: CanvasText; --muted: CanvasText; --line: CanvasText; --inset: Canvas; --accent: Highlight; --accent-hover: Highlight; --on-accent: HighlightText; --focus: Highlight; --eyebrow: CanvasText; --ui-glass-surface: Canvas; --ui-glass-sidebar: Canvas; --ui-glass-topbar: Canvas; --ui-glass-border: CanvasText; --ui-glass-divider: CanvasText; --ui-glass-subtle: Canvas; --ui-glass-blur-card: none; --ui-ambient-bg: Canvas; --ui-glass-seamless: Canvas; }
     button { border-color: ButtonText; }
     button.primary { border-color: Highlight; }
     .alert { color: CanvasText; background: Canvas; }

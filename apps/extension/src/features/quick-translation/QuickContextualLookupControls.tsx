@@ -18,6 +18,6 @@ export function QuickContextualLookupControls({ options, originalTools }: {
             <p aria-label={messages['lookup.source']}>{options.view.text}</p>
         </div> : null}
         {originalTools}
-        {!ui.mounted && ui.phase > 1 ? <button type="button" className="ai-btn" onClick={ui.retry}><RefreshIcon />{messages[ui.phase === 3 ? 'lookup.controls.paused' : 'lookup.controls.unavailable']}</button> : null}
+        {!ui.mounted && ui.phase > 1 ? <button type="button" className="ai-btn small" onClick={ui.retry}><RefreshIcon />{messages[ui.phase === 3 ? 'lookup.controls.paused' : 'lookup.controls.unavailable']}</button> : null}
     </section>
 }

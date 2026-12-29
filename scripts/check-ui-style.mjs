@@ -2,7 +2,8 @@
 /**
  * Automated UI style gate: ensures extension stylesheets consume design tokens
  * from apps/extension/src/ui/tokens.css rather than hardcoding radii, spacing
- * gaps, font sizes, shadows, or transition durations.
+ * gaps, font sizes, shadows, or transition durations. Outside src/ui, buttons
+ * also keep the shared sizes and colors: a feature picks them with a class.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -17,6 +18,7 @@ export const EXEMPT_FILES = new Set([
 ])
 
 const SURFACE_CSS_PATH = 'apps/extension/src/features/translation/surface.css'
+const SHARED_UI_ROOT = 'apps/extension/src/ui/'
 const SCAN_ROOTS = ['apps/extension/src', 'apps/extension/entrypoints']
 
 const ALLOW_START = /^\/\*\s*ui-style-allow(?=$|[:\s*])/i
@@ -33,6 +35,10 @@ const GAP_TOKEN_RE = /^(?:var\(--ui-space-[a-z0-9-]+\)|0|var\(--reading-tools-ga
 const FONT_SIZE_VALUE_RE = /^(?:var\(--ui-text-[a-z0-9-]+\)|inherit|(?:\d+(?:\.\d+)?|\.\d+)em)$/i
 const TIME_LITERAL_RE = /(?:^|[\s,(])(?:\d+(?:\.\d+)?|\.\d+)m?s(?=$|[\s,)])/i
 const VAR_CALL_RE = /var\(\s*(--[a-z0-9-]+)/gi
+const BUTTON_SIZE_PROP_RE = /^(?:(?:min-)?(?:height|block-size)|font-size|font)$/
+const BUTTON_LOOK_PROP_RE = /^(?:color|background|background-color)$/
+const BUTTON_COLOR_TOKEN_RE = /^--ai-(?:link|soft|danger)-(?:hover|active)$/
+const BUTTON_TAG_RE = /<(?:button|SaveButton|SpeakButton)(?=[\s>])/g
 
 /**
  * @typedef {{ file: string; line: number; property: string; message: string }} StyleViolation
@@ -43,18 +49,18 @@ function normalizePath(path) {
     return path.replace(/\\/g, '/')
 }
 
-/** @param {string} dir @returns {string[]} */
-function listCssFiles(dir) {
+/** @param {string} dir @param {string} extension @returns {string[]} */
+function listFiles(dir, extension) {
     if (!existsSync(dir)) return []
     const stats = statSync(dir)
-    if (stats.isFile()) return dir.endsWith('.css') ? [dir] : []
+    if (stats.isFile()) return dir.endsWith(extension) ? [dir] : []
     /** @type {string[]} */
     const out = []
     for (const entry of readdirSync(dir)) {
         if (entry === 'node_modules') continue
         const full = join(dir, entry)
-        if (statSync(full).isDirectory()) out.push(...listCssFiles(full))
-        else if (entry.endsWith('.css')) out.push(full)
+        if (statSync(full).isDirectory()) out.push(...listFiles(full, extension))
+        else if (entry.endsWith(extension)) out.push(full)
     }
     return out
 }
@@ -105,12 +111,81 @@ function splitValueTokens(value) {
 }
 
 /**
+ * Split a selector at top-level characters, ignoring everything inside parens and brackets.
+ * @param {string} selector
+ * @param {RegExp} separator
+ * @returns {string[]}
+ */
+function splitSelector(selector, separator) {
+    /** @type {string[]} */
+    const parts = []
+    let current = ''
+    let depth = 0
+    for (const ch of selector) {
+        if (ch === '(' || ch === '[') depth += 1
+        if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1)
+        if (depth === 0 && separator.test(ch)) { parts.push(current); current = ''; continue }
+        current += ch
+    }
+    parts.push(current)
+    return parts.map(part => part.trim()).filter(Boolean)
+}
+
+/**
+ * Whether a rule styles a button itself, not something inside it or drawn by a pseudo-element.
+ * @param {string} selector
+ * @param {ReadonlySet<string>} buttonClasses
+ * @returns {boolean}
+ */
+function targetsButton(selector, buttonClasses) {
+    return splitSelector(selector, /,/).some((part) => {
+        const subject = splitSelector(part, /[\s>+~]/).at(-1) ?? ''
+        if (subject.includes('::')) return false
+        const nested = [...subject.matchAll(/:(?:is|where)\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)].map(match => match[1] ?? '')
+        const own = subject.replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '')
+        return /^button(?![\w-])/.test(own)
+            || [...own.matchAll(/\.([\w-]+)/g)].some(([, name = '']) => name === 'ai-btn' || name.startsWith('ai-btn--') || buttonClasses.has(name))
+            || nested.some(inner => targetsButton(inner, buttonClasses))
+    })
+}
+
+/**
+ * The class names written on buttons in a TSX file. Attributes may contain functions, so braces and quotes are followed.
+ * @param {string} source
+ * @returns {string[]}
+ */
+export function buttonClassNames(source) {
+    /** @type {string[]} */
+    const names = []
+    for (const match of source.matchAll(BUTTON_TAG_RE)) {
+        let depth = 0
+        let quote = ''
+        let end = match.index
+        for (; end < source.length; end += 1) {
+            const ch = source[end]
+            if (quote) {
+                if (ch === '\\') end += 1
+                else if (ch === quote) quote = ''
+            } else if (ch === '"' || ch === '\'' || ch === '`') quote = ch
+            else if (ch === '{') depth += 1
+            else if (ch === '}') depth -= 1
+            else if (ch === '>' && depth === 0) break
+        }
+        const value = /\bclassName=(?:"([^"]*)"|\{([^{}]*)\})/.exec(source.slice(match.index, end))
+        const literals = value?.[1] !== undefined ? [value[1]] : [...(value?.[2] ?? '').matchAll(/'([^']*)'/g)].map(literal => literal[1] ?? '')
+        names.push(...literals.flatMap(literal => literal.split(/\s+/)).filter(Boolean))
+    }
+    return names
+}
+
+/**
  * Check a single CSS file's contents against UI style token rules.
  * @param {string} source
  * @param {string} relativePath
+ * @param {ReadonlySet<string>} [buttonClasses] classes that TSX puts on buttons
  * @returns {StyleViolation[]}
  */
-export function checkCssSource(source, relativePath) {
+export function checkCssSource(source, relativePath, buttonClasses = new Set()) {
     const file = normalizePath(relativePath)
     if (EXEMPT_FILES.has(file)) return []
 
@@ -121,8 +196,10 @@ export function checkCssSource(source, relativePath) {
     const standaloneAllowLines = new Set()
     /** @type {StyleViolation[]} */
     const violations = []
-    /** @type {Array<{ raw: string; startLine: number; endLine: number }>} */
+    /** @type {Array<{ raw: string; startLine: number; endLine: number; selector: string }>} */
     const declarations = []
+    /** @type {string[]} */
+    const preludes = []
 
     let line = 1
     let braceDepth = 0
@@ -134,7 +211,7 @@ export function checkCssSource(source, relativePath) {
     const flushDeclaration = () => {
         const trimmed = buf.trim()
         if (braceDepth > 0 && trimmed && bufStartLine > 0) {
-            declarations.push({ raw: trimmed, startLine: bufStartLine, endLine: line })
+            declarations.push({ raw: trimmed, startLine: bufStartLine, endLine: line, selector: preludes.findLast(prelude => !prelude.startsWith('@')) ?? '' })
         }
         buf = ''
         bufStartLine = 0
@@ -214,6 +291,7 @@ export function checkCssSource(source, relativePath) {
 
         if (parenDepth === 0) {
             if (ch === '{') {
+                preludes.push(buf.trim())
                 buf = ''
                 bufStartLine = 0
                 braceDepth += 1
@@ -225,6 +303,7 @@ export function checkCssSource(source, relativePath) {
             }
             if (ch === '}') {
                 flushDeclaration()
+                preludes.pop()
                 braceDepth = Math.max(0, braceDepth - 1)
                 continue
             }
@@ -245,6 +324,18 @@ export function checkCssSource(source, relativePath) {
         const value = rawValue.replace(/\s*!important\s*$/i, '').trim()
         const exempted = allowLines.has(decl.startLine) || allowLines.has(decl.endLine) || standaloneAllowLines.has(decl.startLine - 1)
         if (exempted) continue
+
+        if (!file.startsWith(SHARED_UI_ROOT)) {
+            const token = [...value.matchAll(VAR_CALL_RE)].map((match) => match[1] ?? '').find((name) => BUTTON_COLOR_TOKEN_RE.test(name))
+            const reason = token !== undefined ? `"${token}" is a color of the shared buttons`
+                : BUTTON_SIZE_PROP_RE.test(property) && targetsButton(decl.selector, buttonClasses) ? `"${property}: ${value}" changes the size of a button; use the standard size or the class "small"`
+                    : BUTTON_LOOK_PROP_RE.test(property) && decl.selector.includes('[aria-pressed') && targetsButton(decl.selector, buttonClasses) ? `"${property}: ${value}" writes the look of a pressed button again`
+                        : undefined
+            if (reason !== undefined) {
+                violations.push({ file, line: decl.startLine, property, message: `${reason}. Pick a purpose from section 3.2 of ${STYLE_GUIDE_PATH}, or explain an exception with /* ui-style-allow: <reason> */.` })
+                continue
+            }
+        }
 
         if (CORE_TOKEN_RE.test(property)) {
             violations.push({
@@ -344,10 +435,12 @@ export function checkCssSource(source, relativePath) {
 export function checkUiStyles(rootDir = process.cwd()) {
     /** @type {StyleViolation[]} */
     const violations = []
+    const components = SCAN_ROOTS.flatMap((rootPath) => listFiles(join(rootDir, rootPath), '.tsx')).filter((path) => !path.endsWith('.test.tsx'))
+    const buttonClasses = new Set(components.flatMap((path) => buttonClassNames(readFileSync(path, 'utf8'))))
     for (const rootPath of SCAN_ROOTS) {
-        for (const fullPath of listCssFiles(join(rootDir, rootPath))) {
+        for (const fullPath of listFiles(join(rootDir, rootPath), '.css')) {
             const rel = normalizePath(relative(rootDir, fullPath))
-            violations.push(...checkCssSource(readFileSync(fullPath, 'utf8'), rel))
+            violations.push(...checkCssSource(readFileSync(fullPath, 'utf8'), rel, buttonClasses))
         }
     }
     return violations

@@ -2,7 +2,8 @@ import type { ReactNode, RefObject } from 'react'
 import { commonMessages } from '../../i18n/messages/common'
 import { sidepanelMessages } from '../../i18n/messages/sidepanel'
 import { useMessages } from '../../i18n/react'
-import { CopyIcon, MoreIcon, RefreshIcon, SpeakerIcon, StopIcon } from '../../ui/icons'
+import { SpeakButton } from '../../ui/buttons'
+import { CopyIcon, MoreIcon, RefreshIcon, StopIcon } from '../../ui/icons'
 import { isMarkdownOutput } from '../translation/output-rendering'
 import type { TranslationViewState } from '../translation/use-translation'
 import { PanelPopover } from './PanelPopover'
@@ -35,11 +36,11 @@ export function ResultToolbar({ result, markdown, copyStatus, taking, busy, spee
     const format = result.outputRenderingFormat === 'inherit' ? t.t('result.format.inherit', { format: formatName }) : formatName
     return <footer className="result-toolbar">
         <div className="result-actions">
-            <button type="button" className="quiet" disabled={!result.text || taking} onClick={onCopy}><CopyIcon />{copyStatus === 'copied' ? common.t('action.copied') : common.t('action.copy')}</button>
-            {speechAvailable ? <button type="button" className="quiet" disabled={!result.text || busy || taking} aria-pressed={speaking} onClick={onListen}>{speaking ? <StopIcon /> : <SpeakerIcon />}{speaking ? common.t('action.stopReading') : common.t('action.listen')}</button> : null}
+            <button type="button" className="quiet small" disabled={!result.text || taking} onClick={onCopy}><CopyIcon />{copyStatus === 'copied' ? common.t('action.copied') : common.t('action.copy')}</button>
+            {speechAvailable ? <SpeakButton speaking={speaking} className="quiet small" disabled={!result.text || busy || taking} onClick={onListen}>{speaking ? common.t('action.stopReading') : common.t('action.listen')}</SpeakButton> : null}
             {collect}
         </div>
-        {result.status === 'completed' && !busy ? <button type="button" className="quiet" disabled={!canTranslateAgain} onClick={onTranslateAgain}><RefreshIcon />{common.t('action.translateAgain')}</button> : null}
+        {result.status === 'completed' && !busy ? <button type="button" className="quiet small" disabled={!canTranslateAgain} onClick={onTranslateAgain}><RefreshIcon />{common.t('action.translateAgain')}</button> : null}
         <PanelPopover open={open} onOpenChange={onOpenChange} disabled={!result.text && !options} title={t.t('result.options')} closeLabel={t.t('result.close')}
             triggerLabel={t.t('result.options')} triggerClassName="quiet icon-button result-options-trigger" triggerContent={<MoreIcon />}
             placement="top-end" overlay={overlay} boundary={boundary} fallbackFocus={fallbackFocus}>
@@ -48,7 +49,7 @@ export function ResultToolbar({ result, markdown, copyStatus, taking, busy, spee
                 {options}
             </div>
         </PanelPopover>
-        {busy ? <button type="button" className="quiet result-stop" onClick={onStop}><StopIcon />{common.t('action.stop')}</button> : null}
+        {busy ? <button type="button" className="quiet small danger result-stop" onClick={onStop}><StopIcon />{common.t('action.stop')}</button> : null}
         {feedback}
     </footer>
 }

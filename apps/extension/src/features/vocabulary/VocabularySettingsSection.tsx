@@ -131,11 +131,11 @@ export function VocabularySettingsSection({ value, onChange, client }: { value: 
                     {confirm ? <div ref={confirmGroup} className="notice stack history-settings-confirm" role="group" aria-label={t.t('vocabulary.confirmClear')} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelConfirmation() } }}>
                         <p>{t.t('vocabulary.confirmClear')}</p>
                         <div className="row">
-                            <button ref={confirmDelete} type="button" className="quiet danger" disabled={operating || state.loading || state.writing || state.error !== undefined || !state.count} onClick={() => void clear()}><TrashIcon />{t.t('vocabulary.deleteAll')}</button>
+                            <button ref={confirmDelete} type="button" className="danger" disabled={operating || state.loading || state.writing || state.error !== undefined || !state.count} onClick={() => void clear()}><TrashIcon />{t.t('vocabulary.deleteAll')}</button>
                             <button type="button" disabled={state.writing || operating} onClick={cancelConfirmation}>{common.t('action.keep')}</button>
                         </div>
                     </div> : null}
-                    {state.error !== undefined ? <div className="alert" role="alert">{t.t('vocabulary.countUnavailable')} <button ref={retryButton} type="button" onClick={() => { if (scope.canStart()) void vocabulary.reload() }}>{common.t('action.retry')}</button></div> : null}
+                    {state.error !== undefined ? <div className="alert" role="alert">{t.t('vocabulary.countUnavailable')} <button ref={retryButton} type="button" className="small" onClick={() => { if (scope.canStart()) void vocabulary.reload() }}>{common.t('action.retry')}</button></div> : null}
                     {state.operationError !== undefined ? <p className="alert" role="alert">{failureText(state.operationError, common, t.t('vocabulary.clearFailed'))}</p> : null}
                     {cleared ? <p className="hint" role="status">{t.t('vocabulary.cleared')}</p> : null}
                 </div>

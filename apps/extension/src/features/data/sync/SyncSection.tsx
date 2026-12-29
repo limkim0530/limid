@@ -148,7 +148,7 @@ export function SyncSection({ client, dirty }: { client: SyncClient; dirty: bool
                     <div className="row" onKeyDown={(event) => { if (event.key === 'Escape' && confirm && !busy) { event.preventDefault(); event.stopPropagation(); retire() } }}>
                         <button ref={primary} type="button" className="primary" disabled={dirty || busy || nothing} onClick={(event) => run(event.currentTarget)}>{t.t(running ? 'sync.running' : 'sync.now')}</button>
                         {confirm ? <>
-                            <button ref={disconnectButton} type="button" className="quiet danger" disabled={busy} onClick={(event) => { retire(); start(event.currentTarget, 'disconnect', (target) => target.disconnect()) }}>{t.t('sync.disconnectNow')}</button>
+                            <button ref={disconnectButton} type="button" className="danger" disabled={busy} onClick={(event) => { retire(); start(event.currentTarget, 'disconnect', (target) => target.disconnect()) }}>{t.t('sync.disconnectNow')}</button>
                             <button type="button" disabled={busy} onClick={retire}>{common.t('action.keep')}</button>
                             <span className="hint">{t.t('sync.disconnectHint')}</span>
                         </> : <>

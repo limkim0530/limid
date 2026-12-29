@@ -156,7 +156,7 @@ export function ResultCard({ ref, style, menuAbove, status, actions, readBy, sou
             <div className="ai-card__tools"><div className="ai-card__actions ai-card__primary-actions">
                 {view?.text ? copyButton('translation') : null}
                 <span className="ai-card__spacer" />
-                {busy ? <button type="button" className="ai-btn ai-card__stop" onClick={onStop}><StopIcon />{common.t('action.stop')}</button> : <>
+                {busy ? <button type="button" className="ai-btn danger" onClick={onStop}><StopIcon />{common.t('action.stop')}</button> : <>
                     {view?.status === 'completed' ? <button type="button" className="ai-btn ai-btn--icon" disabled={handing} aria-label={common.t('action.translateAgain')} title={common.t('action.translateAgain')} onClick={again}><RefreshIcon /></button> : null}
                     <CardRecovery t={common} retryDisabled={handing} onRetry={retryable ? again : undefined} onOptions={needsSetup ? onOpenOptions : undefined} />
                 </>}

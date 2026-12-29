@@ -119,7 +119,7 @@ function button(name: string): HTMLButtonElement {
     return found
 }
 async function retry(): Promise<void> {
-    const preparing = element.querySelector<HTMLButtonElement>('.ai-card__stop')
+    const preparing = element.querySelector<HTMLButtonElement>('.ai-btn.danger')
     if (preparing) await act(async () => preparing.click())
     await act(async () => button('Retry').click())
 }
@@ -224,16 +224,16 @@ describe('Quick settings adoption ownership', () => {
     it.each(['success', 'failure'] as const)('keeps the current preparing controls disabled when an old get ends with %s', async (older) => {
         props.writeback = { available: () => true, subscribe: () => () => undefined, replace: vi.fn<NonNullable<QuickTranslationRootProps['writeback']>['replace']>(async () => ({ ok: true })), revoke: vi.fn() }
         await render(); await retry()
-        expect(element.querySelector('.ai-card__stop')).not.toBeNull()
+        expect(element.querySelector('.ai-btn.danger')).not.toBeNull()
         if (older === 'success') await resolve(0); else await reject(0)
-        expect(element.querySelector('.ai-card__stop')).not.toBeNull(); expect(inputs).toEqual([])
+        expect(element.querySelector('.ai-btn.danger')).not.toBeNull(); expect(inputs).toEqual([])
         await resolve(1); await complete(); expect(element.querySelector<HTMLButtonElement>('.ai-card__picker')?.disabled).toBe(false)
     })
 
     it('only the third of three interleaved attempts may request or set page Action', async () => {
         props.writeback = { available: () => true, subscribe: () => () => undefined, replace: vi.fn<NonNullable<QuickTranslationRootProps['writeback']>['replace']>(async () => ({ ok: true })), revoke: vi.fn() }
         await render(); await retry(); await retry(); await emit(); await resolve(1); await reject(0)
-        expect(inputs).toEqual([]); expect(element.querySelector('.ai-card__stop')).not.toBeNull()
+        expect(inputs).toEqual([]); expect(element.querySelector('.ai-btn.danger')).not.toBeNull()
         await resolve(2); await complete(); expectPlain(); expect(inputs).toEqual([input])
         expect(element.querySelector<HTMLButtonElement>('.ai-card__picker')?.dataset.value).toBe('page-action')
     })

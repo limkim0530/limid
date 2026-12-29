@@ -8,5 +8,5 @@ export function ResultSelectionControls({ options }: { options: Extract<Contextu
     const slot = useRef<HTMLDivElement>(null)
     const ui = useContextualLookupUi(options, slot)
     return <div className="result-selection-slot"><div ref={slot} />{options && ui.phase > 1 ?
-        <button type="button" className="ai-btn" onClick={ui.retry}>{commonMessages[options.locale]['selection.controls.unavailable']}</button> : null}</div>
+        <button type="button" className="ai-btn small" onClick={ui.retry}>{commonMessages[options.locale]['selection.controls.unavailable']}</button> : null}</div>
 }

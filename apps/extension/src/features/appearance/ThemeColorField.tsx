@@ -112,7 +112,7 @@ export function ThemeColorField({ id, describedBy, value, disabled, onChange }: 
             </div>
             <div className="theme-color-note">
                 <p className="hint">{t.t(part === 'accent' ? 'appearance.accentColor.hint' : backgroundTint === undefined ? 'appearance.backgroundTint.auto' : 'appearance.backgroundTint.hint')}</p>
-                {part === 'tint' && backgroundTint !== undefined ? <button type="button" className="quiet small" disabled={disabled} onClick={() => change(accentColor, undefined)}>{t.t('appearance.backgroundTint.match')}</button> : null}
+                {part === 'tint' && backgroundTint !== undefined ? <button type="button" className="accent small" disabled={disabled} onClick={() => change(accentColor, undefined)}>{t.t('appearance.backgroundTint.match')}</button> : null}
             </div>
         </div>
     </>

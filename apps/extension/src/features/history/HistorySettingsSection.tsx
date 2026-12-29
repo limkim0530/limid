@@ -113,7 +113,7 @@ export function HistorySettingsSection({ value, onChange, client }: { value: His
                     {confirm ? <div className="notice stack history-settings-confirm" role="group" aria-label={t.t('history.confirmClear')} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelConfirmation() } }}>
                         <p>{t.t('history.confirmClear')}</p>
                         <div className="row">
-                            <button type="button" className="quiet danger" disabled={reading || writing} onClick={() => void clear()}><TrashIcon />{t.t('history.deleteAll')}</button>
+                            <button type="button" className="danger" disabled={reading || writing} onClick={() => void clear()}><TrashIcon />{t.t('history.deleteAll')}</button>
                             <button type="button" disabled={writing} onClick={cancelConfirmation}>{common.t('action.keep')}</button>
                         </div>
                     </div> : null}

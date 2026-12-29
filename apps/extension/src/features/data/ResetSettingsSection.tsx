@@ -97,7 +97,7 @@ export function ResetSettingsControl({ settings, onReset, disabled = false, isDi
             }}>
                 {confirm ? (
                     <>
-                        <button ref={confirmButton} type="button" className="quiet danger" disabled={busy || disabled} onClick={() => void reset()}><RefreshIcon />{t.t('data.resetNow')}</button>
+                        <button ref={confirmButton} type="button" className="danger" disabled={busy || disabled} onClick={() => void reset()}><RefreshIcon />{t.t('data.resetNow')}</button>
                         <button type="button" disabled={busy || disabled} onClick={() => {
                             if (!scope.canStart() || owner.busy() || blocked() || !owner.current()) return
                             confirmRef.current = false

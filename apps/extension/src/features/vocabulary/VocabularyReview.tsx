@@ -5,6 +5,7 @@ import { languageName } from '../../i18n/language-names'
 import { commonMessages } from '../../i18n/messages/common'
 import { sidepanelMessages } from '../../i18n/messages/sidepanel'
 import { useMessages } from '../../i18n/react'
+import { SpeakButton } from '../../ui/buttons'
 import { RefreshIcon } from '../../ui/icons'
 import type { VocabularyClient } from '../../platform/chrome/runtime/vocabulary-client'
 import { ResultView } from '../translation/ResultView'
@@ -64,10 +65,10 @@ export function VocabularyReview({ client, markdown = true, onExit, onListen, on
         }}>
             <div className="review-header section-heading">
                 <h2 ref={title} tabIndex={-1}>{panel.t('review.label')}</h2>
-                <button type="button" className="quiet review-back" onClick={exit}><RecordIcon name="back" />{panel.t('review.back')}</button>
+                <button type="button" className="quiet small" onClick={exit}><RecordIcon name="back" />{panel.t('review.back')}</button>
             </div>
             {state.phase === 'loading' ? <p className="hint record-status" role="status">{panel.t('review.loading')}</p> : null}
-            {state.phase === 'failed' ? <div className="alert" role="alert">{failureText(state.error, common, panel.t('review.loadFailed'))} <button type="button" onClick={review.start}>{common.t('action.retry')}</button></div> : null}
+            {state.phase === 'failed' ? <div className="alert" role="alert">{failureText(state.error, common, panel.t('review.loadFailed'))} <button type="button" className="small" onClick={review.start}>{common.t('action.retry')}</button></div> : null}
             {state.phase === 'complete' ? (
                 <div className="review-summary stack" role="status" tabIndex={-1} ref={summary}>
                     <h3>{panel.t(state.total ? 'review.complete' : 'review.empty')}</h3>
@@ -85,7 +86,7 @@ export function VocabularyReview({ client, markdown = true, onExit, onListen, on
                         <span className="badge">{panel.t('vocabulary.languages', { source: word.sourceLanguage === 'auto' ? panel.t('vocabulary.auto') : languageName(word.sourceLanguage, common.locale), target: languageName(word.targetLanguage, common.locale) })}</span>
                         <div className="review-word">
                             <h3 id="review-term" className="review-term" ref={heading} tabIndex={-1}>{word.term}</h3>
-                            {onListen ? <button type="button" className="record-icon-button" aria-label={speakingId === word.id ? common.t('action.stop') : common.t('action.listen')} aria-pressed={speakingId === word.id} onClick={() => { if (review.current()) onListen(word) }}><RecordIcon name={speakingId === word.id ? 'stop' : 'listen'} /></button> : null}
+                            {onListen ? <SpeakButton speaking={speakingId === word.id} className="quiet icon-button" aria-label={speakingId === word.id ? common.t('action.stop') : common.t('action.listen')} onClick={() => { if (review.current()) onListen(word) }} /> : null}
                         </div>
                         <div id="review-answer" ref={answer} className="review-answer" tabIndex={-1} hidden={!state.revealed}>
                             {state.revealed ? <div className="record-content">
@@ -102,7 +103,7 @@ export function VocabularyReview({ client, markdown = true, onExit, onListen, on
                             {state.save === 'saved' || state.save === 'missing' ? <button type="button" className="primary" onClick={advance}>{panel.t(state.index + 1 === state.items.length ? 'review.finish' : 'review.next')}</button> : <button type="button" className="quiet" disabled={state.save === 'saving'} onClick={advance}>{panel.t('review.skip')}</button>}
                         </div>
                         {state.save === 'saved' ? <p className="hint" role="status">{panel.t('vocabulary.reviewed', { count: word.reviewCount })}</p> : null}
-                        {state.save === 'failed' ? <div className="alert" role="alert">{failureText(state.error, common, panel.t('review.saveFailed'))} <button type="button" onClick={reveal}>{common.t('action.retry')}</button></div> : null}
+                        {state.save === 'failed' ? <div className="alert" role="alert">{failureText(state.error, common, panel.t('review.saveFailed'))} <button type="button" className="small" onClick={reveal}>{common.t('action.retry')}</button></div> : null}
                     </article>
                 </>
             ) : null}

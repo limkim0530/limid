@@ -12,7 +12,19 @@
     --ai-accent: #2563eb;
     --ai-accent-hover: #1d4ed8;
     --ai-on-accent: #ffffff;
+    --ai-accent-soft: #ecf2fe;
+    --ai-accent-line: #bfd4fc;
+    --ai-danger: #a32a35;
     --ai-focus: var(--ai-accent);
+    /* Under the pointer and pressed: any button, accent text, the soft accent background, dangerous actions. */
+    --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 6%, transparent);
+    --ai-btn-active: color-mix(in srgb, var(--ai-fg) 11%, transparent);
+    --ai-link-hover: color-mix(in srgb, var(--ai-accent) 9%, transparent);
+    --ai-link-active: color-mix(in srgb, var(--ai-accent) 15%, transparent);
+    --ai-soft-hover: color-mix(in srgb, var(--ai-accent) 14%, var(--ai-bg));
+    --ai-soft-active: color-mix(in srgb, var(--ai-accent) 20%, var(--ai-bg));
+    --ai-danger-hover: color-mix(in srgb, var(--ai-danger) 9%, transparent);
+    --ai-danger-active: color-mix(in srgb, var(--ai-danger) 15%, transparent);
 }
 :host([data-theme='dark']), :root[data-theme='dark'] {
     --ai-scheme: dark;
@@ -24,6 +36,17 @@
     --ai-accent: #7aaeff;
     --ai-accent-hover: #95bfff;
     --ai-on-accent: #0c1930;
+    --ai-accent-soft: #21314f;
+    --ai-accent-line: #4d6fa6;
+    --ai-danger: #ff9fa5;
+    --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 8%, transparent);
+    --ai-btn-active: color-mix(in srgb, var(--ai-fg) 14%, transparent);
+    --ai-link-hover: color-mix(in srgb, var(--ai-accent) 13%, transparent);
+    --ai-link-active: color-mix(in srgb, var(--ai-accent) 21%, transparent);
+    --ai-soft-hover: color-mix(in srgb, var(--ai-accent) 22%, var(--ai-bg));
+    --ai-soft-active: color-mix(in srgb, var(--ai-accent) 28%, var(--ai-bg));
+    --ai-danger-hover: color-mix(in srgb, var(--ai-danger) 13%, transparent);
+    --ai-danger-active: color-mix(in srgb, var(--ai-danger) 21%, transparent);
 }
 @media (prefers-color-scheme: dark) {
     :host(:not([data-theme='light'])), :root:not([data-theme='light']) {
@@ -36,11 +59,22 @@
         --ai-accent: #7aaeff;
         --ai-accent-hover: #95bfff;
         --ai-on-accent: #0c1930;
+        --ai-accent-soft: #21314f;
+        --ai-accent-line: #4d6fa6;
+        --ai-danger: #ff9fa5;
+        --ai-btn-hover: color-mix(in srgb, var(--ai-fg) 8%, transparent);
+        --ai-btn-active: color-mix(in srgb, var(--ai-fg) 14%, transparent);
+        --ai-link-hover: color-mix(in srgb, var(--ai-accent) 13%, transparent);
+        --ai-link-active: color-mix(in srgb, var(--ai-accent) 21%, transparent);
+        --ai-soft-hover: color-mix(in srgb, var(--ai-accent) 22%, var(--ai-bg));
+        --ai-soft-active: color-mix(in srgb, var(--ai-accent) 28%, var(--ai-bg));
+        --ai-danger-hover: color-mix(in srgb, var(--ai-danger) 13%, transparent);
+        --ai-danger-active: color-mix(in srgb, var(--ai-danger) 21%, transparent);
     }
 }
-:host([data-accent='custom']), :root[data-accent='custom'] { --ai-accent: var(--ui-accent-light-accent); --ai-accent-hover: var(--ui-accent-light-hover); --ai-on-accent: var(--ui-accent-light-onAccent); --ai-focus: var(--ui-accent-light-focus); }
-:host([data-accent='custom'][data-theme='dark']), :root[data-accent='custom'][data-theme='dark'] { --ai-accent: var(--ui-accent-dark-accent); --ai-accent-hover: var(--ui-accent-dark-hover); --ai-on-accent: var(--ui-accent-dark-onAccent); --ai-focus: var(--ui-accent-dark-focus); }
-@media (prefers-color-scheme: dark) { :host([data-accent='custom']:not([data-theme='light'])), :root[data-accent='custom']:not([data-theme='light']) { --ai-accent: var(--ui-accent-dark-accent); --ai-accent-hover: var(--ui-accent-dark-hover); --ai-on-accent: var(--ui-accent-dark-onAccent); --ai-focus: var(--ui-accent-dark-focus); } }
+:host([data-accent='custom']), :root[data-accent='custom'] { --ai-accent: var(--ui-accent-light-accent); --ai-accent-hover: var(--ui-accent-light-hover); --ai-on-accent: var(--ui-accent-light-onAccent); --ai-accent-soft: var(--ui-accent-light-soft); --ai-accent-line: var(--ui-accent-light-line); --ai-focus: var(--ui-accent-light-focus); }
+:host([data-accent='custom'][data-theme='dark']), :root[data-accent='custom'][data-theme='dark'] { --ai-accent: var(--ui-accent-dark-accent); --ai-accent-hover: var(--ui-accent-dark-hover); --ai-on-accent: var(--ui-accent-dark-onAccent); --ai-accent-soft: var(--ui-accent-dark-soft); --ai-accent-line: var(--ui-accent-dark-line); --ai-focus: var(--ui-accent-dark-focus); }
+@media (prefers-color-scheme: dark) { :host([data-accent='custom']:not([data-theme='light'])), :root[data-accent='custom']:not([data-theme='light']) { --ai-accent: var(--ui-accent-dark-accent); --ai-accent-hover: var(--ui-accent-dark-hover); --ai-on-accent: var(--ui-accent-dark-onAccent); --ai-accent-soft: var(--ui-accent-dark-soft); --ai-accent-line: var(--ui-accent-dark-line); --ai-focus: var(--ui-accent-dark-focus); } }
 @media (forced-colors: active) {
-    :host, :host([data-font-size][data-density]), :root, :root[data-font-size][data-density] { --ai-bg: Canvas; --ai-fg: CanvasText; --ai-border: CanvasText; --ai-muted: CanvasText; --ai-inset: Canvas; --ai-accent: Highlight; --ai-accent-hover: Highlight; --ai-on-accent: HighlightText; --ai-focus: Highlight; }
+    :host, :host([data-font-size][data-density]), :root, :root[data-font-size][data-density] { --ai-bg: Canvas; --ai-fg: CanvasText; --ai-border: CanvasText; --ai-muted: CanvasText; --ai-inset: Canvas; --ai-accent: Highlight; --ai-accent-hover: Highlight; --ai-on-accent: HighlightText; --ai-accent-soft: Canvas; --ai-accent-line: Highlight; --ai-focus: Highlight; }
 }

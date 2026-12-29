@@ -22,7 +22,7 @@ export function CardRecovery({ t, retryLabel, retryTitle, retryDisabled = false,
 }) {
     if (!onRetry && !onOptions) return null
     return <span className="ai-card__recovery">
-        {onRetry ? <button type="button" className="ai-btn ai-card__soft" title={retryTitle} disabled={retryDisabled} onClick={onRetry}><RefreshIcon />{retryLabel ?? t.t('action.retry')}</button> : null}
+        {onRetry ? <button type="button" className="ai-btn soft" title={retryTitle} disabled={retryDisabled} onClick={onRetry}><RefreshIcon />{retryLabel ?? t.t('action.retry')}</button> : null}
         {onOptions ? <button type="button" className="ai-btn ai-btn--primary" disabled={optionsDisabled} onClick={onOptions}><GearIcon />{t.t('action.openSettings')}</button> : null}
     </span>
 }

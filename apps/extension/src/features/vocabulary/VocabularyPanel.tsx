@@ -6,6 +6,7 @@ import { languageName } from '../../i18n/language-names'
 import { commonMessages } from '../../i18n/messages/common'
 import { sidepanelMessages } from '../../i18n/messages/sidepanel'
 import { useMessages } from '../../i18n/react'
+import { SpeakButton } from '../../ui/buttons'
 import { BookIcon, ChevronDownIcon, ChevronRightIcon, TrashIcon } from '../../ui/icons'
 import type { VocabularyClient } from '../../platform/chrome/runtime/vocabulary-client'
 import { ResultView } from '../translation/ResultView'
@@ -145,7 +146,7 @@ export function VocabularyPanel({
             </div>
             <div className="record-summary vocabulary-summary">
                 <div className="vocabulary-browse-summary" hidden={mode === 'generate'}><span role="status">{state.count === undefined ? null : panel.t('vocabulary.count', { count: state.count })}</span>
-                    <button ref={reviewButton} type="button" className="quiet review-entry" disabled={disabled || !state.count || mode === 'generate'} onClick={() => enterLearning('review')}><BookIcon />{panel.t('review.start')}</button>
+                    <button ref={reviewButton} type="button" className="quiet small review-entry" disabled={disabled || !state.count || mode === 'generate'} onClick={() => enterLearning('review')}><BookIcon />{panel.t('review.start')}</button>
                 </div>
                 {generation ? <VocabularyGeneration {...generation} client={client} onOpenSettings={onOpenSettings} onActiveChange={active => {
                     if (active) return enterLearning('generate')
@@ -155,7 +156,7 @@ export function VocabularyPanel({
             </div>
             <div className="vocabulary-browse record-scroll" hidden={mode === 'generate'} tabIndex={0} role="region" aria-label={panel.t('vocabulary.label')}>
             {state.operationError !== undefined ? <div className="alert" role="alert">{failureText(state.operationError.reason, common, panel.t(state.operationError.kind === 'forget' ? 'vocabulary.deleteFailed' : 'vocabulary.clearFailed'))}</div> : null}
-            {state.error !== undefined ? <div className="alert" role="alert">{failureText(state.error, common, panel.t('vocabulary.loadFailed'))} <button ref={actions.retryButton} type="button" onClick={() => void vocabulary.reload()}>{common.t('action.retry')}</button></div> : null}
+            {state.error !== undefined ? <div className="alert" role="alert">{failureText(state.error, common, panel.t('vocabulary.loadFailed'))} <button ref={actions.retryButton} type="button" className="small" onClick={() => void vocabulary.reload()}>{common.t('action.retry')}</button></div> : null}
             {state.loading ? <p className="hint record-status" role="status">{common.t('action.loading')}</p> : null}
             {!state.loading && !state.writing && !state.truncated && !state.items.length && state.error === undefined ? <p className="empty-inline">{state.query.trim() ? panel.t('vocabulary.noMatches') : panel.t('vocabulary.empty')} {state.query.trim() ? null : <button type="button" className="link" disabled={settingsStatus === 'opening'} aria-busy={settingsStatus === 'opening'} onClick={event => {
                 const lifetime = settingsLifetime.current
@@ -179,10 +180,10 @@ export function VocabularyPanel({
                             <button type="button" className="quiet record-toggle record-disclosure" aria-expanded={open} aria-controls={id} aria-label={disclosureLabel} title={disclosureLabel} onClick={event => details.toggle(event, item)}>
                                 {open ? <ChevronDownIcon /> : <ChevronRightIcon />}<span className="record-preview"><span className="vocabulary-term">{item.term}{language ? <span className="vocabulary-language">{language}</span> : null}</span>{item.description ? <span className="vocabulary-description">{recordPreview(displayDescription.trim(), DESCRIPTION_PREVIEW)}</span> : null}</span>
                             </button>
-                            {onListen ? <button type="button" className="record-icon-button" disabled={disabled || mode === 'generate'} aria-pressed={speaking} aria-label={listenLabel} title={listenLabel} onClick={() => {
+                            {onListen ? <SpeakButton speaking={speaking} className="quiet icon-button" disabled={disabled || mode === 'generate'} aria-label={listenLabel} title={listenLabel} onClick={() => {
                                 const live = vocabulary.getItems().find(row => row.id === item.id)
                                 if (modeRef.current === 'browse' && live) onListen(live)
-                            }}><RecordIcon name={speaking ? 'stop' : 'listen'} /></button> : null}
+                            }} /> : null}
                         </div>
                         <div id={id} className="record-details" hidden={!open} onFocus={details.focusEntered} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) details.focusLeft() }}>
                             {open ? <>
@@ -196,12 +197,12 @@ export function VocabularyPanel({
                                     {item.description ? <ResultView text={displayDescription} status="completed" markdown={markdown} /> : <p className="hint">{panel.t('review.noDescription')}</p>}
                                 </div>
                                 <div className="record-actions row">
-                                    <button type="button" className="quiet record-open" disabled={!canOpen || disabled || mode === 'generate'} onClick={event => {
+                                    <button type="button" className="quiet small record-open" disabled={!canOpen || disabled || mode === 'generate'} onClick={event => {
                                         if (!canOpen || actions.isBusy()) return
                                         const scope = details.capture(item, event.currentTarget)
                                         if (scope && modeRef.current === 'browse') { actions.dismiss(); onOpen(item, scope) }
                                     }}><BookIcon />{panel.t('record.open')}</button>
-                                    <button type="button" className="quiet danger" disabled={disabled} onClick={event => forget(event, item)}><TrashIcon />{common.t('action.delete')}</button>
+                                    <button type="button" className="quiet small danger" disabled={disabled} onClick={event => forget(event, item)}><TrashIcon />{common.t('action.delete')}</button>
                                 </div>
                             </> : null}
                         </div>
@@ -215,11 +216,11 @@ export function VocabularyPanel({
                 {actions.confirmClear ? <div ref={actions.clearGroup} className="history-clear-confirm" role="group" aria-label={panel.t('vocabulary.confirmClear')}>
                     <p>{panel.t('vocabulary.confirmClear')}</p>
                     <div className="row">
-                        <button ref={actions.confirmButton} type="button" className="danger" disabled={disabled || !state.count} onClick={event => {
+                        <button ref={actions.confirmButton} type="button" className="small danger" disabled={disabled || !state.count} onClick={event => {
                             details.invalidate()
                             void actions.run(event.currentTarget, vocabulary.clear, success => success ? searchInput.current : actions.confirmButton.current, true)
-                        }}>{panel.t('vocabulary.deleteAll')}</button>
-                        <button type="button" disabled={state.writing || actions.operating} onClick={actions.cancelClear}>{common.t('action.keep')}</button>
+                        }}><TrashIcon />{panel.t('vocabulary.deleteAll')}</button>
+                        <button type="button" className="small" disabled={state.writing || actions.operating} onClick={actions.cancelClear}>{common.t('action.keep')}</button>
                     </div>
                 </div> : <button ref={actions.clearButton} type="button" className="quiet danger" disabled={disabled || !state.count} onClick={() => { details.invalidate(); actions.showClear() }}><TrashIcon />{common.t('action.clearAll')}</button>}
             </div>

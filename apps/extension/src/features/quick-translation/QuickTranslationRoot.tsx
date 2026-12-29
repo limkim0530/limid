@@ -35,7 +35,8 @@ import { QuickActionMenu } from './QuickActionMenu'
 import { collectSourceLanguage } from '../vocabulary/collect-language'
 import { useCollect } from '../vocabulary/use-collect'
 import { useCardFrame } from './QuickCardShell'
-import { StarIcon, CheckIcon, CopyIcon, PanelIcon, RefreshIcon, SpeakerIcon, StopIcon, WriteBackIcon } from '../../ui/icons'
+import { SaveButton, SpeakButton } from '../../ui/buttons'
+import { CheckIcon, CopyIcon, PanelIcon, RefreshIcon, StopIcon, WriteBackIcon } from '../../ui/icons'
 import { createQuickDisplayStore, type QuickDisplayStore } from './quick-display-store'
 import { copyQuickInput, copyQuickResult, QUICK_RESULT_LIMIT } from './quick-navigation'
 import type { QuickTaskActivation, QuickTaskBinding } from './quick-navigation-session'
@@ -590,11 +591,11 @@ export function QuickTranslationRoot({ selection, translation, runtime, workbenc
     }
     const originalTools = <div className="ai-card__actions ai-card__original-tools">
         {copyButton('original')}
-        {reader.available ? <button type="button" className="ai-btn ai-btn--icon ai-card__speak-source" title={quick.t('card.readOriginal')} aria-label={listenLabel} aria-pressed={speakingSource} disabled={!active || preparing || replacing || transferring} onClick={() => listen('source')}>{speakingSource ? <StopIcon /> : <SpeakerIcon />}</button> : null}
-        {contextualLookup ? <button type="button" className="ai-btn ai-card__full-text" title={quick.t('lookup.fullHint')} disabled={lookupBusy} onClick={fullText}>{quick.t('lookup.full')}</button> : null}
+        {reader.available ? <SpeakButton speaking={speakingSource} className="ai-btn ai-btn--icon ai-card__speak-source" title={quick.t('card.readOriginal')} aria-label={listenLabel} disabled={!active || preparing || replacing || transferring} onClick={() => listen('source')} /> : null}
+        {contextualLookup ? <button type="button" className="ai-btn small ai-card__full-text" title={quick.t('lookup.fullHint')} disabled={lookupBusy} onClick={fullText}>{quick.t('lookup.full')}</button> : null}
     </div>
     const dictionary = state.resolution?.dictionary ?? /^\s*Word(?:: |： ?)/.test(state.text)
-    const controls = inlineSpeech.controls ? { ...inlineSpeech.controls, renderIcon: (reading: boolean) => reading ? <StopIcon /> : <SpeakerIcon /> } : undefined
+    const controls = inlineSpeech.controls ? { ...inlineSpeech.controls } : undefined
     const language = state.language
     const from = language?.sourceLanguage ?? state.input?.sourceLanguage ?? 'auto'
     const to = language?.targetLanguage ?? state.input?.targetLanguage ?? targetChoice
@@ -700,12 +701,12 @@ export function QuickTranslationRoot({ selection, translation, runtime, workbenc
                 <div className="ai-card__actions ai-card__primary-actions">
                     {state.text ? <>
                         {copyButton('translation')}
-                        {reader.available ? <button type="button" className="ai-btn ai-btn--icon" aria-label={common.t(speakingResult ? 'action.stopReading' : 'action.listen')} title={quick.t('card.readTranslation')} aria-pressed={speakingResult} disabled={!active || busy || preparing || replacing || transferring} onClick={() => listen('result')}>{speakingResult ? <StopIcon /> : <SpeakerIcon />}</button> : null}
-                        {!compact && collect.collectable && collect.state.status !== 'unavailable' ? <button type="button" className="ai-btn ai-btn--icon ai-card__collect" aria-label={saved ? common.t('action.saved') : collect.state.status === 'busy' ? common.t('action.saving') : common.t('action.saveWord')} aria-pressed={saved} disabled={!active || preparing || composing || transferring || replacing || collect.state.status === 'unknown' || collect.state.status === 'busy'} title={quick.t('card.saveToVocabulary')} onClick={() => { const current = getState(); if (activity.getSnapshot().active && taskCurrent() && !preparingRef.current && !replacingRef.current && !transferringRef.current && !composingRef.current && current.input === state.input && current.text === state.text && current.status === 'completed' && matchesContextInput(current.input)) void collect.toggle() }}><StarIcon filled={saved} /></button> : null}
+                        {reader.available ? <SpeakButton speaking={speakingResult} className="ai-btn ai-btn--icon" aria-label={common.t(speakingResult ? 'action.stopReading' : 'action.listen')} title={quick.t('card.readTranslation')} disabled={!active || busy || preparing || replacing || transferring} onClick={() => listen('result')} /> : null}
+                        {!compact && collect.collectable && collect.state.status !== 'unavailable' ? <SaveButton saved={saved} className="ai-btn ai-btn--icon" aria-label={saved ? common.t('action.saved') : collect.state.status === 'busy' ? common.t('action.saving') : common.t('action.saveWord')} disabled={!active || preparing || composing || transferring || replacing || collect.state.status === 'unknown' || collect.state.status === 'busy'} title={quick.t('card.saveToVocabulary')} onClick={() => { const current = getState(); if (activity.getSnapshot().active && taskCurrent() && !preparingRef.current && !replacingRef.current && !transferringRef.current && !composingRef.current && current.input === state.input && current.text === state.text && current.status === 'completed' && matchesContextInput(current.input)) void collect.toggle() }} /> : null}
                     </> : null}
                     {state.text || busy || preparing || retry || panel ? <span className="ai-card__spacer" /> : null}
                     {panel}
-                    {busy || preparing ? <button type="button" className="ai-btn ai-card__stop" disabled={!active} onClick={stop}><StopIcon />{common.t('action.stop')}</button>
+                    {busy || preparing ? <button type="button" className="ai-btn danger" disabled={!active} onClick={stop}><StopIcon />{common.t('action.stop')}</button>
                         : state.status === 'completed' ? <button type="button" className="ai-btn ai-btn--icon" title={common.t('action.translateAgain')} aria-label={common.t('action.translateAgain')} disabled={disabled} onClick={rerun}><RefreshIcon /></button>
                             : <CardRecovery t={common} retryDisabled={disabled} optionsDisabled={!active} onRetry={retry ? rerun : undefined} onOptions={state.error?.code === 'CONFIG_INVALID' ? openOptions : undefined} />}
                     {/* Pressing keeps focus and the caret in the page; keyboard activation restores the caret in the Kernel. */}

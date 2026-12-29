@@ -13,7 +13,7 @@
     border-top: 1px solid var(--ai-glass-divider);
 }
 .ai-card__lookup-identity > .ai-card__actions { gap: var(--ui-space-0-5); margin-left: -6px; }
-.ai-card__lookup-identity > .ai-card__actions .ai-btn--icon { --hit: calc(28px * var(--ui-font-scale)); align-self: flex-start; }
+.ai-card__lookup-identity > .ai-card__actions .ai-btn--icon { align-self: flex-start; }
 .ai-card__lookup-identity > .ai-card__actions button:focus-visible { outline-offset: -2px; }
 .ai-card__page-context:not(:has(.ai-card__page-preview:not([hidden]))) { flex: none; margin-top: 6px; }
 /* Let the two scrollports negotiate space in the same column while preserving the inset source card. */

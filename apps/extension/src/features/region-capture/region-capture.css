@@ -17,7 +17,7 @@ body { touch-action: none; user-select: none; }
 .region-box { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 1px solid var(--ai-accent); box-shadow: 0 0 0 200vmax #0f172a59; /* ui-style-allow: fullscreen crop dimming backdrop */ pointer-events: none; }
 .region-hint { position: absolute; z-index: 1; top: 24px; left: 50%; transform: translateX(-50%); margin: 0; box-sizing: border-box; width: max-content; max-width: calc(100% - 32px); padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--ui-radius-pill); background: rgba(15, 23, 42, .74); backdrop-filter: var(--ui-glass-blur-float); box-shadow: var(--ui-shadow-popover); color: #fff; pointer-events: none; text-align: center; }
 .region-hint > span { display: block; overflow-wrap: anywhere; font-size: .92em; opacity: .85; }
-.region-stage button { position: absolute; box-sizing: border-box; padding: 0; font: inherit; }
+.region-stage button { position: absolute; box-sizing: border-box; padding: 0; font: inherit; } /* ui-style-allow: the frame and its corners, without text */
 .region-move { border: 0; background: transparent; cursor: move; }
 .region-move:focus-visible { outline: 2px dashed #fff; outline-offset: -6px; }
 .region-handle { width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--ai-accent); border-radius: 50%; background: #fff; }

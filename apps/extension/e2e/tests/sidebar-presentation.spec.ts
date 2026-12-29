@@ -120,7 +120,7 @@ for (const variant of variants) {
         await page.screenshot({ path: info.outputPath('generation.png') })
         await page.getByRole('button', { name: variant.language === 'en' ? 'Close preview' : '关闭预览', exact: true }).click()
         await page.locator('.review-entry').click()
-        const reviewListen = page.locator('.review-word .record-icon-button')
+        const reviewListen = page.locator('.review-word .speak-button')
         await expect(reviewListen).toBeVisible()
         expect((await reviewListen.boundingBox())!.height).toBeGreaterThanOrEqual(28)
         await reviewListen.focus()
