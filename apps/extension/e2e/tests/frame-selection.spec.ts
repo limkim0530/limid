@@ -3,7 +3,7 @@ import type { Frame, Page, Worker } from '@playwright/test'
 import type { Settings } from '@limid/contracts'
 import { chooseQuickAction, expect, expectFreshWorker, stopExtensionWorker, retryTranslation } from '../fixtures/extension'
 import { test } from '../fixtures/frame-test'
-import { frameCard, frameTrigger, nativeFrameTarget, openFrameCard, selectFrameControl, selectFrameText, sendFrameRequest, waitForFrameKernelReady, waitForFramePolicy } from '../fixtures/frame-context'
+import { expectKernelReady, frameCard, frameTrigger, nativeFrameTarget, openFrameCard, selectFrameControl, selectFrameText, sendFrameRequest, waitForFrameKernelReady, waitForFramePolicy, withKernelWorld } from '../fixtures/frame-context'
 import { FRAME_CONTROL_VALUE, frameText } from '../fixtures/frame-page'
 import { chooseSettingsRadio, openGeneralGroup  } from '../fixtures/options-navigation'
 import { withBlankFrameSelectionDiagnostics } from '../fixtures/frame-selection-diagnostics'
@@ -412,6 +412,28 @@ test.describe('frame lifecycle and local geometry', () => {
         expect(server.requests).toHaveLength(2)
         expect(rawPrompt(server.requests[1]?.body)).toContain('Replacement selected text')
     })
+    test('a blank frame that its page rewrites after the Kernel was ready offers translation for the new content', async ({ configureProvider, framePage, extensionId }) => {
+        await configureProvider({ apiKey: 'sk-ok', language: 'en' })
+        const page = await framePage.open()
+        await page.evaluate(() => {
+            const frame = document.createElement('iframe'); frame.name = 'frame-rewritten'; frame.width = '480'; frame.height = '200'
+            document.body.prepend(frame)
+        })
+        const frame = framePage.frame(page, 'rewritten')
+        // One connection for both waits: Playwright does not learn the address that the frame has after the rewrite.
+        await withKernelWorld(page, frame, extensionId, async (inspector, contextId) => {
+            await expectKernelReady(inspector, contextId)
+            expect(await frame.evaluate(() => location.href)).toBe('about:blank')
+            await page.evaluate(`{
+                const content = document.querySelector('iframe[name=frame-rewritten]').contentDocument
+                content.open(); content.write('<p id="text">Rewritten words</p>'); content.close()
+            }`)
+            await expectKernelReady(inspector, contextId)
+        })
+        await frame.locator('#text').dblclick({ position: { x: 20, y: 8 } })
+        await expect(frameTrigger(frame)).toBeVisible()
+    })
+
     test('Worker restart recomputes current iframe identity and never replays the completed task', async ({ configureProvider, framePage, extensionId, serviceWorker, server }) => {
         await configureProvider({ apiKey: 'sk-ok', language: 'en' })
         const page = await framePage.open(), frame = framePage.frame(page, 'cross')

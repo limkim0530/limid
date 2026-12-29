@@ -167,7 +167,7 @@ export default defineContentScript({
                     controller.setPageActive(document.visibilityState !== 'hidden' && document.hasFocus())
                 }
                 if (import.meta.env.MODE === 'e2e') {
-                    Object.assign(globalThis, { __limidE2E_KernelReady: true, __limidE2E_KernelPolicy: { enabled: policy.enabled, serial: ++policySerial } })
+                    Object.assign(globalThis, { __limidE2E_KernelReady: true, __limidE2E_KernelPolicy: { enabled: policy.enabled, serial: ++policySerial, path: location.pathname } })
                 }
             },
             requiresFrameContext,

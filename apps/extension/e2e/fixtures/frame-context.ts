@@ -138,13 +138,20 @@ export async function openFrameKernelReadOnly(page: Page, frame: Frame, extensio
     } catch (error) { await cleanup().catch(() => undefined); throw error }
 }
 
+/**
+ * Ready for the document as it is now. `document.open` replaces the content of a blank frame and gives it the address of
+ * the page, and it removes the listeners of the Kernel. An answer for the address before that says nothing about the new
+ * content: the Kernel notices the new address on its next check and starts again.
+ */
+export async function expectKernelReady(inspector: CDPSession, contextId: number): Promise<void> {
+    await expect.poll(async () => {
+        const result = await inspector.send('Runtime.evaluate', { contextId, expression: 'globalThis.__limidE2E_KernelReady === true && globalThis.__limidE2E_KernelPolicy?.path === location.pathname', returnByValue: true })
+        return result.result.value === true
+    }, { message: 'The exact frame Kernel did not apply a policy for its current address' }).toBe(true)
+}
+
 export async function waitForFrameKernelReady(page: Page, frame: Frame, extensionId: string): Promise<void> {
-    await withKernelWorld(page, frame, extensionId, async (inspector, contextId) => {
-        await expect.poll(async () => {
-            const result = await inspector.send('Runtime.evaluate', { contextId, expression: 'globalThis.__limidE2E_KernelReady === true', returnByValue: true })
-            return result.result.value === true
-        }, { message: 'The exact frame Kernel did not apply its first policy' }).toBe(true)
-    })
+    await withKernelWorld(page, frame, extensionId, expectKernelReady)
 }
 
 /** Observe the controller's adopted verdict, rather than treating the Worker's answer as a completed broadcast. */
