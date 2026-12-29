@@ -162,25 +162,30 @@ for (const variant of [
     { name: 'en dark large', language: 'en', theme: 'dark', fontSize: 'large', scale: 1.25 },
 ] as const) {
     const { language, theme, fontSize, scale } = variant, colors = COLORS[theme]
+    /** A button that fades from the expected color to another one passes when it is read too early, so end the fade first. */
+    const settle = (button: Locator) => button.evaluate(node => { for (const fade of node.getAnimations({ subtree: true })) fade.finish() })
     const saved = async (button: Locator) => {
-        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect(button).toHaveAttribute('aria-pressed', 'true'); await settle(button)
         await expect(button).toHaveCSS('color', colors.accent); await expect(button).toHaveCSS('background-color', CLEAR)
         await expect(button.locator('path')).toHaveCSS('fill', colors.accent)
     }
     const switchedOn = async (button: Locator) => {
-        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect(button).toHaveAttribute('aria-pressed', 'true'); await settle(button)
         await expect(button).toHaveCSS('color', colors.accent); await expect(button).toHaveCSS('background-color', colors.soft)
     }
     const accentText = async (button: Locator) => {
+        await settle(button)
         await expect(button).toHaveCSS('color', colors.strong); await expect(button).toHaveCSS('background-color', CLEAR)
         await expect(button).toHaveCSS('font-size', `${12 * scale}px`); await expect(button).toHaveCSS('border-top-color', CLEAR)
     }
     const danger = async (button: Locator, bordered: boolean) => {
+        await settle(button)
         await expect(button).toHaveCSS('color', colors.danger)
         if (bordered) await expect(button).not.toHaveCSS('border-top-color', CLEAR)
         else await expect(button).toHaveCSS('border-top-color', CLEAR)
     }
     const soft = async (button: Locator) => {
+        await settle(button)
         await expect(button).toHaveCSS('color', colors.strong); await expect(button).toHaveCSS('background-color', colors.soft); await expect(button).toHaveCSS('border-top-color', colors.line)
     }
     const sizes = async (root: Page | Locator) => { expect(await oddSizes(root, scale)).toEqual([]) }

@@ -4,10 +4,7 @@
 /* Options page styles. Custom accent roles retain applyAppearance ownership. */
 :root { --settings-header-height: calc(56px * var(--ui-font-scale)); --settings-gutter: max(0px, calc((100vw - 1000px) / 2)); font: var(--ui-text-base)/1.55 var(--ui-font-sans); }
 @media (forced-colors: none) {
-    :root { --danger: #a6362c; }
-    :root[data-theme='dark'] { --danger: #ffb4ab; }
     :root:not([data-accent='custom']) { --eyebrow: var(--accent); }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --danger: #ffb4ab; } }
 }
 html, body, #root { height: 100%; overflow: hidden; }
 /* Chrome's extension-page UA body font is 75%; keep the finalized scale and platform stack. */
