@@ -125,8 +125,8 @@
 .ui-controls .ui-switch:has(input:checked) > span::before { transform: translateX(18px); }
 :root[data-accent='custom'] .ui-controls .ui-switch:has(input:checked) > span::before { background: var(--on-accent); }
 .ui-controls .ui-switch:has(input:disabled) { cursor: default; opacity: .55; }
-.ui-controls[data-input-modality='pointer'] :focus { outline: 0; box-shadow: none; }
-.ui-controls[data-input-modality='keyboard'] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: none; }
+.ui-controls[data-input-modality='pointer'] :focus { outline: 0; }
+.ui-controls[data-input-modality='keyboard'] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ui-controls[data-input-modality='keyboard'] :is(.ui-segment, .ui-switch):has(input:focus-visible) > span { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ui-controls[data-input-modality='keyboard'] :is(.ui-segment, .ui-switch) > input:focus-visible { outline: 0; }
 

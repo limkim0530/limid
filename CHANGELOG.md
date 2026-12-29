@@ -24,6 +24,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 - In dictionary entries, the origin of the word was sometimes in English instead of the target language.
 - In the card, "Look up" sent nothing in a text that was opened from a result.
 - A text field that was clicked got the ring for keyboard navigation as soon as a space, Enter or an arrow key was typed.
+- The shadow of a drop-down list disappeared when the wheel scrolled it, and came back when the mouse moved. A tab or search field that was clicked lost its shadow as well.
 
 ## [0.1.0] - 2026-12-28
 

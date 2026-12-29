@@ -266,3 +266,28 @@ test('typing in a text field that was clicked shows no keyboard ring', async ({ 
     await expect(card(page)).toHaveAttribute('data-status', 'completed')
     await check(page, quickOriginal(page), ['ArrowRight', 'Shift+ArrowRight', 'Home', 'End'])
 })
+
+test('the focus never takes the shadow of a list, a tab or a search field', async ({ configureProvider, context, extensionId }) => {
+    await configureProvider({ apiKey: 'sk-ok', language: 'en' })
+    const shadow = (part: Locator) => part.evaluate(node => getComputedStyle(node).boxShadow)
+    const panel = await context.newPage(); await panel.setViewportSize({ width: 400, height: 560 })
+    await panel.goto('chrome-extension://' + extensionId + '/sidepanel.html')
+    const from = panel.getByRole('combobox', { name: 'From', exact: true }), list = panel.locator('.page-select-content')
+    for (const open of [() => from.click(), () => from.press('ArrowDown')]) {
+        await open(); await expect(list).toBeVisible()
+        const box = (await list.boundingBox())!, resting = await shadow(list)
+        expect(resting).not.toBe('none')
+        await panel.mouse.move(box.x + 60, box.y + 197); await panel.mouse.move(box.x + 60, box.y + 200)
+        await expect(list.locator('.page-select-item:hover')).toBeFocused(); expect(await shadow(list)).toBe(resting)
+        // The row leaves the resting mouse, and Radix moves the focus from the row to the list.
+        await panel.mouse.wheel(0, 100)
+        await expect(list).toBeFocused(); expect(await shadow(list)).toBe(resting)
+        await panel.keyboard.press('Escape'); await expect(list).toBeHidden(); await panel.mouse.move(1, 1)
+    }
+    const history = panel.locator('.workspace-tabs button').nth(1), search = panel.locator('.record-search input')
+    await history.click(); await expect(history).toBeFocused()
+    await expect(history).not.toHaveCSS('box-shadow', 'none')
+    const resting = await shadow(search)
+    expect(resting).not.toBe('none')
+    await search.click(); await expect(search).toBeFocused(); expect(await shadow(search)).toBe(resting)
+})
