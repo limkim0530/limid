@@ -1,7 +1,7 @@
 import type { Settings } from '@limid/contracts'
 import { AUTO_LOOKUP_DELAY } from '../../src/features/contextual-lookup/auto-lookup-controller'
 import { card, chooseQuickAction, expect, selectElementText, test, trigger } from '../fixtures/extension'
-import { activatePageContext, pageContextPayload, pageContextText, pageContextView, sendPageContext } from '../fixtures/page-context-lookup'
+import { activatePageContext, openPageContextGroup, pageContextCancel, pageContextPayload, pageContextStatus, pageContextText, pageContextView, sendPageContext } from '../fixtures/page-context-lookup'
 import { assertAutomaticRequest, lookupPreferences } from '../fixtures/automatic-contextual-lookup'
 import { lookupClock } from '../fixtures/lookup-clock'
 import { chooseQuickSource } from '../fixtures/navigation'
@@ -80,10 +80,45 @@ for (const variant of [
         await expect(quickOriginal(page)).toHaveValue(sentence)
         await picker.click()
         await expect(menu).toBeVisible()
-        await expect(pageContextView(page)).toHaveCount(0)
+        await expect(pageContextView(page)).toBeEnabled()
         expect(server.requests).toHaveLength(2)
     })
 }
+
+test('the page context stays available for the same text after a lookup, Back and another action, until the page or the selection changes', async ({ configureProvider, openFixturePage, server }, info) => {
+    await configureProvider({ apiKey: 'sk-context', quickCard: { startPinned: true } })
+    const page = await openFixturePage('page-context'), quick = card(page), back = quick.getByRole('button', { name: 'Back', exact: true })
+    const completed = async (requests: number): Promise<void> => {
+        await expect.poll(() => server.requests.length).toBe(requests); await expect(quick).toHaveAttribute('data-status', 'completed')
+    }
+    await page.locator('#passage').evaluate(node => {
+        const span = document.createElement('span'); span.id = 'sentence'; span.textContent = 'The bank is open.'
+        node.replaceChildren('Today. ', span, ' We can visit.')
+    })
+    await selectElementText(page, '#sentence'); await activatePageContext(page); await completed(1)
+
+    await selectQuickOriginal(page, 4, 8); await quickLookupButton(page).click(); await completed(2)
+    await quick.locator('.ai-card__picker').click(); await expect(quick.locator('.ai-card__menu')).toBeVisible()
+    await expect(pageContextView(page)).toHaveCount(0); await page.keyboard.press('Escape')
+    await back.click(); await expect(quickOriginal(page)).toHaveValue('The bank is open.')
+    await openPageContextGroup(page); await page.screenshot({ path: info.outputPath('after-back.png') })
+    await pageContextView(page).click(); await expect(pageContextText(page)).toHaveText('Today. The bank is open. We can visit.')
+    await pageContextCancel(page).click()
+
+    await chooseQuickAction(quick, 'polish'); await completed(3)
+    await openPageContextGroup(page); await pageContextView(page).click(); await sendPageContext(page); await completed(4)
+    expect(pageContextPayload(server)).toEqual({ contextBefore: 'Today. ', selectedWord: 'The bank is open.', contextAfter: ' We can visit.', selectionStart: 7, selectionEnd: 24 })
+
+    await back.click(); await page.locator('#sentence').evaluate(node => { node.firstChild!.nodeValue = 'The shop is open.' })
+    await openPageContextGroup(page); await pageContextView(page).click()
+    await expect(pageContextStatus(page)).toContainText('changed'); await expect(pageContextText(page)).toBeHidden()
+
+    await selectElementText(page, 'h1'); await activatePageContext(page); await completed(5)
+    await openPageContextGroup(page); await page.keyboard.press('Escape')
+    await back.click(); await expect(quickOriginal(page)).toHaveValue('The bank is open.')
+    await quick.locator('.ai-card__picker').click(); await expect(quick.locator('.ai-card__menu')).toBeVisible()
+    await expect(pageContextView(page)).toHaveCount(0); expect(server.requests).toHaveLength(5)
+})
 
 test('Escape and cancel clear only the selected term, Enter on the original looks it up', async ({ configureProvider, openFixturePage, server }) => {
     await configureProvider({ apiKey: 'sk-context' })

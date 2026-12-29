@@ -44,7 +44,14 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
     let binding: QuickTaskBinding | undefined
     // The caret writer belongs to the card, not to one entry: any completed result in it may be written.
     let writeback: SelectionWriteback | undefined = content.writeback
-    let pageContext: { sourceId: number; capability: PageContextSource } | undefined = content.pageContext ? { sourceId: 0, capability: content.pageContext } : undefined
+    // The place of the text on the page belongs to that text, not to one entry: every task with exactly this text may read
+    // around it, also after Back. The source checks the page again before each preview, and nothing is sent without one.
+    const pageSlot = ({ pageContext: capability, selection }: QuickUiContent, sourceId: number) => capability && { sourceId, text: selection.text, capability }
+    let pageContext = pageSlot(content, 0)
+    const currentPage = (): PageContextSource | undefined => {
+        const { sourceId, selection } = currentEntry()
+        return pageContext?.sourceId === sourceId && pageContext.text === selection.text ? pageContext.capability : undefined
+    }
     const currentEntry = (): QuickNavigationEntry => {
         const entry = state.entries[state.cursor]
         if (!entry) throw new Error('The card has no active task.')
@@ -56,8 +63,11 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
         binding = undefined
         previous?.retire()
     }
-    const revokePage = (): void => { const previous = pageContext; pageContext = undefined; previous?.capability.revoke() }
-    const revoke = (): void => { const previous = writeback; writeback = undefined; previous?.revoke(); revokePage() }
+    const revoke = (): void => {
+        const writer = writeback, page = pageContext
+        writeback = pageContext = undefined
+        writer?.revoke(); page?.capability.revoke()
+    }
     let activation: QuickTaskActivation
     /** The same text with another action or target: the running request ends before the new activation starts. */
     const branchRequest = (current: () => boolean, change: (entry: QuickNavigationEntry) => QuickNavigationState): boolean => {
@@ -65,7 +75,6 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
         const next = change(capture())
         if (next === state) return false
         retire()
-        revokePage()
         state = next
         activation = activate('new')
         publish('action')
@@ -116,7 +125,6 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
                 if (sameQuickLookup(currentEntry().contextualLookup, range)) return 'current'
                 const next = branchQuickLookup(state, capture(), range)
                 retire()
-                revokePage()
                 state = next
                 activation = activate('new')
                 publish('lookup')
@@ -128,13 +136,13 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
                 if (!current()) return
                 const entry = currentEntry()
                 if (entry.contextualLookup || entry.derivedInput || entry.selectionTruncated || !isQuickContextTerm(entry.selection.text)) return
-                return pageContext?.sourceId === entry.sourceId ? pageContext.capability : null
+                return currentPage() ?? null
             },
             choosePageContext(data) {
-                if (!canLookup() || pageContext?.sourceId !== currentEntry().sourceId) return false
+                if (!canLookup() || !currentPage()) return false
                 const next = branchQuickPageContext(state, capture(), data)
                 if (next === state) return false
-                retire(); revokePage()
+                retire()
                 state = next
                 activation = activate('new')
                 publish('lookup')
@@ -144,7 +152,6 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
                 if (!canLookup() || !validQuickWordDetails(input)) return false
                 const next = branchQuickWordDetails(state, capture(), input)
                 retire()
-                revokePage()
                 state = next
                 activation = activate('new')
                 publish('word')
@@ -156,7 +163,7 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
                 if (result.text !== proof.text || !!result.input !== !!proof.input || result.input && proof.input && !sameQuickInput(result.input, proof.input)) return false
                 const next = branchQuickResultSelection(state, entry, input)
                 if (next === state) return false
-                retire(); revokePage()
+                retire()
                 state = next
                 activation = activate('new')
                 publish('word')
@@ -177,7 +184,6 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
             if (!canNavigate(direction)) return false
             const next = moveQuickNavigation(state, capture(), direction)
             retire()
-            revokePage()
             state = next
             activation = activate('restore')
             publish('navigation')
@@ -190,7 +196,7 @@ export function createQuickNavigationSession(content: QuickUiContent, publish: (
             revoke()
             state = nextState
             writeback = next.writeback
-            pageContext = next.pageContext ? { sourceId: currentEntry().sourceId, capability: next.pageContext } : undefined
+            pageContext = pageSlot(next, currentEntry().sourceId)
             activation = activate('new')
             publish('source')
             return true

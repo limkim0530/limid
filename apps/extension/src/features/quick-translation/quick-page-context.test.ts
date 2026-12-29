@@ -54,16 +54,18 @@ describe('the current Quick session owns page capability independently of entrie
         result.getActivation().register(binding)
         return { result, source, writeback, order, busy: (value: boolean) => { busy = value } }
     }
-    it('captures and retires before activating exactly once; Back and Forward never recover the page capability', () => {
+    it('captures and retires before activating exactly once; the page context itself cannot be read again, its parent can', () => {
         const s = session(), task = s.result.getActivation()
         expect(task.pageContext()).toBe(s.source); expect(task.choosePageContext(data)).toBe(true)
         expect(s.order.slice(-2)).toEqual(['retire', 'lookup']); expect(task.current()).toBe(false)
-        expect(task.choosePageContext(data)).toBe(false); expect(s.source.revoke).toHaveBeenCalledOnce(); expect(s.writeback.revoke).not.toHaveBeenCalled()
+        expect(task.choosePageContext(data)).toBe(false); expect(task.pageContext()).toBeUndefined(); expect(s.writeback.revoke).not.toHaveBeenCalled()
         expect(s.result.getWriteback()).toBe(s.writeback); expect(s.result.getActivation().pageContext()).toBeUndefined()
-        expect(s.result.navigate(-1)).toBe(true); expect(s.result.getActivation().pageContext()).toBeNull()
+        expect(s.result.navigate(-1)).toBe(true); expect(s.result.getActivation().pageContext()).toBe(s.source)
         expect(s.result.getActivation().entry.result).toEqual(snapshot.result)
-        expect(s.result.navigate(1)).toBe(true); expect(s.source.prepare).not.toHaveBeenCalled()
-        s.result.close(); expect(task.pageContext()).toBeUndefined()
+        expect(s.result.navigate(1)).toBe(true); expect(s.result.getActivation().pageContext()).toBeUndefined()
+        expect(s.source.prepare).not.toHaveBeenCalled(); expect(s.source.revoke).not.toHaveBeenCalled()
+        const last = s.result.getActivation()
+        s.result.close(); expect(last.pageContext()).toBeUndefined(); expect(s.source.revoke).toHaveBeenCalledOnce()
     })
     it('rejects a busy or wrong-source submission with no branch or retirement, while ordinary Retry preserves the actual source slot', () => {
         const s = session(), task = s.result.getActivation(), before = s.result.getState()
@@ -75,12 +77,31 @@ describe('the current Quick session owns page capability independently of entrie
         expect(s.result.getActivation().pageContext()).toBeNull(); expect(s.result.getActivation().choosePageContext(data)).toBe(false)
         expect(s.source.revoke).toHaveBeenCalledOnce()
     })
-    it('an ordinary Action retires page proof while preserving the original writeback contract; a new actual source has its own slot', () => {
+    it('another action or language keeps the same text and its page context; a new actual source has its own slot', () => {
         const s = session(); expect(s.result.getActivation().chooseAction('translate')).toBe(true)
-        expect(s.source.revoke).toHaveBeenCalledOnce(); expect(s.result.getWriteback()).toBe(s.writeback)
+        expect(s.result.getActivation().pageContext()).toBe(s.source)
+        expect(s.result.getActivation().chooseTarget('fr', { first: 'en', second: 'ja' })).toBe(true)
+        expect(s.result.getActivation().pageContext()).toBe(s.source); expect(s.result.getActivation().choosePageContext(data)).toBe(true)
+        expect(s.source.revoke).not.toHaveBeenCalled(); expect(s.result.getWriteback()).toBe(s.writeback)
         const fresh = capability(); s.result.openSource(content('bank', fresh))
-        expect(s.result.getActivation().pageContext()).toBe(fresh)
+        expect(s.source.revoke).toHaveBeenCalledOnce(); expect(s.result.getActivation().pageContext()).toBe(fresh)
         s.result.setContextEnabled(false); expect(fresh.revoke).toHaveBeenCalledOnce()
         s.result.setContextEnabled(true); expect(s.result.getActivation().pageContext()).toBeNull()
+    })
+    it.each(['lookup', 'part', 'word', 'result'] as const)('returning from a %s of the text offers its page context again, but the other text never does', kind => {
+        const source = capability(), result = createQuickNavigationSession(content('bank note', source), () => undefined)
+        const input = { ...snapshot.result.input, text: 'bank note' }
+        result.getActivation().register({ capture: () => ({ result: { ...snapshot.result, input } }), retire: () => undefined, suspendTransient: () => undefined, canNavigate: () => true })
+        const task = result.getActivation(), range = { start: 0, end: 4 }, derived = { ...input, text: 'bank', actionId: 'translate' }
+        expect(kind === 'lookup' ? task.chooseLookup(range) === 'opened' : kind === 'part' ? task.choosePart(range)
+            : kind === 'word' ? task.chooseWordDetails({ ...derived, wordLookup: 'details' }) : task.chooseResultSelection({ ...derived, sourceLanguage: 'auto', targetLanguage: 'auto' }, { ...snapshot.result, input })).toBe(true)
+        expect(result.getActivation().pageContext() ?? undefined).toBeUndefined()
+        expect(result.getActivation().choosePageContext(data)).toBe(false)
+        expect(result.navigate(-1)).toBe(true); expect(result.getActivation().pageContext()).toBe(source); expect(source.revoke).not.toHaveBeenCalled()
+    })
+    it('a text selected later in the same card takes the place of the earlier one, which stays without page context after Back', () => {
+        const s = session(), fresh = capability(); s.result.openSource(content('bank', fresh))
+        expect(s.result.navigate(-1)).toBe(true); expect(s.result.getActivation().pageContext()).toBeNull(); expect(s.result.getActivation().choosePageContext(data)).toBe(false)
+        expect(s.result.navigate(1)).toBe(true); expect(s.result.getActivation().pageContext()).toBe(fresh)
     })
 })
