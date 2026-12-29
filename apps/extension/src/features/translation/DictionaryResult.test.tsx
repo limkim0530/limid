@@ -62,6 +62,33 @@ describe('dictionary rendering across request states', () => {
         expect(element.querySelector('.dictionary-definition h3')?.textContent).toBe(heading)
         for (const span of element.querySelectorAll<HTMLElement>('[data-result-start]')) expect(raw.slice(Number(span.dataset.resultStart), Number(span.dataset.resultEnd))).toBe(span.textContent)
     })
+    it.each([['en', false, 'Etymology', 'Examples'], ['zh-Hans', true, '词源', '例句']] as const)('shows the word origin above the examples and names both for %s (origin last in the text: %s)', async (target, originLast, origin, examples) => {
+        await render(inlineDictionary({ originLast }), true, undefined, 'en', false, target)
+        const etymology = element.querySelector('.dictionary-etymology')!, box = element.querySelector('.dictionary-examples')!
+        expect(etymology.nextElementSibling).toBe(box)
+        expect(etymology.querySelector('h3')?.textContent).toBe(origin)
+        expect(box.firstElementChild?.tagName).toBe('H3')
+        expect(box.firstElementChild?.textContent).toBe(examples)
+        expect(box.querySelectorAll(':scope > div')).toHaveLength(3)
+    })
+    it('shows the part of speech at the start of a meaning as a label, in any language and only there', async () => {
+        const meanings = '[verb] to understand [formal] / 理解\n[名词] understanding\n[ phrasal verb ] to get [sth]\nplain line\n[] empty\n[' + 'long '.repeat(12) + '] prose\n[noun'
+        const raw = `Word: 理解\n\nMeanings:\n${meanings}\n\nExamples:\n\n1. [verb] 我理解你。`
+        for (const complete of [false, true]) {
+            await render(raw, complete)
+            expect([...element.querySelectorAll('.dictionary-pos')].map(label => label.textContent)).toEqual(['verb', '名词', 'phrasal verb'])
+            const definition = element.querySelector('.dictionary-definition p')!
+            expect(definition.textContent).toBe(meanings.replace('[verb] to', 'verb to').replace('[名词]', '名词').replace('[ phrasal verb ]', 'phrasal verb'))
+            // A label is not a word to look up; every other part stays one text node with its place in the original.
+            expect(definition.querySelectorAll('.dictionary-pos[data-ai-word-text], .dictionary-pos [data-ai-word-text]')).toHaveLength(0)
+            for (const span of element.querySelectorAll<HTMLElement>('[data-result-start]')) {
+                expect(raw.slice(Number(span.dataset.resultStart), Number(span.dataset.resultEnd))).toBe(span.textContent)
+                expect(span.childNodes).toHaveLength(1)
+            }
+        }
+        await render(inlineDictionary({ context: true }).replace('Move quickly.', '[verb] Move quickly.'), true)
+        expect(element.querySelector('.dictionary-pos')).toBeNull()
+    })
     it('preserves an unfinished label verbatim and falls back with stable dictionary typography for malformed or truncated results', async () => {
         const raw = 'Word: run\n\nMean'
         await render(raw, false)

@@ -23,6 +23,14 @@ describe('buildDictionaryPrompt', () => {
         expect(system?.content).toContain('Etymology:\n<etymology in Simplified Chinese>')
     })
 
+    it('asks for the word origin before the examples, in the order in which the entry is shown', () => {
+        const content = buildDictionaryPrompt({ text: 'Neon', sourceLanguage: 'en', targetLanguage: 'zh-Hans' })[0]?.content ?? ''
+        const labels = ['Meanings:\n', 'Etymology:\n', 'Examples:\n'].map(label => content.indexOf(label))
+        expect(labels.every(index => index > 0)).toBe(true)
+        expect(labels).toEqual([...labels].sort((a, b) => a - b))
+        expect(content.endsWith('    Translation: <sentence translation in Simplified Chinese>')).toBe(true)
+    })
+
     it('describes the dictionary generically when the source language is auto-detected', () => {
         const [system] = buildDictionaryPrompt({ text: 'état', sourceLanguage: 'auto', targetLanguage: 'en' })
         expect(system?.content).toContain('The user sends one word; reply with its entry, explained in English.')

@@ -17,7 +17,7 @@ export function wordRequest(record: RecordedRequest): { mode: 'preview' | 'detai
     return { mode: 'ordinary' }
 }
 export function wordDetailsOutput(term: string, contextual = false): string {
-    return `Word: ${term}\n\n[English] · /wɜːd/\n\n${contextual ? 'Meaning in context:\nA short meaning in this sentence.\n\nSentence meaning:\nA clear example.\n\nIdioms and collocations:\nNo idiom is present.' : 'Meanings:\n[noun] A useful expression.'}\n\nExamples:\n\n1. We practiced ${term} today.\n\n    Translation: Nous avons pratiqué ce mot.\n\n2. I remembered ${term} later.\n\n    Translation: Je me suis souvenu de ce mot.\n\n3. They used ${term} clearly.\n\n    Translation: Ils ont utilisé ce mot clairement.${contextual ? '' : '\n\nEtymology:\nA synthetic test definition.'}`
+    return `Word: ${term}\n\n[English] · /wɜːd/\n\n${contextual ? 'Meaning in context:\nA short meaning in this sentence.\n\nSentence meaning:\nA clear example.\n\nIdioms and collocations:\nNo idiom is present.' : 'Meanings:\n[noun] A useful expression.\n\nEtymology:\nA synthetic test definition.'}\n\nExamples:\n\n1. We practiced ${term} today.\n\n    Translation: Nous avons pratiqué ce mot.\n\n2. I remembered ${term} later.\n\n    Translation: Je me suis souvenu de ce mot.\n\n3. They used ${term} clearly.\n\n    Translation: Ils ont utilisé ce mot clairement.`
 }
 export async function serveWordHover(res: ServerResponse, record: RecordedRequest, finish: () => void, hold?: StreamHold): Promise<void> {
     const { mode, term = '' } = wordRequest(record)

@@ -18,13 +18,12 @@ export function dictionaryOutputFormat(target: string, sameLanguage: boolean, co
             'Meaning in context:', `<meaning in this context, in ${target}>`, '',
             'Sentence meaning:', `<meaning of the containing sentence, in ${target}>`, '',
             'Idioms and collocations:', `<idiom or collocation explained in ${target}, or an explicit statement of uncertainty or non-applicability in ${target}>`, '',
-        ] : ['Original form: <original form, if any>', '', 'Meanings:', sameLanguage ? '[<part of speech>] <meaning>' : `[<part of speech>] <meaning in ${target}> / <meaning in the original language>`, '']),
+        ] : ['Original form: <original form, if any>', '', 'Meanings:', sameLanguage ? '[<part of speech>] <meaning>' : `[<part of speech>] <meaning in ${target}> / <meaning in the original language>`, '', 'Etymology:', `<etymology in ${target}>`, '']),
         'Examples:', '', '1. <sentence>', '',
         ...(sameLanguage ? [] : [`    Translation: <sentence translation in ${target}>`, '']),
         '2. <sentence>', '',
         ...(sameLanguage ? [] : [`    Translation: <sentence translation in ${target}>`, '']),
         '3. <sentence>',
         ...(sameLanguage ? [] : ['', `    Translation: <sentence translation in ${target}>`]),
-        ...(contextual ? [] : ['', 'Etymology:', `<etymology in ${target}>`]),
     ]
 }

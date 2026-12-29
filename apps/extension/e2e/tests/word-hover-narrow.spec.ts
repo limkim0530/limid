@@ -51,7 +51,7 @@ test.describe('narrow large-font word controls', () => {
             await wordPopup(page).getByRole('button', { name: '查看完整释义', exact: true }).click()
             await expect(surface === 'Panel' ? page.locator('main') : card(page)).toHaveAttribute('data-status', 'completed')
             await expect(result.locator('.dictionary-term')).toHaveText(term)
-            await expect(result).toContainText('[noun] A useful expression.')
+            await expect(result.locator('.dictionary-definition')).toHaveText('noun A useful expression.')
             await expect(result).toContainText('A synthetic test definition.')
             expect(server.requests.map(wordRequest)).toEqual([{ mode: 'ordinary' }, { mode: 'preview', term }, { mode: 'details', term }])
         } finally { await clock.dispose(); await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await cdp.detach() }

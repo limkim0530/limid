@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { parseDictionaryDocument, type DictionaryDocument, type DictionarySpan } from './parse-dictionary-document'
 
-function makeDictionary({ word = 'run', ipa = 'rʌn', sentences = ['I run (with friends).', 'Run again.', 'Run again.'], translations = true, context = false } = {}): string {
+/** `originLast` is the order that entries had in 0.1.0; saved results still have it. */
+function makeDictionary({ word = 'run', ipa = 'rʌn', sentences = ['I run (with friends).', 'Run again.', 'Run again.'], translations = true, context = false, originLast = false } = {}): string {
     return [
         `Word: ${word}`, '', ...(ipa ? [`[English] · /${ipa}/`, ''] : []),
         ...(context ? ['Meaning in context:', 'Move quickly.', '', 'Sentence meaning:', 'The runner moves.', '', 'Idioms and collocations:', 'None apply.', ''] : ['Original form: run', '', 'Meanings:', '[verb] Move quickly.', '']),
+        ...(context || originLast ? [] : ['Etymology:', 'Old English.', '']),
         'Examples:', '',
         ...sentences.flatMap((sentence, index) => [`${index + 1}. ${sentence}`, '', ...(translations ? [`    Translation: 译文 ${index + 1}。`, ''] : [])]),
-        ...(context ? [] : ['Etymology:', 'Old English.']),
+        ...(!context && originLast ? ['Etymology:', 'Old English.'] : []),
     ].join('\n')
 }
 
@@ -42,9 +44,9 @@ function assertRawCoverage(raw: string, doc: DictionaryDocument): void {
 }
 
 describe('parseDictionaryDocument', () => {
-    for (const context of [false, true]) for (const newline of ['\n', '\r\n', '\r']) {
-        it(`projects every UTF-16 prefix for ${context ? 'context' : 'word'} with ${JSON.stringify(newline)} and matches final structure`, () => {
-            const raw = makeDictionary({ word: '机缘𠮷', sentences: ['A real 𠮷 sentence.', 'Another sentence.'], context }).replaceAll('\n', newline)
+    for (const { context, originLast } of [{ context: false, originLast: false }, { context: false, originLast: true }, { context: true, originLast: false }]) for (const newline of ['\n', '\r\n', '\r']) {
+        it(`projects every UTF-16 prefix for ${context ? 'context' : originLast ? 'word with the origin last' : 'word'} with ${JSON.stringify(newline)} and matches final structure`, () => {
+            const raw = makeDictionary({ word: '机缘𠮷', sentences: ['A real 𠮷 sentence.', 'Another sentence.'], context, originLast }).replaceAll('\n', newline)
             for (let end = 1; end <= raw.length; end += 1) {
                 const prefix = raw.slice(0, end)
                 const doc = parseDictionaryDocument(prefix, false)
@@ -230,12 +232,47 @@ describe('parseDictionaryDocument', () => {
         expect(noteDoc.tail?.text).toBe('Note: Hope this helps!')
         assertRawCoverage(trailingNote, noteDoc)
 
-        const emptyEtymology = makeDictionary({ context: false }).replace('Old English.', '')
+        const emptyEtymology = makeDictionary({ originLast: true }).replace('Old English.', '')
         const emptyEtymDoc = parseDictionaryDocument(emptyEtymology, true)!
         expect(emptyEtymDoc.examples).toHaveLength(3)
         expect(emptyEtymDoc.etymology).toBeUndefined()
         expect(emptyEtymDoc.tail?.text).toBe('Etymology:')
         assertRawCoverage(emptyEtymology, emptyEtymDoc)
+    })
+
+    it('reads the same entry whether the word origin comes before or after the examples', () => {
+        const values = (raw: string) => {
+            const doc = parseDictionaryDocument(raw, true)!
+            assertRawCoverage(raw, doc)
+            return { sections: doc.sections.map(section => section.text?.text), etymology: doc.etymology?.text, examples: doc.examples.map(example => [example.sentence.text, example.translation?.text]), anchors: doc.anchors.map(anchor => anchor.text), tail: doc.tail?.text }
+        }
+        const first = values(makeDictionary())
+        expect(first).toMatchObject({ sections: ['[verb] Move quickly.'], etymology: 'Old English.', tail: undefined })
+        expect(first.examples).toHaveLength(3)
+        expect(values(makeDictionary({ originLast: true }))).toEqual(first)
+    })
+
+    it('keeps the examples when the word origin before them is empty, inline, on several lines or given twice', () => {
+        const empty = makeDictionary().replace('Old English.\n', '')
+        const emptyDoc = parseDictionaryDocument(empty, true)!
+        expect(emptyDoc.etymology).toBeUndefined(); expect(emptyDoc.examples).toHaveLength(3); expect(emptyDoc.tail).toBeUndefined()
+        assertRawCoverage(empty, emptyDoc)
+
+        const inline = makeDictionary().replace('Etymology:\nOld English.', 'Etymology：Old English.\nEarlier Germanic.')
+        const inlineDoc = parseDictionaryDocument(inline, true)!
+        expect(inlineDoc.etymology?.text).toBe('Old English.\nEarlier Germanic.'); expect(inlineDoc.examples).toHaveLength(3)
+        assertRawCoverage(inline, inlineDoc)
+
+        const twice = makeDictionary() + '\n\nEtymology:\nOld Norse.'
+        const twiceDoc = parseDictionaryDocument(twice, true)!
+        expect(twiceDoc.etymology?.text).toBe('Old English.'); expect(twiceDoc.examples).toHaveLength(3)
+        expect(twiceDoc.tail?.text).toBe('Etymology:\nOld Norse.')
+        assertRawCoverage(twice, twiceDoc)
+
+        const withoutExamples = 'Word: bank\nMeanings: [noun] Shore.\nEtymology:'
+        const withoutExamplesDoc = parseDictionaryDocument(withoutExamples, true)!
+        expect(withoutExamplesDoc.etymology).toBeUndefined(); expect(withoutExamplesDoc.tail?.text).toBe('Etymology:')
+        assertRawCoverage(withoutExamples, withoutExamplesDoc)
     })
 
     it.each([

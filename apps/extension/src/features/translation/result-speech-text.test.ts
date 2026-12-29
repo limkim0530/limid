@@ -7,11 +7,11 @@ const result = (text: string, targetLanguage = 'zh-Hans'): TranslationViewState 
     text, status: 'completed', outputRenderingFormat: 'text', input: { text: 'run', sourceLanguage: 'en', targetLanguage },
 })
 describe('complete dictionary reading projection', () => {
-    it('reads the ordered word structure and all original values without protocol labels, IPA or metadata', () => {
-        const raw = inlineDictionary(), state = result(raw)
+    it.each([false, true])('reads the word structure in the order on the screen and all original values without protocol labels, IPA or metadata (origin last in the text: %s)', originLast => {
+        const raw = inlineDictionary({ originLast }), state = result(raw)
         expect(resultSpeechText(state)).toBe([
-            'run', '原形：run', '释义', '[verb] Move quickly.', '例句',
-            'I run (with friends).', 'I run (with friends).', 'Run again.', 'Run again.', 'Run again.', 'Run again.', '词源', 'Old English.',
+            'run', '原形：run', '释义', '[verb] Move quickly.', '词源', 'Old English.', '例句',
+            'I run (with friends).', 'I run (with friends).', 'Run again.', 'Run again.', 'Run again.', 'Run again.',
         ].join('\n\n'))
         expect(state.text).toBe(raw)
         expect(resultSpeechText(state)).not.toMatch(/Word:|Original form:|Meanings:|Examples:|Translation:|Etymology:|\[English\]|rʌn/)

@@ -4,10 +4,11 @@
 .dictionary-muted, .dictionary-phonetic, .dictionary-example-translation { color: var(--dictionary-muted); }
 .dictionary-phonetic { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-1-5); font-size: var(--ui-text-sm); margin: 7px 0 13px; }
 .dictionary-definition, .dictionary-examples, .dictionary-etymology, .dictionary-tail { margin-top: calc(10px * var(--ui-spacing-scale)); }
+.dictionary-pos { padding: 0 5px; border: 1px solid color-mix(in srgb, var(--ai-accent) 30%, transparent); border-radius: var(--ui-radius-sm); background: var(--accent-soft, color-mix(in srgb, var(--ai-accent) 10%, transparent)); color: var(--ai-accent); font-size: var(--ui-text-xs); }
 .dictionary-examples > div + div { margin-top: calc(10px * var(--ui-spacing-scale)); }
 .dictionary-examples { font-size: var(--ui-text-base); padding: var(--ui-space-sm) var(--ui-space-2-5); border-radius: var(--ui-radius-md); background: var(--ai-glass-subtle, var(--inset)); }
 .dictionary-result .dictionary-example-translation { margin-top: calc(4px * var(--ui-spacing-scale)); }
 .dictionary-result h3 { color: inherit; font-size: inherit; margin: 0 0 4px; font-weight: var(--ui-weight-semibold); }
 @media (forced-colors: active) {
-    .dictionary-examples { background: Canvas; border: 1px solid CanvasText; }
+    .dictionary-examples, .dictionary-pos { background: Canvas; border: 1px solid CanvasText; }
 }

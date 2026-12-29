@@ -374,7 +374,7 @@ for (const surface of ['quick', 'panel'] as const) test.describe(`${surface} sel
             await expect(actions.nth(0)).toHaveText('')
             await expect(actions.nth(1)).toHaveText('')
         }
-        const span = ui.body.locator('.dictionary-definition span').first(), start = (await span.textContent())!.indexOf('unexpected')
+        const span = ui.body.locator('.dictionary-definition span:not(.dictionary-pos)').first(), start = (await span.textContent())!.indexOf('unexpected')
         expect(await dragResultText(ui, span, start, start + 'unexpected'.length)).toBe('unexpected')
         await ui.manual.click(); await assertResultStart(ui, 'unexpected'); await expect(ui.root).toHaveAttribute('data-status', 'completed')
         await expect(ui.body.locator('.dictionary-term')).toHaveText('unexpected'); expect(server.requests).toHaveLength(2)

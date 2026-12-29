@@ -255,7 +255,7 @@ export function parseDictionaryDocument(raw: string, complete: boolean): Diction
     }
 
     const trailingWordLabels = ['Examples:', 'Examples：', 'Etymology:', 'Etymology：']
-    const trailingContextLabels = ['Examples:', 'Examples：']
+    const exampleLabels = ['Examples:', 'Examples：']
 
     const collectBody = (header: Line, headerPrefixLength: number, waitLabels: readonly string[]): { span?: DictionarySpan | undefined; open: boolean } => {
         const inlineText = trimmedSpan(raw, header.start + headerPrefixLength, header.end)
@@ -299,7 +299,7 @@ export function parseDictionaryDocument(raw: string, complete: boolean): Diction
             if (!def) break
             const waitLabels = [
                 ...CONTEXT_SECTIONS.slice(matchedIndex + 1).flatMap(item => item.labels),
-                ...trailingContextLabels,
+                ...exampleLabels,
             ]
             cursor += 1
             const { span, open } = collectBody(header, matchedPrefixLen, waitLabels)
@@ -339,17 +339,43 @@ export function parseDictionaryDocument(raw: string, complete: boolean): Diction
     const afterSections = lines[cursor]
     if (!afterSections) return finalize()
 
-    const afterWait = doc.profile === 'word' ? trailingWordLabels : trailingContextLabels
+    const afterWait = doc.profile === 'word' ? trailingWordLabels : exampleLabels
     if (isPendingLabel(afterSections, afterWait)) {
         setTail(afterSections.start)
         return finalize()
     }
 
-    const isEtymologyOrPending = (line: Line | undefined): boolean =>
-        doc.profile === 'word' && line !== undefined && (matchHeaderPrefix(line.text, 'Etymology') !== undefined || isPendingLabel(line, ['Etymology:', 'Etymology：']))
+    const examplesHeader = /^Examples[:：][ ]*$/
+    let etymologyRead = false
+    /** The word origin comes before the examples; entries saved by 0.1.0 have it after them. An empty one that ends the entry goes to the tail. */
+    const readEtymology = (waitLabels: readonly string[]): boolean => {
+        const header = lines[cursor]
+        const prefixLength = doc.profile === 'word' && !etymologyRead && header ? matchHeaderPrefix(header.text, 'Etymology') : undefined
+        if (!header || prefixLength === undefined) return true
+        etymologyRead = true
+        cursor += 1
+        const { span } = collectBody(header, prefixLength, waitLabels)
+        if (span) doc.etymology = span
+        else if (complete && !examplesHeader.test(lines[cursor]?.text ?? '')) {
+            setTail(header.start, true)
+            return false
+        }
+        return true
+    }
+    if (!readEtymology(exampleLabels)) return finalize()
 
-    if (/^Examples[:：][ ]*$/.test(afterSections.text)) {
-        const examplesHeaderStart = afterSections.start
+    const beforeExamples = lines[cursor]
+    if (!beforeExamples) return finalize()
+    if (isPendingLabel(beforeExamples, exampleLabels)) {
+        setTail(beforeExamples.start)
+        return finalize()
+    }
+
+    const isEtymologyOrPending = (line: Line | undefined): boolean =>
+        doc.profile === 'word' && !etymologyRead && line !== undefined && (matchHeaderPrefix(line.text, 'Etymology') !== undefined || isPendingLabel(line, ['Etymology:', 'Etymology：']))
+
+    if (examplesHeader.test(beforeExamples.text)) {
+        const examplesHeaderStart = beforeExamples.start
         cursor += 1
         let degraded = false
         while (cursor < lines.length && doc.examples.length < 10) {
@@ -431,33 +457,11 @@ export function parseDictionaryDocument(raw: string, complete: boolean): Diction
     const maybeEtymology = lines[cursor]
     if (!maybeEtymology) return finalize()
 
-    if (doc.profile === 'word') {
-        if (isPendingLabel(maybeEtymology, ['Etymology:', 'Etymology：'])) {
-            setTail(maybeEtymology.start)
-            return finalize()
-        }
-        const etymPrefixLen = matchHeaderPrefix(maybeEtymology.text, 'Etymology')
-        if (etymPrefixLen !== undefined) {
-            const headerStart = maybeEtymology.start
-            cursor += 1
-            const inlineText = trimmedSpan(raw, headerStart + etymPrefixLen, maybeEtymology.end)
-            let bodyStart = inlineText?.start
-            let bodyEnd = inlineText?.end
-            while (cursor < lines.length) {
-                const line = lines[cursor]
-                if (!line || isReservedDictionaryLine(line.text)) break
-                bodyStart ??= line.start
-                bodyEnd = line.end
-                cursor += 1
-            }
-            const span = bodyStart !== undefined && bodyEnd !== undefined ? trimmedSpan(raw, bodyStart, bodyEnd) : undefined
-            if (span) doc.etymology = span
-            else if (complete) {
-                setTail(headerStart, true)
-                return finalize()
-            }
-        }
+    if (isEtymologyOrPending(maybeEtymology) && matchHeaderPrefix(maybeEtymology.text, 'Etymology') === undefined) {
+        setTail(maybeEtymology.start)
+        return finalize()
     }
+    if (!readEtymology([])) return finalize()
 
     const trailing = lines[cursor]
     if (trailing) setTail(trailing.start, true)

@@ -12,8 +12,8 @@ export function resultSpeechText(result: TranslationViewState): string {
         view.headword.text,
         ...(view.originalForm ? [titles.originalForm + view.originalForm.text] : []),
         ...view.sections.flatMap(section => section.text ? [titles[section.kind], section.text.text] : []),
-        ...(view.examples.length ? [titles.examples, ...view.examples.flatMap(example => [example.sentence.text, ...(example.translation ? [example.translation.text] : [])])] : []),
         ...(view.etymology ? [titles.etymology, view.etymology.text] : []),
+        ...(view.examples.length ? [titles.examples, ...view.examples.flatMap(example => [example.sentence.text, ...(example.translation ? [example.translation.text] : [])])] : []),
         ...(view.tail ? [view.tail.text] : []),
     ].join('\n\n')
 }

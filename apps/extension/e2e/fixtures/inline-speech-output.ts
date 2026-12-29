@@ -4,10 +4,9 @@ export const INLINE_SENTENCES = ['It was pure serendipity (on a rainy day).', 'W
 export function inlineDictionaryOutput(word = 'serendipity', contextual = false, translated = true): string {
     return [
         `Word: ${word}`, '', '[English] · /ˌsɛrənˈdɪpɪti/', '',
-        ...(contextual ? ['Meaning in context:', 'A chance discovery in this particular sentence.', '', 'Sentence meaning:', 'The complete passage supplies the context.', '', 'Idioms and collocations:', 'An unexpected discovery; no additional idiom is assumed.', ''] : ['Original form: serendipity', '', 'Meanings:', '[noun] An unexpected, happy discovery. / 意外的美好发现。', '']),
+        ...(contextual ? ['Meaning in context:', 'A chance discovery in this particular sentence.', '', 'Sentence meaning:', 'The complete passage supplies the context.', '', 'Idioms and collocations:', 'An unexpected discovery; no additional idiom is assumed.', ''] : ['Original form: serendipity', '', 'Meanings:', '[noun] An unexpected, happy discovery. / 意外的美好发现。', '', 'Etymology:', 'From an older name for an island.', '']),
         'Examples:', '',
         ...INLINE_SENTENCES.flatMap((sentence, index) => [`${index + 1}. ${sentence}`, '', ...(translated ? [`    Translation: ${index === 1 ? sentence : `意外的发现 ${index + 1}。`}`, ''] : [])]),
-        ...(contextual ? [] : ['Etymology:', 'From an older name for an island.']),
     ].join('\n')
 }
 

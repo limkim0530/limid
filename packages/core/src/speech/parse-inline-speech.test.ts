@@ -5,9 +5,9 @@ function dictionary({ word = 'run', ipa = 'rʌn', sentences = ['I run (with frie
     return [
         `Word: ${word}`, '', ...(ipa ? [`[English] · /${ipa}/`, ''] : []),
         ...(context ? ['Meaning in context:', 'Move quickly.', '', 'Sentence meaning:', 'The runner moves.', '', 'Idioms and collocations:', 'None apply.', ''] : ['Original form: run', '', 'Meanings:', '[verb] Move quickly.', '']),
+        ...(context ? [] : ['Etymology:', 'Old English.', '']),
         'Examples:', '',
         ...sentences.flatMap((sentence, index) => [`${index + 1}. ${sentence}`, '', ...(translations ? [`    Translation: 译文 ${index + 1}。`, ''] : [])]),
-        ...(context ? [] : ['Etymology:', 'Old English.']),
     ].join('\n')
 }
 

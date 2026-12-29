@@ -33,9 +33,9 @@ function rawCoverage(raw: string, view: DictionaryView): void {
 }
 
 describe('shared dictionary display preserves the raw stream and complete Core grammar', () => {
-    for (const context of [false, true]) for (const newline of ['\n', '\r\n', '\r']) {
-        it(`${context ? 'context' : 'word'} projects every arriving UTF-16 prefix with ${JSON.stringify(newline)} and keeps its final structure`, () => {
-            const raw = inlineDictionary({ word: '机缘𠮷', sentences: ['A real 𠮷 sentence.', 'Another original sentence.'], context }).replaceAll('\n', newline)
+    for (const { context, originLast } of [{ context: false, originLast: false }, { context: false, originLast: true }, { context: true, originLast: false }]) for (const newline of ['\n', '\r\n', '\r']) {
+        it(`${context ? 'context' : originLast ? 'word with the origin last' : 'word'} projects every arriving UTF-16 prefix with ${JSON.stringify(newline)} and keeps its final structure`, () => {
+            const raw = inlineDictionary({ word: '机缘𠮷', sentences: ['A real 𠮷 sentence.', 'Another original sentence.'], context, originLast }).replaceAll('\n', newline)
             expect(parseInlineSpeechDocument(raw)).toBeDefined()
             for (let end = 1; end <= raw.length; end += 1) {
                 const prefix = raw.slice(0, end), view = dictionaryView(prefix, false)
