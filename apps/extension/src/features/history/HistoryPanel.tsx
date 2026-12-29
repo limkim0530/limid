@@ -15,11 +15,14 @@ import { recordPreview, useRecordDetails, type RecordOpenScope } from '../workbe
 import { historyCalendar } from './history-calendar'
 import { useHistory } from './use-history'
 import { dictionaryMessages } from '../translation/dictionary-messages'
-import { dictionaryRecordText } from '../translation/dictionary-view'
+import { dictionaryRecordText, dictionaryView } from '../translation/dictionary-view'
+import { isMarkdownOutput } from '../translation/output-rendering'
+import { ResultView } from '../translation/ResultView'
 
 export interface HistoryPanelProps {
     client: HistoryClient
     enabled: boolean
+    markdown: boolean
     canOpen: boolean
     onOpen: (item: HistoryItemV1, scope: RecordOpenScope) => void
     onOpenSettings: () => void
@@ -32,7 +35,7 @@ function sameSavedHistory(before: HistoryItemV1, after: HistoryItemV1): boolean 
         && before.usage?.inputTokens === after.usage?.inputTokens && before.usage?.outputTokens === after.usage?.outputTokens
 }
 
-export function HistoryPanel({ client, enabled, canOpen, onOpen, onOpenSettings, now = Date.now }: HistoryPanelProps) {
+export function HistoryPanel({ client, enabled, markdown, canOpen, onOpen, onOpenSettings, now = Date.now }: HistoryPanelProps) {
     const common = useMessages(commonMessages)
     const panel = useMessages(sidepanelMessages)
     const dictionary = useMessages(dictionaryMessages)
@@ -137,7 +140,12 @@ export function HistoryPanel({ client, enabled, canOpen, onOpen, onOpenSettings,
                                             {item.resultTruncated ? <span>{panel.t('history.resultTruncated')}</span> : null}
                                         </div>
                                         <div className="record-content"><h3>{panel.t('history.original')}</h3><p className="history-original-full">{item.text}</p></div>
-                                        <div className="record-content"><h3>{panel.t('history.translation')}</h3><p className="history-result-full">{displayResult}</p></div>
+                                        <div className="record-content"><h3>{panel.t('history.translation')}</h3>
+                                            {/* A dictionary entry is written as Markdown paragraphs, so its plain text has a blank line after almost every line. */}
+                                            {dictionaryView(item.result, true)
+                                                ? <div className="history-result-full"><ResultView text={displayResult} status="completed" markdown={isMarkdownOutput(item.outputRenderingFormat, markdown)} /></div>
+                                                : <p className="history-result-full">{displayResult}</p>}
+                                        </div>
                                         <div className="row record-actions">
                                             <button type="button" className="quiet" onClick={event => { const scope = details.capture(item, event.currentTarget); if (scope) void copy(scope, item.result) }}><CopyIcon />{panel.t('history.copyResult')}</button>
                                             <button type="button" className="quiet record-open" disabled={!canOpen || state.writing || actions.operating} onClick={event => {

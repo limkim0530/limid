@@ -326,6 +326,27 @@ test.describe('stable shared dictionary and original presentation', () => {
         await expect(page.locator('.vocabulary-description').first()).toContainText(other === 'en' ? 'Word: serendipity' : '词条：serendipity')
         expect(await rows(page)).toEqual(before); expect(server.requests).toHaveLength(2)
     })
+
+    for (const variant of variants) test(`${variant.locale} History shows a saved entry with the text and the height that it has in Vocabulary`, async ({ configureProvider, context, extensionId, serviceWorker }, info) => {
+        await configureProvider({ apiKey: 'sk-inline', language: variant.locale, theme: variant.theme, fontSize: variant.fontSize })
+        await serviceWorker.evaluate(async () => {
+            const settings = (await chrome.storage.local.get('settings')).settings as Settings
+            settings.revision++; settings.vocabulary.autoCollect = true; await chrome.storage.local.set({ settings })
+        })
+        const page = await panel(context, extensionId); await page.setViewportSize({ width: variant.width, height: 780 })
+        await page.locator('#workbench-input').fill('Serendipitty'); await page.locator('.run-bar > button.primary').click()
+        await expect(page.locator('main')).toHaveAttribute('data-status', 'completed')
+        const shown: { text: string; width: number; height: number }[] = []
+        for (const kind of ['history', 'vocabulary'] as const) {
+            await page.getByRole('button', { name: kind === 'history' ? /^(History|历史记录)$/ : /^(Vocabulary|生词本)$/ }).click()
+            await page.locator(`.${kind}-item .record-disclosure`).click()
+            const entry = page.locator(kind === 'history' ? '.history-result-full .ai-markdown' : '.vocabulary-explanation .ai-markdown')
+            await expect(entry.locator('ol > li')).toHaveCount(3)
+            shown.push(await entry.evaluate((node: HTMLElement) => { const { width, height } = node.getBoundingClientRect(); return { text: node.innerText, width, height } }))
+            await page.screenshot({ path: info.outputPath(kind + '-entry.png') })
+        }
+        expect(shown[0]).toEqual(shown[1])
+    })
 })
 
 

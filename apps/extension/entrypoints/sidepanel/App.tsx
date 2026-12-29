@@ -1006,7 +1006,7 @@ export function App({ workbench, runtime, providersNavigation, translation, hist
                 {configurationErrorText || bootstrapErrorText ? <p>{t.t('empty.checkConfiguration')}</p> : <p>{t.t('empty.opening')}</p>}
             </div> : view !== 'workspace' ? <>
                 {view === 'history'
-                    ? <HistoryPanel client={history} enabled={settings?.history.enabled ?? true} canOpen={!run.busy && !taking && !awaitingHandoffTruth && !isComposing}
+                    ? <HistoryPanel client={history} enabled={settings?.history.enabled ?? true} markdown={settings?.rendering.markdown ?? true} canOpen={!run.busy && !taking && !awaitingHandoffTruth && !isComposing}
                         onOpen={openHistoryItem} onOpenSettings={() => void runtime.openOptions()}
                         />
                     : <VocabularyPanel client={vocabulary} markdown={settings?.rendering.markdown ?? true} canOpen={!run.busy && !taking && !awaitingHandoffTruth && !isComposing}

@@ -6,7 +6,11 @@ import { createHistoryHandler } from '../../background/history-handler'
 import { LocaleProvider } from '../../i18n/react'
 import { createHistoryClient, type StorageChangeEvents } from '../../platform/chrome/runtime/history-client'
 import { fakeStorageArea, memoryHistory, memorySettings, TEST_SETTINGS } from '../../test-utils/fakes'
+import { inlineDictionary } from '../../test-utils/inline-speech'
 import { HistoryPanel } from './HistoryPanel'
+
+vi.mock('../markdown/markdown-lexer-api', () => ({ loadPageMarkdownLexer: () => Promise.resolve({ lex: () => [] }) }))
+vi.mock('../markdown/MarkdownView', () => ({ createMarkdownView: () => ({ text }: { text: string }) => <div className="ai-markdown">{text}</div> }))
 
 function deferred<T>() {
     let resolve!: (value: T) => void
@@ -66,8 +70,8 @@ afterEach(async () => {
     vi.useRealTimers()
 })
 const flush = async () => { await act(async () => { await Promise.resolve() }) }
-async function render(locale: 'en' | 'zh-CN' = 'en', canOpen = true, now = 2000) {
-    await act(async () => { root.render(<LocaleProvider locale={locale}><HistoryPanel client={client} enabled canOpen={canOpen} onOpen={opened} onOpenSettings={vi.fn()} now={() => now} /></LocaleProvider>) })
+async function render(locale: 'en' | 'zh-CN' = 'en', canOpen = true, now = 2000, markdown = true) {
+    await act(async () => { root.render(<LocaleProvider locale={locale}><HistoryPanel client={client} enabled markdown={markdown} canOpen={canOpen} onOpen={opened} onOpenSettings={vi.fn()} now={() => now} /></LocaleProvider>) })
     await flush()
 }
 function button(text: string) {
@@ -266,6 +270,25 @@ describe('HistoryPanel stars and global clearing', () => {
         expect([...element.querySelectorAll('[data-history-id]')].map(node => node.getAttribute('data-history-id'))).toEqual(repository.items.map(item => item.id))
     })
 
+    it('shows a dictionary entry as Vocabulary does and keeps every other result as plain text', async () => {
+        const raw = inlineDictionary(), formatted = '**Plain** result\n\n1. first\n\n2. second'
+        await repository.record({ ...entry('run'), result: raw }, { maxItems: 1000 })
+        await repository.record({ ...entry('raw run'), result: raw, outputRenderingFormat: 'text' }, { maxItems: 1000 })
+        await repository.record({ ...entry('sentence'), result: formatted }, { maxItems: 1000 })
+        await render('zh-CN')
+        const full = async (text: string) => {
+            await click(`展开“${text}”的详情`)
+            await act(async () => { await vi.dynamicImportSettled() })
+            return element.querySelector('.history-result-full')!
+        }
+        const shown = raw.replace('Word: run', '词条：run')
+        expect((await full('run')).querySelector('.ai-markdown')?.textContent).toBe(shown)
+        expect((await full('raw run')).querySelector('.plain')?.textContent).toBe(shown)
+        const other = await full('sentence')
+        expect(other.textContent).toBe(formatted); expect(other.querySelector('.ai-markdown')).toBeNull()
+        await render('zh-CN', true, 2000, false)
+        expect((await full('run')).querySelector('.plain')?.textContent).toBe(shown)
+    })
     it('copies the entire saved result and discards feedback after a disclosure is replaced', async () => {
         const value = 'a'.repeat(239) + '😀' + '\n' + '翻译'.repeat(200)
         await repository.record({ ...entry('long'), result: value }, { maxItems: 1000 })
