@@ -115,8 +115,8 @@ Limid supports **Chrome 116+** and other Chromium-based browsers such as **Micro
 
 ### From a store
 
-- **Microsoft Edge:** install Limid from [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/gejdpbcaekeoenmbepfclfbcaojelijo).
-- **Chrome:** not in the Chrome Web Store yet. Until then, use the download below.
+- **Chrome** and other Chromium-based browsers: [Chrome Web Store](https://chromewebstore.google.com/detail/cfjamomfbjcjaajibieibjllpaifkmoj)
+- **Microsoft Edge:** [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/gejdpbcaekeoenmbepfclfbcaojelijo)
 
 ### Download from Releases
 
