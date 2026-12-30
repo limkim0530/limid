@@ -4,7 +4,8 @@
   <p><strong>Translate, look up, and rewrite text where you read — with your own AI provider.</strong></p>
   <p>
     <a href="https://github.com/limkim0530/limid/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/limkim0530/limid/ci.yml?style=flat-square&amp;label=CI" alt="CI" /></a>
-    <img src="https://img.shields.io/badge/Chrome-116%2B%20%7C%20Edge-2563eb?style=flat-square" alt="Chrome 116+ | Edge" />
+    <a href="https://chromewebstore.google.com/detail/cfjamomfbjcjaajibieibjllpaifkmoj"><img src="https://img.shields.io/chrome-web-store/v/cfjamomfbjcjaajibieibjllpaifkmoj?style=flat-square&amp;label=Chrome%20Web%20Store&amp;color=2563eb" alt="Chrome Web Store" /></a>
+    <a href="https://microsoftedge.microsoft.com/addons/detail/gejdpbcaekeoenmbepfclfbcaojelijo"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fgejdpbcaekeoenmbepfclfbcaojelijo&amp;query=%24.version&amp;prefix=v&amp;style=flat-square&amp;label=Edge%20Add-ons&amp;color=2563eb" alt="Microsoft Edge Add-ons" /></a>
     <img src="https://img.shields.io/badge/BYOK-Local--first-0ea5e9?style=flat-square" alt="BYOK · Local-first" />
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="License: MIT" /></a>
   </p>
