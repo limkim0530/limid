@@ -7,6 +7,8 @@ import type { ProviderSettings, Settings } from '@limid/contracts'
 import { BACKUP_PASSPHRASE, includeKeys, unlockKeys } from '../fixtures/backup-snapshot'
 import { expect, test } from '../fixtures/extension'
 
+const { version: APP_VERSION } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string }
+
 /**
  * Local JSON backup export and import. The file is assembled on the Options
  * page and downloaded through a plain `<a download>`; the import runs settings
@@ -135,7 +137,7 @@ test.describe('backup export and import', () => {
 
         const first = await exportBackup(options)
         expect(first.download.suggestedFilename()).toMatch(/^limid-backup-\d{4}-\d{2}-\d{2}\.json$/)
-        expect(first.json).toMatchObject({ format: 'limid-backup', formatVersion: 2, appVersion: '0.1.0', includesApiKeys: false })
+        expect(first.json).toMatchObject({ format: 'limid-backup', formatVersion: 2, appVersion: APP_VERSION, includesApiKeys: false })
         expect(first.json.settings?.providers.map((provider) => [provider.name, provider.apiKey])).toEqual([['E2E provider', '']])
         expect(first.json.history?.map((item) => item.text)).toEqual(['serendipity'])
         expect(first.json.vocabulary?.map((item) => item.term)).toEqual(['serendipity'])
@@ -179,7 +181,7 @@ test.describe('backup export and import', () => {
         await expect(options.getByText('0 words saved.')).toBeVisible()
 
         await importFile(options, path)
-        await expect(summary(options)).toContainText('version 0.1.0')
+        await expect(summary(options)).toContainText(`version ${APP_VERSION}`)
         await expect(summary(options)).toContainText('Contains API keys encrypted with a passphrase.')
         await expect(summary(options).getByRole('checkbox', { name: 'Settings', exact: true })).toBeChecked()
         await expect(summary(options).getByRole('checkbox', { name: 'History (1 entry)' })).toBeChecked()
