@@ -111,7 +111,12 @@ Limid 是一款开源浏览器扩展，用你自己的 AI 提供方在当前网�
 
 ## 安装
 
-支持 **Chrome 116+** 以及 **Microsoft Edge** 等基于 Chromium 的浏览器。`0.1.0` 审核通过后会上架对应扩展商店。
+支持 **Chrome 116+** 以及 **Microsoft Edge** 等基于 Chromium 的浏览器。
+
+### 从商店安装
+
+- **Microsoft Edge**：在 [Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/gejdpbcaekeoenmbepfclfbcaojelijo)安装。
+- **Chrome**：暂未上架 Chrome 应用商店，请先用下面的方式安装。
 
 ### 从 Releases 下载
 

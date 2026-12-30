@@ -111,7 +111,12 @@ Limid ships a packaged model capability catalog from [models.dev](https://models
 
 ## Install
 
-Limid supports **Chrome 116+** and other Chromium-based browsers such as **Microsoft Edge**. Store listings are planned after v0.1.0 review completes.
+Limid supports **Chrome 116+** and other Chromium-based browsers such as **Microsoft Edge**.
+
+### From a store
+
+- **Microsoft Edge:** install Limid from [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/gejdpbcaekeoenmbepfclfbcaojelijo).
+- **Chrome:** not in the Chrome Web Store yet. Until then, use the download below.
 
 ### Download from Releases
 
