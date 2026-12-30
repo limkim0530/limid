@@ -155,7 +155,8 @@ function GeneralGroupContent({ group, scope, onImportStateChange, ...props }: Ge
             </section>
         </>
         case 'appearance': return <AppearanceSettingsSection disabled={props.disabled} value={draft.appearance} onChange={appearance => edit(latest => ({ ...latest, appearance }))} />
-        case 'selection': return <SelectionSettingsSection value={draft.selection} card={draft.quickCard} onChange={selection => edit(latest => ({ ...latest, selection }))} onCardChange={quickCard => edit(latest => ({ ...latest, quickCard }))} />
+        case 'selection': return <SelectionSettingsSection value={draft.selection} card={draft.quickCard} onChange={selection => edit(latest => ({ ...latest, selection }))} onCardChange={quickCard => edit(latest => ({ ...latest, quickCard }))}
+            contextMenu={draft.contextMenu !== false} onContextMenuChange={shown => edit(({ contextMenu: _previous, ...latest }) => shown ? latest : { ...latest, contextMenu: false })} />
         case 'ocr': return <OcrSettingsSection disabled={props.disabled} providers={draft.providers} catalogs={props.catalogs} value={draft.ocr} onChange={ocr => edit(latest => ({ ...latest, ocr }))} />
         case 'sites': return <SiteRulesSection disabled={props.disabled} actions={draft.actions} providers={draft.providers} value={draft.sites} onChange={sites => edit(latest => ({ ...latest, sites }))} />
         case 'learning': return <>

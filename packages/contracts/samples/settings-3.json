@@ -515,5 +515,108 @@
         "ocr": {
             "language": "zh-Hans+en"
         }
+    },
+    {
+        "schemaVersion": 3,
+        "revision": 0,
+        "providers": [],
+        "actions": [
+            {
+                "id": "translate",
+                "name": "Translate",
+                "kind": "translate",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "polish",
+                "name": "Polish",
+                "kind": "polish",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "summarize",
+                "name": "Summarize",
+                "kind": "summarize",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "analyze",
+                "name": "Analyze",
+                "kind": "analyze",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "big-bang",
+                "name": "Big Bang",
+                "kind": "big-bang",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            },
+            {
+                "id": "make-sentences",
+                "name": "Make Sentences",
+                "kind": "make-sentences",
+                "outputRenderingFormat": "inherit",
+                "overrides": []
+            }
+        ],
+        "translation": {
+            "sourceLanguage": "auto",
+            "targetLanguage": "auto",
+            "autoTargets": {
+                "first": "zh-Hans",
+                "second": "en"
+            }
+        },
+        "history": {
+            "enabled": true,
+            "maxItems": 1000
+        },
+        "speech": {
+            "rate": 1,
+            "voices": []
+        },
+        "rendering": {
+            "markdown": true,
+            "wordHover": false,
+            "lookupAutomatically": false,
+            "readLookupAloud": false
+        },
+        "vocabulary": {
+            "dictionaryMode": true,
+            "autoCollect": false,
+            "highlight": false
+        },
+        "sites": {
+            "excluded": [],
+            "included": [],
+            "mode": "exclude",
+            "paused": false,
+            "overrides": []
+        },
+        "appearance": {
+            "theme": "system",
+            "language": "auto",
+            "fontSize": "default",
+            "density": "comfortable",
+            "accentColor": null
+        },
+        "selection": {
+            "inputControls": true,
+            "autoOpen": false
+        },
+        "quickCard": {
+            "layout": "standard",
+            "startPinned": false,
+            "placement": "selection"
+        },
+        "ocr": {
+            "language": "zh-Hans+en"
+        },
+        "contextMenu": false
     }
 ]

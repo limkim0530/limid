@@ -1004,6 +1004,10 @@
     "backupReminder": {
       "type": "boolean",
       "const": false
+    },
+    "contextMenu": {
+      "type": "boolean",
+      "const": false
     }
   },
   "required": [

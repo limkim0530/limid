@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SettingsConflictError, type SettingsRepository } from '../platform/chrome/storage/chrome-settings-repository'
 import { fakeStorageArea, memorySettings, TEST_SETTINGS } from '../test-utils/fakes'
 import type { DiagnosticEvent } from './diagnostics'
-import { CAPTURE_IMAGE_MENU_ID, CAPTURE_REGION_MENU_CONTEXTS, CAPTURE_REGION_MENU_ID, collapseWhitespace, createContextMenuClickHandler, normalizeSelection, PAGE_MENU_CONTEXTS, PAUSE_SELECTION_MENU_ID, PRECISE_SELECTION_WAIT_MS, registerContextMenu, retitleContextMenu, TRANSLATE_SELECTION_MENU_ID } from './context-menu-handler'
+import { CAPTURE_IMAGE_MENU_ID, CAPTURE_REGION_MENU_CONTEXTS, CAPTURE_REGION_MENU_ID, collapseWhitespace, createContextMenuClickHandler, normalizeSelection, PAGE_MENU_CONTEXTS, PAUSE_SELECTION_MENU_ID, PRECISE_SELECTION_WAIT_MS, registerContextMenu, updateContextMenu, TRANSLATE_SELECTION_MENU_ID } from './context-menu-handler'
 import type { RegionCaptureEntry } from './region-capture-handler'
 import { KernelUnavailable, type KernelClient } from './kernel-client'
 import { createWorkbenchHandler } from './workbench-handler'
@@ -39,7 +39,7 @@ describe('context menu registration', () => {
             removeAll: async () => { calls.push('removeAll') },
             create: (properties) => { calls.push(`create:${properties.id}:${properties.contexts.join(',')}:${(properties.documentUrlPatterns ?? []).join(',')}`) },
             update: () => { calls.push('update') },
-        }, { locale: 'en', paused: false })
+        }, { locale: 'en', paused: false, visible: true })
         expect(calls).toEqual([
             'removeAll',
             `create:${TRANSLATE_SELECTION_MENU_ID}:selection:`,
@@ -55,15 +55,31 @@ describe('context menu registration', () => {
     it('titles the items from the interface language and the pause state and can retitle them in place', async () => {
         const titles: Record<string, string> = {}
         const menus = { removeAll: async () => undefined, create: (properties: { id: string; title: string }) => { titles[properties.id] = properties.title }, update: (id: string, properties: { title: string }) => { titles[id] = properties.title } }
-        await registerContextMenu(menus, { locale: 'en', paused: false })
+        await registerContextMenu(menus, { locale: 'en', paused: false, visible: true })
         expect(titles).toEqual({ [TRANSLATE_SELECTION_MENU_ID]: 'Translate with Limid', [CAPTURE_REGION_MENU_ID]: 'Recognize text in area', [CAPTURE_IMAGE_MENU_ID]: 'Recognize text in image', [PAUSE_SELECTION_MENU_ID]: 'Pause selection translation' })
-        retitleContextMenu(menus, { locale: 'en', paused: true })
+        updateContextMenu(menus, { locale: 'en', paused: true, visible: true })
         expect(titles[PAUSE_SELECTION_MENU_ID]).toBe('Resume selection translation')
-        retitleContextMenu(menus, { locale: 'zh-CN', paused: false })
+        updateContextMenu(menus, { locale: 'zh-CN', paused: false, visible: true })
         expect(titles).toEqual({ [TRANSLATE_SELECTION_MENU_ID]: '用 Limid 翻译', [CAPTURE_REGION_MENU_ID]: '识别区域文字', [CAPTURE_IMAGE_MENU_ID]: '识别图片文字', [PAUSE_SELECTION_MENU_ID]: '暂停划词翻译' })
-        await registerContextMenu(menus, { locale: 'zh-CN', paused: true })
+        await registerContextMenu(menus, { locale: 'zh-CN', paused: true, visible: true })
         expect(titles[TRANSLATE_SELECTION_MENU_ID]).toBe('用 Limid 翻译')
         expect(titles[PAUSE_SELECTION_MENU_ID]).toBe('开启划词翻译')
+    })
+
+    it('hides and shows all items in place, and can register them hidden', async () => {
+        const items = new Map<string, boolean>()
+        const removeAll = vi.fn(async () => { items.clear() })
+        const menus = { removeAll, create: (properties: { id: string; visible: boolean }) => { items.set(properties.id, properties.visible) }, update: (id: string, properties: { visible: boolean }) => { items.set(id, properties.visible) } }
+        const all = (visible: boolean) => new Map([TRANSLATE_SELECTION_MENU_ID, CAPTURE_REGION_MENU_ID, CAPTURE_IMAGE_MENU_ID, PAUSE_SELECTION_MENU_ID].map((id) => [id, visible]))
+        await registerContextMenu(menus, { locale: 'en', paused: false, visible: true })
+        expect(items).toEqual(all(true))
+        updateContextMenu(menus, { locale: 'en', paused: false, visible: false })
+        expect(items).toEqual(all(false))
+        updateContextMenu(menus, { locale: 'en', paused: false, visible: true })
+        expect(items).toEqual(all(true))
+        expect(removeAll).toHaveBeenCalledOnce()
+        await registerContextMenu(menus, { locale: 'en', paused: false, visible: false })
+        expect(items).toEqual(all(false))
     })
 })
 

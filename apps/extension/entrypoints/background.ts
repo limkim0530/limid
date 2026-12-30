@@ -10,7 +10,7 @@ import { resolveCapabilities } from '@limid/model-capabilities'
 import { createChatGateway } from '../src/background/create-chat-gateway'
 import { resolveProvider } from '../src/background/resolve-provider'
 import { createCommandHandler } from '../src/background/command-handler'
-import { createContextMenuClickHandler, registerContextMenu, retitleContextMenu, type MenuState } from '../src/background/context-menu-handler'
+import { createContextMenuClickHandler, registerContextMenu, updateContextMenu, type MenuState } from '../src/background/context-menu-handler'
 import { createKernelClient } from '../src/background/kernel-client'
 import { createConsent } from '../src/background/consent'
 import { consoleDiagnostics, createSessionDiagnostics, type DiagnosticLogger } from '../src/background/diagnostics'
@@ -136,15 +136,15 @@ export default defineBackground(() => {
 
     // Interface language: `auto` follows the browser UI language; the menu titles are the worker's only copy.
     const uiLanguage = (): string => chrome.i18n.getUILanguage()
-    const menuState = ({ appearance, sites }: Settings): MenuState => ({ locale: resolveLocale(appearance.language, uiLanguage()), paused: sites.paused })
-    const syncMenu = async (): Promise<void> => { retitleContextMenu(chrome.contextMenus, menuState(await settings.load())) }
+    const menuState = ({ appearance, sites, contextMenu }: Settings): MenuState => ({ locale: resolveLocale(appearance.language, uiLanguage()), paused: sites.paused, visible: contextMenu !== false })
+    const syncMenu = async (): Promise<void> => { updateContextMenu(chrome.contextMenus, menuState(await settings.load())) }
 
     settings.subscribe((next, previous) => {
         syncSoon()
         settingsNotifications.settingsChanged(next)
         if (pagePolicyChanged(previous, next)) broadcastSitePolicyRefresh()
-        if (previous?.sites.paused !== next.sites.paused || previous.appearance.language !== next.appearance.language) {
-            try { retitleContextMenu(chrome.contextMenus, menuState(next)) } catch { log({ event: 'contextmenu.sync-failed' }) }
+        if (previous?.sites.paused !== next.sites.paused || previous.appearance.language !== next.appearance.language || previous.contextMenu !== next.contextMenu) {
+            try { updateContextMenu(chrome.contextMenus, menuState(next)) } catch { log({ event: 'contextmenu.sync-failed' }) }
         }
     })
     // A new card position reaches every open page the same way as a settings change, without a settings revision.
@@ -387,12 +387,12 @@ export default defineBackground(() => {
         void onCommand(command, tab)
     })
 
-    // Items are created at once in the browser language (settings are not read on the install path), then retitled from
-    // the stored language and pause state. `onInstalled` and `onStartup` both fire on a fresh profile; registrations
+    // Items are created at once in the browser language (settings are not read on the install path), then changed to
+    // the stored language, pause state and visibility. `onInstalled` and `onStartup` both fire on a fresh profile; registrations
     // are serialised so one run's removeAll cannot delete the items the other just created.
     let menuRegistration: Promise<void> = Promise.resolve()
     const registerMenus = (): void => {
-        const fallback: MenuState = { locale: resolveLocale('auto', uiLanguage()), paused: false }
+        const fallback: MenuState = { locale: resolveLocale('auto', uiLanguage()), paused: false, visible: true }
         menuRegistration = menuRegistration
             .then(() => registerContextMenu(chrome.contextMenus, fallback))
             .then(syncMenu)

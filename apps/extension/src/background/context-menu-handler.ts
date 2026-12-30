@@ -30,18 +30,18 @@ export const PAGE_MENU_URL_PATTERNS: readonly string[] = ['http://*/*', 'https:/
 /** Structural subset of `chrome.contextMenus` we register through. */
 export interface ContextMenuApi {
     removeAll(): Promise<void>
-    create(properties: { id: string; title: string; contexts: [MenuContext, ...MenuContext[]]; documentUrlPatterns?: string[] }): unknown
-    update(id: string, properties: { title: string }): unknown
+    create(properties: { id: string; title: string; visible: boolean; contexts: [MenuContext, ...MenuContext[]]; documentUrlPatterns?: string[] }): unknown
+    update(id: string, properties: { title: string; visible: boolean }): unknown
 }
 
-/** What the menu titles depend on; both come from the settings. */
-export interface MenuState { locale: Locale; paused: boolean }
+/** What the menu depends on; all of it comes from the settings. Hidden items stay registered, and Chrome leaves out the parent menu of the extension with them. */
+export interface MenuState { locale: Locale; paused: boolean; visible: boolean }
 
 /**
  * Menu titles in the interface language; the worker's only user-visible copy. The pause item names what a
  * click does: one checkbox would make Chrome reserve a blank check column for every item.
  */
-export function contextMenuTitles({ locale, paused }: MenuState): { translate: string; captureRegion: string; captureImage: string; pause: string } {
+export function contextMenuTitles({ locale, paused }: Omit<MenuState, 'visible'>): { translate: string; captureRegion: string; captureImage: string; pause: string } {
     const translator = createTranslator(locale, workerMessages)
     return { translate: translator.t('menu.translate'), captureRegion: translator.t('menu.captureRegion'), captureImage: translator.t('menu.captureImage'), pause: translator.t(paused ? 'menu.resume' : 'menu.pause') }
 }
@@ -72,21 +72,21 @@ export function collapseWhitespace(text: string): string {
 
 /** Idempotent: safe to run on every `onInstalled` (including updates) and `onStartup`, where the browser language may have changed. */
 export async function registerContextMenu(menus: ContextMenuApi, state: MenuState): Promise<void> {
-    const titles = contextMenuTitles(state)
+    const titles = contextMenuTitles(state), { visible } = state
     await menus.removeAll()
-    menus.create({ id: TRANSLATE_SELECTION_MENU_ID, title: titles.translate, contexts: ['selection'] })
-    menus.create({ id: CAPTURE_REGION_MENU_ID, title: titles.captureRegion, contexts: [...CAPTURE_REGION_MENU_CONTEXTS], documentUrlPatterns: [...PAGE_MENU_URL_PATTERNS] })
-    menus.create({ id: CAPTURE_IMAGE_MENU_ID, title: titles.captureImage, contexts: ['image'], documentUrlPatterns: [...PAGE_MENU_URL_PATTERNS] })
-    menus.create({ id: PAUSE_SELECTION_MENU_ID, title: titles.pause, contexts: [...PAGE_MENU_CONTEXTS], documentUrlPatterns: [...PAGE_MENU_URL_PATTERNS] })
+    menus.create({ id: TRANSLATE_SELECTION_MENU_ID, title: titles.translate, visible, contexts: ['selection'] })
+    menus.create({ id: CAPTURE_REGION_MENU_ID, title: titles.captureRegion, visible, contexts: [...CAPTURE_REGION_MENU_CONTEXTS], documentUrlPatterns: [...PAGE_MENU_URL_PATTERNS] })
+    menus.create({ id: CAPTURE_IMAGE_MENU_ID, title: titles.captureImage, visible, contexts: ['image'], documentUrlPatterns: [...PAGE_MENU_URL_PATTERNS] })
+    menus.create({ id: PAUSE_SELECTION_MENU_ID, title: titles.pause, visible, contexts: [...PAGE_MENU_CONTEXTS], documentUrlPatterns: [...PAGE_MENU_URL_PATTERNS] })
 }
 
-/** Retitle the existing items after the interface language or the pause state changed; no re-registration. */
-export function retitleContextMenu(menus: Pick<ContextMenuApi, 'update'>, state: MenuState): void {
-    const titles = contextMenuTitles(state)
-    menus.update(TRANSLATE_SELECTION_MENU_ID, { title: titles.translate })
-    menus.update(CAPTURE_REGION_MENU_ID, { title: titles.captureRegion })
-    menus.update(CAPTURE_IMAGE_MENU_ID, { title: titles.captureImage })
-    menus.update(PAUSE_SELECTION_MENU_ID, { title: titles.pause })
+/** Change the existing items after the interface language, the pause state or their visibility changed; no re-registration. */
+export function updateContextMenu(menus: Pick<ContextMenuApi, 'update'>, state: MenuState): void {
+    const titles = contextMenuTitles(state), { visible } = state
+    menus.update(TRANSLATE_SELECTION_MENU_ID, { title: titles.translate, visible })
+    menus.update(CAPTURE_REGION_MENU_ID, { title: titles.captureRegion, visible })
+    menus.update(CAPTURE_IMAGE_MENU_ID, { title: titles.captureImage, visible })
+    menus.update(PAUSE_SELECTION_MENU_ID, { title: titles.pause, visible })
 }
 
 /** Trim and cap the selection to the workspace limit; returns undefined for empty selections. */
@@ -111,7 +111,7 @@ export function createContextMenuClickHandler(deps: {
     log: DiagnosticLogger
     /** Precise (line-break preserving) selection from the page's kernel; optional for tests. */
     kernel?: Pick<KernelClient, 'requestSelection'>
-    /** Retitles the pause item from the saved state, also when a save fails. */
+    /** Brings the items in line with the saved state, also when a save fails. */
     syncMenu?: () => Promise<void>
     /** Area recognition entries; ignores site rules and the global pause. */
     captureRegion?: (entry: RegionCaptureEntry) => Promise<void>

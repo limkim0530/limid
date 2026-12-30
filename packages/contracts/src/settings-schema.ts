@@ -68,6 +68,8 @@ export const settingsSchema = z.object({
     ocr: ocrSettingsSchema,
     // The side panel suggests a backup unless this says no; there is only one way to say yes.
     backupReminder: z.optional(z.literal(false)),
+    // The browser's context menu has the items of the extension unless this says no, stored the same way.
+    contextMenu: z.optional(z.literal(false)),
 }).check(z.superRefine((settings, ctx) => {
     if (settings.defaultProviderId !== undefined && !settings.providers.some((p) => p.id === settings.defaultProviderId)) {
         ctx.addIssue({ code: 'custom', path: ['defaultProviderId'], message: 'The default provider no longer exists.', params: { reason: 'default-provider-gone' } })

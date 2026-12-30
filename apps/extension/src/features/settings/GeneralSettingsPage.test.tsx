@@ -163,6 +163,20 @@ describe('Backup reminder switch', () => {
     })
 })
 
+describe('Context menu switch', () => {
+    it('is on without a stored field, saves only "off", and switching it back on removes the field', async () => {
+        await render(); await open('selection')
+        expect(box('Show Limid in the context menu').checked).toBe(true)
+        await toggle('Show Limid in the context menu')
+        await click('Save changes')
+        expect(stored.contextMenu).toBe(false)
+        expect(box('Show Limid in the context menu').checked).toBe(false)
+        await toggle('Show Limid in the context menu')
+        await click('Save changes')
+        expect(stored).not.toHaveProperty('contextMenu')
+    })
+})
+
 describe('General groups through the actual Options App', () => {
     it('lazily exposes all complete groups, retains their instances and returns to the selected group without writes', async () => {
         await render()

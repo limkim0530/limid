@@ -8,15 +8,17 @@ import { SegmentedControl } from '../../../ui/SegmentedControl'
 
 /**
  * Options "Selection and card" section: the switch for selections inside text fields and text areas, translate on
- * selection, and the card style, initial pin state and position, all part of the General draft. Lives under
+ * selection, the items in the context menu, and the card style, initial pin state and position, all part of the General draft. Lives under
  * `features/selection/options/` so the Content Kernel, which shares the rest of `features/selection`, never
  * bundles React or this copy.
  */
-export function SelectionSettingsSection({ value, card, onChange, onCardChange }: {
+export function SelectionSettingsSection({ value, card, contextMenu, onChange, onCardChange, onContextMenuChange }: {
     value: SelectionSettings
     card: QuickCardSettings
+    contextMenu: boolean
     onChange: (value: SelectionSettings) => void
     onCardChange: (card: QuickCardSettings) => void
+    onContextMenuChange: (shown: boolean) => void
 }) {
     const t = useMessages(optionsMessages)
     return (
@@ -28,6 +30,9 @@ export function SelectionSettingsSection({ value, card, onChange, onCardChange }
                 </SettingsRow>
                 <SettingsRow label={t.t('selection.autoOpen')} hint={t.t('selection.autoOpenHint', { limit: new Intl.NumberFormat(t.locale).format(AUTO_OPEN_MAX_CODE_POINTS) })} htmlFor="selection-auto-open">
                     <CheckboxSwitch id="selection-auto-open" label={t.t('selection.autoOpen')} checked={value.autoOpen} onChange={autoOpen => onChange({ ...value, autoOpen })} />
+                </SettingsRow>
+                <SettingsRow label={t.t('selection.contextMenu')} hint={t.t('selection.contextMenuHint')} htmlFor="selection-context-menu">
+                    <CheckboxSwitch id="selection-context-menu" label={t.t('selection.contextMenu')} checked={contextMenu} onChange={onContextMenuChange} />
                 </SettingsRow>
                 <SettingsRow label={t.t('selection.simpleMode')} hint={t.t('selection.layoutCompactHint')} htmlFor="selection-simple-mode">
                     <CheckboxSwitch id="selection-simple-mode" label={t.t('selection.simpleMode')} checked={card.layout === 'compact'}

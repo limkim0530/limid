@@ -126,6 +126,12 @@ describe('Settings and action contracts', () => {
         expect(settingsSchema.safeParse({ ...stored, providers: [{ ...stored.providers[0], models: [{ id: 'model-a', generationPreferences: {} }] }] }).success).toBe(false)
     })
 
+    it('keeps the context menu switch as an optional field that only says "off"', () => {
+        expect(DEFAULT_SETTINGS).not.toHaveProperty('contextMenu')
+        expect(settingsSchema.parse({ ...DEFAULT_SETTINGS, contextMenu: false }).contextMenu).toBe(false)
+        for (const contextMenu of [true, null, 'off']) expect(settingsSchema.safeParse({ ...DEFAULT_SETTINGS, contextMenu }).success).toBe(false)
+    })
+
     it('accepts only the offered wait times and keeps a model without one unchanged', () => {
         const provider = stored.providers[0]!
         const withWait = (idleTimeoutSeconds: unknown) => settingsSchema.safeParse({ ...stored, providers: [{ ...provider, models: [{ ...provider.models[0], idleTimeoutSeconds }] }] })

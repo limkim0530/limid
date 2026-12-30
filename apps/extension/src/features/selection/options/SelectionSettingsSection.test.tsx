@@ -11,11 +11,13 @@ let root: Root
 let element: HTMLDivElement
 let changes: SelectionSettings[]
 let cardChanges: QuickCardSettings[]
+let menuChanges: boolean[]
 
 function Harness({ initial, card: initialCard = defaultQuickCardSettings(), locale = 'en' }: { initial: SelectionSettings; card?: QuickCardSettings; locale?: 'en' | 'zh-CN' }) {
     const [value, setValue] = useState(initial)
     const [card, setCard] = useState(initialCard)
-    return <LocaleProvider locale={locale}><SelectionSettingsSection value={value} card={card} onChange={(next) => { setValue(next); changes.push(next) }} onCardChange={(next) => { setCard(next); cardChanges.push(next) }} /></LocaleProvider>
+    const [contextMenu, setContextMenu] = useState(true)
+    return <LocaleProvider locale={locale}><SelectionSettingsSection value={value} card={card} contextMenu={contextMenu} onContextMenuChange={(shown) => { setContextMenu(shown); menuChanges.push(shown) }} onChange={(next) => { setValue(next); changes.push(next) }} onCardChange={(next) => { setCard(next); cardChanges.push(next) }} /></LocaleProvider>
 }
 
 beforeEach(() => {
@@ -25,6 +27,7 @@ beforeEach(() => {
     root = createRoot(element)
     changes = []
     cardChanges = []
+    menuChanges = []
 })
 
 afterEach(async () => {
@@ -66,6 +69,17 @@ describe('SelectionSettingsSection', () => {
         await act(async () => { checkbox(optionsMessages.en['selection.inputControls']).click() })
         expect(changes).toEqual([{ inputControls: false, autoOpen: false }, { inputControls: false, autoOpen: true }, { inputControls: true, autoOpen: true }])
         expect(cardChanges).toEqual([])
+    })
+
+    it('reports the context menu switch both ways and names the other ways to translate', async () => {
+        await act(async () => { root.render(<Harness initial={{ inputControls: true, autoOpen: false }} />) })
+        expect(checkbox('Show Limid in the context menu').checked).toBe(true)
+        expect(element.textContent).toContain('When off, use the selection button, the side panel or the keyboard shortcuts.')
+        await act(async () => { checkbox('Show Limid in the context menu').click() })
+        expect(checkbox('Show Limid in the context menu').checked).toBe(false)
+        await act(async () => { checkbox('Show Limid in the context menu').click() })
+        expect(menuChanges).toEqual([false, true])
+        expect([changes, cardChanges]).toEqual([[], []])
     })
 
     it('edits the card style, the initial pin state and the position', async () => {

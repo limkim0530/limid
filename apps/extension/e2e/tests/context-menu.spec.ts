@@ -146,6 +146,44 @@ test.describe('context menu and manifest', () => {
     })
 })
 
+test.describe('context menu switch', () => {
+    test('hides every item, keeps them hidden after another menu change, and shows them again', async ({ configureProvider, context, extensionId, serviceWorker }) => {
+        await configureProvider({ apiKey: 'sk-ok' })
+        await expect.poll(() => menuItemExists(serviceWorker)).toBe(true)
+        // Chrome offers no way to read an item, so the worker notes what it sets.
+        await serviceWorker.evaluate(() => {
+            const update = chrome.contextMenus.update.bind(chrome.contextMenus), items: Record<string, boolean | undefined> = {}
+            Object.assign(globalThis, { __menuItems: items })
+            chrome.contextMenus.update = ((id: string, properties: { visible?: boolean }) => { items[id] = properties.visible; return update(id, properties) }) as typeof chrome.contextMenus.update
+        })
+        const items = () => serviceWorker.evaluate(() => (globalThis as unknown as { __menuItems: Record<string, boolean> }).__menuItems)
+        const all = (visible: boolean) => ({ 'limid.translate-selection': visible, 'limid.capture-region': visible, 'limid.capture-image': visible, 'limid.pause-selection': visible })
+        const page = await context.newPage()
+        await page.goto(`chrome-extension://${extensionId}/options.html`)
+        await openGeneralGroup(page, 'selection')
+        const shown = page.getByRole('checkbox', { name: 'Show Limid in the context menu', exact: true })
+        const save = page.getByRole('button', { name: 'Save changes', exact: true })
+        await expect(shown).toBeChecked()
+
+        await shown.uncheck()
+        await save.click()
+        await expect(save).toBeDisabled()
+        await expect.poll(items).toEqual(all(false))
+
+        // Pausing changes the title of an item and must not bring the items back.
+        await serviceWorker.evaluate(async () => { await (globalThis as unknown as { __limidE2E: E2EHooks }).__limidE2E.contextMenuClick({ menuItemId: 'limid.pause-selection' }, undefined) })
+        await expect.poll(items).toEqual(all(false))
+
+        await page.reload()
+        await openGeneralGroup(page, 'selection')
+        await expect(shown).not.toBeChecked()
+        await shown.check()
+        await save.click()
+        await expect(save).toBeDisabled()
+        await expect.poll(items).toEqual(all(true))
+    })
+})
+
 test.describe('precise selection and the translate-selection command', () => {
     test('a menu click on a page with the kernel keeps the selection line breaks', async ({ configureProvider, context, extensionId, serviceWorker, openFixturePage, server }) => {
         await configureProvider({ apiKey: 'sk-ok' })
