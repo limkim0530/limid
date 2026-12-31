@@ -337,6 +337,8 @@ test('the checkboxes of the model list have equal borders on all sides at every 
     const checkbox = page.locator('.model-discovery-item input:enabled').first()
     const browser = await context.newCDPSession(page)
     await expect(checkbox).not.toBeChecked()
+    // Whole pixels also where macOS shows a 4K display as 2560x1440, which is 1.5 pixels for each CSS pixel.
+    expect((await checkbox.boundingBox())!.width * 1.5 % 1).toBe(0)
     for (const zoom of [.9, 1, 1.1, 1.25, 1.5, 1.75, 2.5]) {
         await serviceWorker.evaluate(async (zoom) => {
             const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
