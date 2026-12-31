@@ -7,6 +7,7 @@ import { recordContentSpeech, recordPageSpeech } from '../fixtures/inline-speech
 import { chooseQuickSource } from '../fixtures/navigation'
 import { openGeneralGroup } from '../fixtures/options-navigation'
 import { selectQuickOriginal } from '../fixtures/quick-contextual-lookup'
+import { dragResultText } from '../fixtures/result-selection'
 import { configureWordHover, hoverWord, wordPopup } from '../fixtures/word-hover'
 
 const ocrSample = resolve(import.meta.dirname, '../fixtures/ocr.png')
@@ -140,8 +141,8 @@ for (const variant of [
 // Section 3.2 of STYLE-GUIDE.md: one look for each purpose, wherever the button is.
 const CLEAR = 'rgba(0, 0, 0, 0)'
 const COLORS = {
-    light: { accent: 'rgb(37, 99, 235)', strong: 'rgb(29, 78, 216)', soft: 'rgb(236, 242, 254)', line: 'rgb(191, 212, 252)', danger: 'rgb(163, 42, 53)' },
-    dark: { accent: 'rgb(122, 174, 255)', strong: 'rgb(149, 191, 255)', soft: 'rgb(33, 49, 79)', line: 'rgb(77, 111, 166)', danger: 'rgb(255, 159, 165)' },
+    light: { accent: 'rgb(37, 99, 235)', strong: 'rgb(29, 78, 216)', soft: 'rgb(236, 242, 254)', line: 'rgb(191, 212, 252)', danger: 'rgb(163, 42, 53)', muted: 'rgb(82, 95, 117)' },
+    dark: { accent: 'rgb(122, 174, 255)', strong: 'rgb(149, 191, 255)', soft: 'rgb(33, 49, 79)', line: 'rgb(77, 111, 166)', danger: 'rgb(255, 159, 165)', muted: 'rgb(165, 176, 194)' },
 } as const
 // Not buttons to the eye: drop-downs, tabs, navigation, rows of a list, links in a sentence, handles and the speaker inside running text.
 const OTHER_CONTROLS = '.page-select-trigger, .task-options-trigger, .workspace-tabs button, .settings-nav-group button, .model-select, .record-disclosure, .link, .inline-speech, .ocr-move, .ocr-corner, .ai-card__picker, .ai-card__target, .ai-card__size'
@@ -178,6 +179,11 @@ for (const variant of [
         await expect(button).toHaveCSS('color', colors.strong); await expect(button).toHaveCSS('background-color', CLEAR)
         await expect(button).toHaveCSS('font-size', `${12 * scale}px`); await expect(button).toHaveCSS('border-top-color', CLEAR)
     }
+    const plainIcon = async (button: Locator) => {
+        await settle(button)
+        await expect(button).toHaveCSS('color', colors.muted); await expect(button).toHaveCSS('background-color', CLEAR)
+        await expect(button).toHaveCSS('border-top-color', CLEAR); await expect(button).toHaveCSS('border-radius', '6px')
+    }
     const danger = async (button: Locator, bordered: boolean) => {
         await settle(button)
         await expect(button).toHaveCSS('color', colors.danger)
@@ -187,6 +193,12 @@ for (const variant of [
     const soft = async (button: Locator) => {
         await settle(button)
         await expect(button).toHaveCSS('color', colors.strong); await expect(button).toHaveCSS('background-color', colors.soft); await expect(button).toHaveCSS('border-top-color', colors.line)
+    }
+    /** Selects the start of a result. The side panel and the card share this bar but not the styles of its buttons. */
+    const resultBar = async (page: Page, body: Locator, bar: Locator) => {
+        const manual = bar.locator('button.accent')
+        await dragResultText({ page, body, manual }, body.locator('.ai-markdown > p, .plain').first(), 0, 8)
+        await accentText(manual); await plainIcon(bar.locator('.selection-cancel'))
     }
     const sizes = async (root: Page | Locator) => { expect(await oddSizes(root, scale)).toEqual([]) }
 
@@ -224,11 +236,13 @@ for (const variant of [
         await panel.locator('.result-panel button.soft').click()
         await expect(main).toHaveAttribute('data-status', 'completed')
 
-        // The selection bar and the lookup it opens
+        // The selection bar of the result, then the one of the original and the lookup it opens
+        await resultBar(panel, panel.locator('.translation-result'), panel.locator('.result-selection')); await sizes(panel)
         await input.focus(); await panel.keyboard.press('Control+Home')
         for (let index = 0; index < 3; index++) await panel.keyboard.press('Shift+ArrowRight')
         await expect(panel.locator('.lookup-submit')).toBeEnabled()
         for (const button of [panel.locator('.lookup-translate'), panel.locator('.lookup-submit')]) await accentText(button)
+        await plainIcon(panel.locator('.lookup-candidate-slot .selection-cancel'))
         await sizes(panel)
         await panel.locator('.lookup-submit').click()
         await expect(panel.locator('.lookup-actions')).toBeVisible(); await expect(main).toHaveAttribute('data-status', 'completed')
@@ -277,9 +291,11 @@ for (const variant of [
         await away(); await switchedOn(quick.locator('.ai-card__pin'))
         const listen = quick.locator('.ai-card__primary-actions .speak-button')
         await listen.click(); await away(); await switchedOn(listen); await listen.click(); await speech.dispose()
+        await resultBar(page, quick.locator('.ai-card__result'), quick.locator('.result-selection')); await sizes(quick)
         await selectQuickOriginal(page, 4, 8)
         await expect(quick.locator('.lookup-submit')).toBeEnabled()
         for (const button of [quick.locator('.lookup-translate'), quick.locator('.lookup-submit')]) await accentText(button)
+        await plainIcon(quick.locator('.lookup-candidate-slot .selection-cancel'))
         await sizes(quick)
         await quick.locator('.lookup-submit').click()
         await expect(quick.locator('.ai-card__lookup-identity')).toBeVisible(); await expect(quick).toHaveAttribute('data-status', 'completed')

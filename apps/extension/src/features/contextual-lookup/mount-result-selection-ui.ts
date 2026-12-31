@@ -20,7 +20,8 @@ export function mountResultSelectionUi(initial: Options): ContextualLookupUiHand
     let keyboard: SelectionKeyPress | undefined
     const row = doc.createElement('div'), preview = doc.createElement('span'), query = doc.createElement('button'), cancel = doc.createElement('button'), status = doc.createElement('p')
     row.className = 'selection-bar result-selection'; preview.className = 'selection-preview'
-    query.className = 'ai-btn accent small'; cancel.className = 'ai-btn ai-btn--icon selection-cancel'
+    // The card styles `ai-btn--icon`, the side panel `quiet icon-button`. This bar appears in both.
+    query.className = 'ai-btn accent small'; cancel.className = 'ai-btn ai-btn--icon quiet icon-button selection-cancel'
     query.type = cancel.type = 'button'
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite')
     row.append(preview, query, cancel, status); root.append(row)

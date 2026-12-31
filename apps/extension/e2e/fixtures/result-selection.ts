@@ -70,7 +70,7 @@ export async function selectResultParagraph(ui: ResultSurface, paragraph = first
     await expect(ui.manual).toBeVisible()
     return nativeResultText(ui)
 }
-export function nativeResultText(ui: ResultSurface, trim = true): Promise<string> {
+export function nativeResultText(ui: Pick<ResultSurface, 'body'>, trim = true): Promise<string> {
     return ui.body.evaluate((element, trim) => {
         const tree = element.getRootNode() as ShadowRoot & { getSelection?: () => Selection | null }
         const text = (tree.getSelection?.() ?? document.getSelection())?.toString() ?? ''
@@ -79,7 +79,7 @@ export function nativeResultText(ui: ResultSurface, trim = true): Promise<string
 }
 
 /** Ranges measure caret geometry only. The browser creates the selection through actual mouse input. */
-export async function dragResultText(ui: ResultSurface, element: Locator, start: number, end: number, backwards = false): Promise<string> {
+export async function dragResultText(ui: Pick<ResultSurface, 'page' | 'body' | 'manual'>, element: Locator, start: number, end: number, backwards = false): Promise<string> {
     await ui.page.bringToFront(); await element.scrollIntoViewIfNeeded()
     const points = await element.evaluate((element, positions) => {
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), nodes: Text[] = []
