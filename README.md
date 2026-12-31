@@ -203,6 +203,6 @@ Bug reports and feature ideas are welcome in [Issues](https://github.com/limkim0
 
 [MIT](./LICENSE). Third-party library and data licenses bundled in the extension are listed in `THIRD-PARTY-NOTICES.txt` inside the release package.
 
-## Friends
+## Community
 
-- [LINUX DO](https://linux.do)
+You are welcome to report problems and make suggestions on [LINUX DO](https://linux.do).
