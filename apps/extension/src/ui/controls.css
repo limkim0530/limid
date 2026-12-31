@@ -65,6 +65,16 @@
 .ui-controls :is(input:disabled, select:disabled, textarea:disabled) { color: var(--muted); background: var(--inset); }
 .ui-controls textarea { line-height: 1.6; white-space: pre-wrap; }
 .ui-controls :is(input[type='checkbox'], input[type='radio']) { accent-color: var(--accent); width: 15px; height: 15px; flex: 0 0 15px; margin: 0; padding: 0; }
+/* The browser strokes its own checkbox after scaling, so at a zoom such as 110% the right and bottom borders fall between
+   two pixels and look thicker. Borders from CSS are always whole pixels. Forced colors keep the browser's checkbox. */
+@media (forced-colors: none) {
+    .ui-controls input[type='checkbox'] { appearance: none; box-sizing: border-box; border: 1px solid var(--muted); border-radius: var(--ui-radius-xs); background: var(--surface); }
+    .ui-controls input[type='checkbox']:hover:not(:disabled) { border-color: var(--text); }
+    .ui-controls input[type='checkbox']:checked { border-color: var(--accent); background: var(--accent); }
+    .ui-controls input[type='checkbox']:checked:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); }
+    .ui-controls input[type='checkbox']:checked::before { content: ''; display: block; width: 100%; height: 100%; background: var(--on-accent); clip-path: polygon(11% 58%, 41% 88%, 91% 31%, 79% 19%, 41% 64%, 23% 46%); }
+    .ui-controls input[type='checkbox']:where(:disabled) { opacity: .55; border-color: var(--control-line-hover); background: var(--inset); } /* :where, so that the hidden checkbox of a switch stays hidden */
+}
 .ui-controls .checkbox { gap: var(--ui-space-2); min-height: 28px; font-size: var(--ui-text-base); font-weight: var(--ui-weight-regular); }
 .ui-controls .checkbox > input { margin: 3px 3px 3px 4px; }
 .ui-controls .field { gap: var(--ui-space-1-5); font-size: var(--ui-text-sm); font-weight: var(--ui-weight-regular); min-width: 0; }

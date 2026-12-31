@@ -114,6 +114,7 @@ All controls and icons are in `apps/extension/src/ui/`. Do not write a native `<
 | `ColorPicker` | `src/ui/page-controls/ColorPicker.tsx` | **Extension pages only**. Color area, hue slider, value input and screen picker, in place of `<input type="color">`. It handles one color; presets, segments and the panel around it are in `features/appearance/ThemeColorField.tsx` |
 | `SegmentedControl` | `src/ui/SegmentedControl.tsx` | 2–4 exclusive options, such as theme, density or result format. Works with the keyboard like native radio buttons |
 | `CheckboxSwitch` | `src/ui/CheckboxSwitch.tsx` | On or off (`40px × 22px` with an 18px knob). A native checkbox underneath |
+| `<input type="checkbox">` | `src/ui/controls.css` | Choosing items from a list or parts of a file, always inside its `<label>`. The look comes from `.ui-controls`; do not go back to the look of the browser, whose right border is thicker at some zoom levels |
 | `RangeSlider` | `src/ui/RangeSlider.tsx` | A number in a range, such as the reading speed. Shows the value in an `<output>` and supports forced colors |
 | `CardMenu` | `src/ui/CardMenu.tsx` | Menus in the title bar of cards on web pages (target language, action), without Radix |
 | Icons | `src/ui/icons.tsx` | Line icons, `16×16` with `strokeWidth="1.5"`. Add a missing icon here first. Icons used only in the settings go into `nav-icons.tsx`, so that the shared scripts do not grow |

@@ -7,6 +7,7 @@ All notable changes to Limid are listed here. The format follows [Keep a Changel
 ### Fixed
 
 - In the history and the vocabulary, starring or deleting an entry that came with "Load more" took you back to the first entries. The same happened when you returned to the window, or when a translation was saved meanwhile.
+- In the settings and the side panel, the right border of a checkbox was thicker than the left one at some zoom levels of the page or the screen.
 
 ## [0.2.0] - 2026-12-30
 

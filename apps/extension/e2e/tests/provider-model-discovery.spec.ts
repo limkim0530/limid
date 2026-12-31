@@ -331,6 +331,44 @@ async function frame(page: Page, message: unknown): Promise<unknown> {
         port.postMessage(message)
     }), message)
 }
+test('the checkboxes of the model list have equal borders on all sides at every zoom', async ({ context, extensionId, modelsServer, serviceWorker }, info) => {
+    const page = await options(context, extensionId)
+    await newProvider(page, modelsServer); await discover(page)
+    const checkbox = page.locator('.model-discovery-item input:enabled').first()
+    const browser = await context.newCDPSession(page)
+    await expect(checkbox).not.toBeChecked()
+    for (const zoom of [.9, 1, 1.1, 1.25, 1.5, 1.75, 2.5]) {
+        await serviceWorker.evaluate(async (zoom) => {
+            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+            if (tab?.id === undefined) throw new Error('No active tab')
+            await chrome.tabs.setZoom(tab.id, zoom)
+        }, zoom)
+        await expect.poll(() => page.evaluate(() => devicePixelRatio)).toBeCloseTo(zoom, 2)
+        await checkbox.evaluate((element) => { element.scrollIntoView({ block: 'center' }) })
+        // page.screenshot() paints only a part of a zoomed page.
+        const { data: image } = await browser.send('Page.captureScreenshot', { format: 'png' })
+        writeFileSync(info.outputPath(`zoom-${zoom}.png`), image, 'base64')
+        // From the middle outwards, the pixels of each border: how far each is from the color inside.
+        const sides = await checkbox.evaluate(async (element, image) => {
+            const box = element.getBoundingClientRect(), scale = devicePixelRatio
+            const picture = new Image()
+            picture.src = 'data:image/png;base64,' + image
+            await picture.decode()
+            const context = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!
+            context.drawImage(picture, 0, 0)
+            const x = Math.floor((box.x + box.width / 2) * scale), y = Math.floor((box.y + box.height / 2) * scale)
+            const light = (dx: number, dy: number) => { const [r, g, b] = context.getImageData(x + dx, y + dy, 1, 1).data; return (r! + g! + b!) / 3 }
+            const inside = light(0, 0)
+            return Object.fromEntries(Object.entries({ left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] }).map(([side, [dx, dy]]) => {
+                const pixels = Array.from({ length: Math.ceil(box.width * scale / 2) + 2 }, (_, step) => Math.round(Math.abs(light(dx! * step, dy! * step) - inside)))
+                return [side, pixels.filter((difference) => difference > 12)]
+            }))
+        }, image)
+        expect(sides.left!.length, `border at ${zoom}`).toBe(Math.max(1, Math.floor(zoom)))
+        for (const side of ['right', 'top', 'bottom']) expect(sides[side], `${side} border at ${zoom}`).toEqual(sides.left)
+    }
+})
+
 test('actual Side Panel sender is denied the temporary model connection Port', async ({ context, extensionId, modelsServer }) => {
     const page = await context.newPage(); await page.goto(`chrome-extension://${extensionId}/sidepanel.html`)
     expect(await frame(page, { version: 1, type: 'provider-models.start', requestId: 'side-panel-denied', payload: { connection: { protocol: 'openai-chat', dialect: 'custom', baseUrl: modelsServer.connectionBase('openai-chat', 'custom'), apiKey: MODELS_FIXTURE_KEY } } })).toEqual({ disconnected: true })
