@@ -1,6 +1,7 @@
 import { MAX_VOCABULARY_QUERY_LENGTH, type VocabularyCursor, type VocabularyItemV1 } from '@limid/contracts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { VocabularyClient } from '../../platform/chrome/runtime/vocabulary-client'
+import { readPages } from '../workbench/read-pages'
 
 export interface VocabularyViewState {
     items: VocabularyItemV1[]
@@ -18,7 +19,7 @@ export interface VocabularyViewState {
 export const VOCABULARY_PAGE_SIZE = 30
 const SEARCH_DEBOUNCE_MS = 200
 
-/** Synchronous intent/owner guards; every write ends by reading the latest first page and full-store count. */
+/** Synchronous intent/owner guards; every write ends with a fresh read of the pages on screen and the full-store count. */
 export function useVocabulary(client: VocabularyClient, options: { pageSize?: number } = {}) {
     const pageSize = options.pageSize ?? VOCABULARY_PAGE_SIZE
     const [state, setState] = useState<VocabularyViewState>({ items: [], truncated: false, loading: true, writing: false, query: '' })
@@ -34,6 +35,8 @@ export function useVocabulary(client: VocabularyClient, options: { pageSize?: nu
     const reading = useRef(false)
     const writing = useRef(false)
     const hasSnapshot = useRef(false)
+    /** Pages on screen. A refresh reads as many again, so that rows added with "Load more" stay. */
+    const pages = useRef(1)
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const owns = useCallback(() => active.current && clientRef.current === client && pageSizeRef.current === pageSize, [client, pageSize])
     const publish = useCallback((next: VocabularyViewState) => {
@@ -48,6 +51,7 @@ export function useVocabulary(client: VocabularyClient, options: { pageSize?: nu
         generation.current += 1
         reading.current = false
         hasSnapshot.current = false
+        if (clearItems) pages.current = 1
         cancelTimer()
         const { nextCursor: _cursor, error: _error, ...previous } = stateRef.current
         publish({ ...previous, items: clearItems ? [] : previous.items, truncated: false, loading: true, writing: writing.current, query: queryRef.current })
@@ -65,7 +69,7 @@ export function useVocabulary(client: VocabularyClient, options: { pageSize?: nu
         try {
             // One UI generation; these remain two independent database messages, not an atomic snapshot.
             const [page, count] = await Promise.all([
-                client.list({ limit: pageSize, ...(cursor ? { cursor } : {}), ...(query ? { query } : {}) }),
+                readPages((from: VocabularyCursor | undefined) => client.list({ limit: pageSize, ...(from ? { cursor: from } : {}), ...(query ? { query } : {}) }), cursor, cursor ? 1 : pages.current, current),
                 client.count(),
             ])
             if (!current() || !cursorCurrent()) return
@@ -78,6 +82,7 @@ export function useVocabulary(client: VocabularyClient, options: { pageSize?: nu
                 items.push(item)
             }
             hasSnapshot.current = true
+            pages.current = cursor ? pages.current + 1 : page.pages
             publish({
                 items, ...(page.nextCursor ? { nextCursor: page.nextCursor } : {}), truncated: page.truncated,
                 loading: false, writing: false, query, count,
@@ -110,6 +115,7 @@ export function useVocabulary(client: VocabularyClient, options: { pageSize?: nu
         writing.current = false
         reading.current = false
         hasSnapshot.current = false
+        pages.current = 1
         publish({ items: [], truncated: false, loading: true, writing: false, query: queryRef.current })
         void reload()
         const unsubscribe = client.subscribe(() => { void reload() })

@@ -298,6 +298,43 @@ for (const variant of [{ language: 'en', fontSize: 'default', density: 'comforta
     })
 }
 
+test('starring and deleting a row added with Load more keep the list, its position and the focus', async ({ configureProvider, context, extensionId }) => {
+    await configureProvider({ apiKey: 'sk-paging', language: 'en', theme: 'light' })
+    await importRows(await options(context, extensionId), Array.from({ length: 95 }, (_, index) => entry(index)))
+    const page = await workspace(context, extensionId)
+    await page.setViewportSize({ width: 400, height: 800 })
+    await showHistory(page)
+    const rows = page.locator('.history-item')
+    const panel = page.locator('.history-panel')
+    await expect(rows).toHaveCount(30)
+    await page.getByRole('button', { name: 'Load more', exact: true }).click()
+    await expect(rows).toHaveCount(60)
+    // One row in the middle of the second page, and the last one, right above the button that a refresh hides.
+    for (const id of ['h-50', 'h-35']) {
+        const row = page.locator(`[data-history-id="${id}"]`)
+        const star = row.locator('.history-star')
+        if (id === 'h-35') await page.locator('.record-scroll').evaluate((list) => { list.scrollTop = list.scrollHeight })
+        else await row.evaluate((element) => { element.scrollIntoView({ block: 'center' }) })
+        const before = (await row.boundingBox())!.y
+        await star.click()
+        await expect(star).toHaveAttribute('aria-pressed', 'true')
+        await expect(panel).toHaveAttribute('aria-busy', 'false')
+        await expect(star).toBeFocused()
+        await expect(rows).toHaveCount(60)
+        expect(Math.abs((await row.boundingBox())!.y - before)).toBeLessThanOrEqual(1)
+    }
+    await deleteSavedRecord(page.locator('[data-history-id="h-50"]'))
+    await expect(page.locator('[data-history-id="h-50"]')).toHaveCount(0)
+    await expect(panel).toHaveAttribute('aria-busy', 'false')
+    await expect(rows).toHaveCount(60)
+    await expect(page.locator('[data-history-id="h-49"] .record-disclosure')).toBeFocused()
+    await expect(page.locator('[data-history-id="h-49"]')).toBeInViewport()
+    await page.getByRole('button', { name: 'Load more', exact: true }).click()
+    await expect(rows).toHaveCount(90)
+    const ids = await rows.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-history-id')))
+    expect(ids).toEqual(Array.from({ length: 95 }, (_, index) => `h-${94 - index}`).filter((id) => id !== 'h-50').slice(0, 90))
+})
+
 test('enforces the real 5000-row native IndexedDB hard limit without losing stars', async ({ configureProvider, context, extensionId }) => {
     await configureProvider({ apiKey: 'sk-hard-limit', language: 'en', theme: 'light' })
     const setup = await options(context, extensionId)

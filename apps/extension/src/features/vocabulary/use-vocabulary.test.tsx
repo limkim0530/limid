@@ -183,6 +183,35 @@ describe('vocabulary committed writes and fresh truth', () => {
         expect(current.state.error).toBe(reason)
         expect(current.state.operationError).toBeUndefined()
     })
+    it.each(['forget', 'notification', 'focus'])('keeps the rows added with Load more after a %s', async (cause) => {
+        await settle(0, [item('a')], { nextCursor: { updatedAt: 2, id: 'a' } }, 3)
+        await act(async () => { current.loadMore() })
+        await settle(1, [item('b')], { nextCursor: { updatedAt: 2, id: 'b' } }, 3)
+        let pending: Promise<boolean> | undefined
+        await act(async () => {
+            if (cause === 'forget') { pending = current.forget('a'); control.forgets[0]!.pending.resolve(undefined) }
+            else if (cause === 'notification') for (const listener of control.listeners) listener()
+            else window.dispatchEvent(new Event('focus'))
+        })
+        const [first, second] = cause === 'forget' ? ['b', 'c'] as const : ['a', 'b'] as const
+        expect(control.pages[2]!.query).toEqual({ limit: 30 })
+        await settle(2, [item(first)], { nextCursor: { updatedAt: 2, id: first } }, 2)
+        expect(current.state.items).toEqual([item('a'), item('b')])
+        expect(control.pages[3]!.query).toEqual({ limit: 30, cursor: { updatedAt: 2, id: first } })
+        await act(async () => { control.pages[3]!.pending.resolve({ items: [item(second)], truncated: false }) })
+        if (pending) expect(await pending).toBe(true)
+        expect(control.pages).toHaveLength(4)
+        expect(current.state).toMatchObject({ items: [item(first), item(second)], count: 2, loading: false, writing: false })
+    })
+    it('starts again with one page after a new search', async () => {
+        await settle(0, [item('a')], { nextCursor: { updatedAt: 2, id: 'a' } })
+        await act(async () => { current.loadMore() })
+        await settle(1, [item('b')])
+        await act(async () => { current.search('new'); vi.advanceTimersByTime(200) })
+        await settle(2, [item('c')], { nextCursor: { updatedAt: 2, id: 'c' } })
+        expect(control.pages).toHaveLength(3)
+        expect(current.state.items).toEqual([item('c')])
+    })
 })
 
 describe('vocabulary lifecycle and page recovery', () => {

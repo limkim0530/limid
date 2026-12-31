@@ -309,6 +309,24 @@ test.describe('native read/write reply order', () => {
         } finally { await cleanupVocabulary(serviceWorker) }
     })
 
+    test('deleting a word added with Load more keeps the loaded pages and moves the focus to the next word', async ({ configureProvider, context, extensionId }) => {
+        await configureProvider({ apiKey: 'sk-ok', language: 'en' })
+        const options = await openBackup(context, extensionId)
+        await importVocabulary(options, Array.from({ length: 95 }, (_, index) => vocabularyRow('test-page-' + String(index).padStart(3, '0'), index)))
+        const panel = await openVocabulary(context, extensionId)
+        await ready(panel, 95)
+        await expect(rows(panel)).toHaveCount(30)
+        await panel.getByRole('button', { name: 'Load more', exact: true }).click()
+        await expect(rows(panel)).toHaveCount(60)
+        const row = (term: string) => rows(panel).filter({ has: panel.locator('.vocabulary-term', { hasText: term }) })
+        await deleteSavedRecord(row('test-page-050'))
+        await ready(panel, 94)
+        await expect(row('test-page-050')).toHaveCount(0)
+        await expect(rows(panel)).toHaveCount(60)
+        await expect(row('test-page-049').locator('.record-disclosure')).toBeFocused()
+        await expect(row('test-page-049')).toBeInViewport()
+    })
+
     for (const operation of ['forget', 'clear'] as const) {
         test('a held pre-' + operation + ' page cannot replace the active owner post-write refresh without session events', async ({ configureProvider, context, extensionId, serviceWorker }) => {
             await configureProvider({ apiKey: 'sk-ok', language: 'en' })

@@ -12,7 +12,7 @@ interface ActionState {
     error?: unknown
 }
 
-/** Keep focus tied to an explicit write, including the first-page refresh after it commits. */
+/** Keep focus tied to an explicit write, including the refresh after it commits. */
 export function useRecordActions(client: object, state: ActionState) {
     const [confirmClear, setConfirmClear] = useState(false)
     const [operating, setOperating] = useState(false)
