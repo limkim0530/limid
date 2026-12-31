@@ -202,3 +202,7 @@ pnpm test:e2e     # 构建测试包并运行 Playwright E2E（首次需先运行
 ## 许可证
 
 [MIT](./LICENSE)。扩展包内第三方库与数据的许可清单见发布包里的 `THIRD-PARTY-NOTICES.txt`。
+
+## 友情链接
+
+- [LINUX DO](https://linux.do)
